@@ -52,7 +52,7 @@ What there is:
 ## Change it
 
 ```bash
-git clone https://github.com/cyberdek49-png/openfilade
+git clone --depth 1 https://github.com/cyberdek49-png/openfilade
 cd openfilade/game
 npm install
 npm run dev

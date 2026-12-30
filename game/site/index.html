@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenFilade: modern war, one soldier at a time. Free, in your browser</title>
+<meta name="description" content="A free, open-source real-time strategy game about modern ground war. Dig trenches, storm houses room by room, call in artillery, fly the drone yourself. It runs in the browser; nothing to install.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b0b0c">
+<meta property="og:type" content="website"><meta property="og:site_name" content="OpenFilade">
+<meta property="og:title" content="OpenFilade: modern war, one soldier at a time">
+<meta property="og:description" content="Free, open source, in your browser. Dig, hold, tunnel, bring the rain, fly it yourself.">
+<meta property="og:url" content="https://cyberdek49-png.github.io/openfilade/">
+<meta property="og:image" content="https://cyberdek49-png.github.io/openfilade/media/card.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://cyberdek49-png.github.io/openfilade/">
+<link rel="icon" href="media/icon.png">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="play/assets/ui/filade-block.woff2">
+<style>
+@font-face{font-family:Block;src:url(play/assets/ui/filade-block.woff2) format("woff2");font-display:block}
+@font-face{font-family:Inter;src:url(play/assets/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#0b0b0c;--ink:#ece7db;--dim:#a8a397;--line:#2c2a26;--amber:#e2b872;--amber2:#f2cd8c}
+*{box-sizing:border-box}html{background:var(--bg);color:var(--ink);font:400 clamp(17px,.95vw,27px)/1.6 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;overflow-x:hidden}a{color:var(--amber)}h1,h2,h3{font-family:Block,Inter,sans-serif;font-weight:400;letter-spacing:.05em;line-height:1;margin:0;text-transform:uppercase}
+.wrap{width:min(73rem,100% - 3rem);margin:0 auto}
+/* top of the page: the war itself runs behind the title */
+.top{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;display:flex;align-items:flex-end}
+.top video,.top img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.top:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b0b0c 0,rgba(11,11,12,.82) 22%,rgba(11,11,12,.28) 52%,rgba(11,11,12,.12) 74%,rgba(11,11,12,.5) 100%)}
+.top .wrap{position:relative;z-index:1;padding-bottom:clamp(2rem,7vh,5rem)}
+.top h1{font-size:min(9.4rem,11.6vw);letter-spacing:.045em;margin-left:-.03em;text-shadow:0 .03em .5em rgba(0,0,0,.55)}
+.lead{font-size:clamp(1.15rem,2vw,1.6rem);line-height:1.4;margin:1.1rem 0 1.7rem;max-width:34em;text-wrap:balance}
+.go{display:flex;flex-wrap:wrap;gap:.8rem;align-items:stretch}
+.b{font:600 1rem/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink);background:rgba(11,11,12,.55);border:1px solid rgba(236,231,219,.38);padding:1.15rem 1.5rem;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.b:hover{border-color:var(--ink);background:rgba(40,38,34,.8)}.b.p{background:var(--amber);border-color:var(--amber);color:#17130b;font-weight:700;padding-inline:2.2rem}.b.p:hover{background:var(--amber2);border-color:var(--amber2)}
+:focus-visible{outline:2px solid var(--amber2);outline-offset:3px}
+.fine{color:var(--dim);font-size:.9rem;margin:1.2rem 0 0}
+section{padding:clamp(3.5rem,9vh,7rem) 0 0}
+h2{font-size:clamp(1.8rem,4vw,3.3rem)}
+.six{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.4rem,3vw,2.6rem);margin-top:2.4rem}
+.six figure{margin:0}.six .v{position:relative;aspect-ratio:16/9;background:#151412;overflow:hidden}.six video{width:100%;height:100%;object-fit:cover;display:block}
+.six h3{font-size:clamp(1.25rem,2.1vw,1.75rem);margin:1.05rem 0 .5rem}.six p{margin:0;color:var(--dim);max-width:34em}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.6rem,4vw,4rem);align-items:start}
+.two p{color:var(--dim);margin:1.1rem 0 0;max-width:34em}
+pre{margin:0;background:#121110;border:1px solid var(--line);padding:1.2rem 1.4rem;overflow:auto;font:400 .88rem/1.75 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;color:#cfc9bb;tab-size:2}
+pre i{color:#7d786c;font-style:normal}pre s{text-decoration:none;color:#c98a7a}pre b{font-weight:400;color:#a9c28a}pre+pre{margin-top:1rem}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:2.2rem}.shots a{display:block;aspect-ratio:16/9;overflow:hidden;background:#151412}.shots img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.shots a:hover img{transform:scale(1.03)}
+.end{margin-top:clamp(4rem,10vh,8rem);border-top:1px solid var(--line);padding:2.2rem 0 3.5rem;color:var(--dim);font-size:.92rem}.end p{margin:0 0 .8rem;max-width:62em}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100vh;max-width:none;max-height:none;background:#000}dialog::backdrop{background:#000}dialog video{width:100%;height:100%;object-fit:contain;display:block}
+dialog button{position:absolute;right:1.2rem;top:1.2rem;z-index:2}
+@media (max-width:820px){.six,.two{grid-template-columns:minmax(0,1fr)}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.b{flex:1 1 auto;text-align:center}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shots img{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="media/poster.webp" alt="Tanks and infantry in front of a burning farm at dusk, two helicopters above them" fetchpriority="high">
+  <video id="back" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"><source src="media/back.av1.mp4" type='video/mp4; codecs="av01.0.12M.10"'><source src="media/back.webm" type="video/webm"></video>
+  <div class="wrap">
+    <h1>OpenFilade</h1>
+    <p class="lead">Modern war, one soldier at a time. A real-time strategy game that is free, open source and runs in your browser.</p>
+    <div class="go"><a class="b p" href="play/">Play now</a><button class="b" id="film" type="button">Watch the trailer &middot; 1:04</button><a class="b" href="https://github.com/cyberdek49-png/openfilade">Source code</a></div>
+    <p class="fine">Chrome, Edge or Firefox on a computer with a graphics card, mouse and keyboard. No installation, no account, no advertising.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<section>
+  <h2>What you do in it</h2>
+  <div class="six">
+    <figure><div class="v"><video data-src="media/dig.webm" poster="media/dig.webp" muted loop playsinline preload="none"></video></div><h3>Dig. Hold.</h3><p>Draw a trench with the mouse, in any shape you like. Your men dig it, spade by spade, and fight from it. Add dugouts, tank pits, wire, mines and machine guns.</p></figure>
+    <figure><div class="v"><video data-src="media/tunnel.webm" poster="media/tunnel.webp" muted loop playsinline preload="none"></video></div><h3>Tunnel.</h3><p>Switch the ground off and build below it: barracks, aid posts, galleries. Vanish in one hatch, climb out behind the enemy, or blow up what stands above you.</p></figure>
+    <figure><div class="v"><video data-src="media/rain.webm" poster="media/rain.webp" muted loop playsinline preload="none"></video></div><h3>Bring the rain</h3><p>Mortars, howitzers, rocket launchers, jets, gunships, fire bombs and one missile silo. Craters stay. Houses come down floor by floor. Woods burn.</p></figure>
+    <figure><div class="v"><video data-src="media/fly.webm" poster="media/fly.webp" muted loop playsinline preload="none"></video></div><h3>Fly it yourself</h3><p>Let the drones hunt on their own, or put on the goggles and steer one onto the engine deck by hand.</p></figure>
+    <figure><div class="v"><video data-src="media/behind.webm" poster="media/behind.webp" muted loop playsinline preload="none"></video></div><h3>Nobody gets left behind</h3><p>Every man is hit, bleeds and calls on his own. Comrades drag him into cover, a medic works on him, an ambulance takes him to a bed. Some come back.</p></figure>
+    <figure><div class="v"><video data-src="media/break.webm" poster="media/break.webp" muted loop playsinline preload="none"></video></div><h3>Nothing stays whole</h3><p>Walls, floors, bridges, trees, tanks. What cover is left after ten minutes depends on what you shot at.</p></figure>
+  </div>
+</section>
+
+<section class="two">
+  <div>
+    <h2>Change it</h2>
+    <p>The whole game is plain JavaScript without a build step while you work on it: change a file, reload the page, there it is. Tanks, houses and soldiers are built by code as well; there is not a single model file.</p>
+    <p>The battle runs without a picture too, faster than real time. Write your own general and let it fight ours a hundred times while you have lunch.</p>
+    <p><a href="https://github.com/cyberdek49-png/openfilade/blob/main/docs/MODDING.md">Your first change in two minutes</a></p>
+  </div>
+  <div>
+<pre>git clone --depth 1 https://github.com/cyberdek49-png/openfilade
+cd openfilade/game
+npm install
+npm run dev      <i># http://localhost:8080</i></pre>
+<pre><i>// game/src/sim/data/units.js: how fast is a Leopard? (metres a second)</i>
+<s>- V('leopard2', 'Leopard 2A7V', ['west'], 610, { v: 5.6, ...</s>
+<b>+ V('leopard2', 'Leopard 2A7V', ['west'], 610, { v: 16, ...</b></pre>
+  </div>
+</section>
+
+<section>
+  <h2>Stills</h2>
+  <div class="shots" id="shots"></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>GPL-3.0-or-later. Recordings, fonts and movements that come from others are listed with author and licence in the <a href="https://github.com/cyberdek49-png/openfilade/blob/main/game/CREDITS.md">credits</a>. Film and stills show the game's own graphics; most shots are staged and use film cameras that the game does not have. The view through a rifle scope and the thermal picture come with version 0.3.</p>
+  <p>OpenFilade is an independent project. It has nothing to do with the commercial game Defilade or its developer and contains none of its code, pictures, sounds or texts. Weapon and vehicle names only describe what is shown; no manufacturer is involved.</p>
+</div></footer>
+
+<dialog id="show" aria-label="Trailer"><button class="b" type="button" id="shut">Close</button><video id="movie" controls playsinline preload="none" poster="media/poster.webp"><source src="media/trailer.av1.mp4" type='video/mp4; codecs="av01.0.12M.10"'><source src="media/trailer.mp4" type="video/mp4"></video></dialog>
+
+<script>
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, back = $('back'), D = $('show'), M = $('movie');
+if (still) back.remove(); else { back.preload = 'auto'; back.style.opacity = 0; back.style.transition = 'opacity .6s'; back.addEventListener('playing', () => back.style.opacity = 1, { once: true }); back.play().catch(() => back.remove()); }
+// the small films run only while they can be seen
+const eye = new IntersectionObserver(L => { for (const { target: v, isIntersecting: on } of L) { if (on) { if (!v.src) v.src = v.dataset.src; if (!still) v.play().catch(() => {}); } else if (v.src) v.pause(); } }, { rootMargin: '120px' });
+document.querySelectorAll('.six video').forEach(v => { if (still) v.controls = true; eye.observe(v); });
+const open = () => { back.pause?.(); D.showModal(); M.currentTime = 0; M.play().catch(() => {}); if (location.hash !== '#trailer') history.replaceState(null, '', '#trailer'); };
+$('film').onclick = open; $('shut').onclick = () => D.close(); D.addEventListener('close', () => { M.pause(); history.replaceState(null, '', location.pathname + location.search); if (back.isConnected) back.play().catch(() => {}); });
+M.addEventListener('ended', () => D.close()); if (location.hash === '#trailer') open();
+for (const [n, a] of [['still1', 'Infantry runs through ripe wheat'], ['still2', 'A tower block is hit'], ['still3', 'Napalm at dusk'], ['still4', 'A medic in the snow'], ['still5', 'The game itself: a base with its cards'], ['still6', 'A helicopter over the desert'], ['still7', 'A wall of fire in the desert'], ['still8', 'A trench line under attack'], ['still9', 'An anti-aircraft tank fires at dusk']]) { const l = document.createElement('a'), i = new Image(); l.href = `media/${n}.webp`; i.src = `media/${n}_s.webp`; i.alt = a; i.loading = 'lazy'; l.append(i); $('shots').append(l); }
+</script>
+</body>
+</html>

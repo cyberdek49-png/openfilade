@@ -7,13 +7,13 @@ OpenFilade is plain JavaScript. While you work on it there is no build step: cha
 You need [Node.js](https://nodejs.org) 20 or newer, a browser and a text editor.
 
 ```bash
-git clone https://github.com/cyberdek49-png/openfilade
+git clone --depth 1 https://github.com/cyberdek49-png/openfilade
 cd openfilade/game
 npm install
 npm run dev
 ```
 
-All paths on this page start in the folder `game`. Open http://localhost:8080. For trying things out take **Sandbox** in the menu: everything is free, everything is ready at once, and you can place any unit of any side where you point.
+`--depth 1` leaves out the web site with its films, a quarter of a gigabyte. All paths on this page start in the folder `game`. Open http://localhost:8080. For trying things out take **Sandbox** in the menu: everything is free, everything is ready at once, and you can place any unit of any side where you point.
 
 ## 1. A Leopard that does 50 (two minutes)
 
