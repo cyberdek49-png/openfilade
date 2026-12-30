@@ -1,0 +1,74 @@
+[
+ {
+  "id": "menu",
+  "file": "menu.mp3",
+  "title": "The Line We Hold",
+  "dur": 145.8,
+  "bpm": 66,
+  "loop": true,
+  "mood": "sombre, memorable main theme; quiet opening, full orchestra in the middle, falls back to the opening"
+ },
+ {
+  "id": "calm_1",
+  "file": "calm_1.mp3",
+  "title": "Night Watch",
+  "dur": 120.0,
+  "bpm": 60,
+  "loop": true,
+  "mood": "sparse, tense night; piano echoes, held strings, heartbeat"
+ },
+ {
+  "id": "calm_2",
+  "file": "calm_2.mp3",
+  "title": "Dig In",
+  "dur": 120.0,
+  "bpm": 72,
+  "loop": true,
+  "mood": "quiet work; plucked basses, marimba, distant horns"
+ },
+ {
+  "id": "battle_1",
+  "file": "battle_1.mp3",
+  "title": "Contact Front",
+  "dur": 120.0,
+  "bpm": 120,
+  "loop": true,
+  "mood": "driving; string engine, field drums, horns with the main theme"
+ },
+ {
+  "id": "battle_2",
+  "file": "battle_2.mp3",
+  "title": "Under Fire",
+  "dur": 120.0,
+  "bpm": 144,
+  "loop": true,
+  "mood": "fast and nervous; violins in sixteenths, low brass riff"
+ },
+ {
+  "id": "battle_3",
+  "file": "battle_3.mp3",
+  "title": "Iron Tide",
+  "dur": 120.0,
+  "bpm": 100,
+  "loop": true,
+  "mood": "heavy 12/8 march for armour; trombones and tubas carry the theme"
+ },
+ {
+  "id": "victory",
+  "file": "victory.mp3",
+  "title": "Victory",
+  "dur": 25.0,
+  "bpm": 72,
+  "loop": false,
+  "mood": "the theme climbs and turns to major"
+ },
+ {
+  "id": "defeat",
+  "file": "defeat.mp3",
+  "title": "Defeat",
+  "dur": 25.0,
+  "bpm": 60,
+  "loop": false,
+  "mood": "the theme falls apart; solo cellos"
+ }
+]
