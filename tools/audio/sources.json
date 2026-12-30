@@ -1,0 +1,3506 @@
+{
+"about": "Every recording used by the build scripts: first entry whose \"match\" (regular expression on the path below audio_src) fits. \"git\" and \"deb\": where fetch_sources.sh gets them.",
+"sources": [
+{
+"match": "^gh_firearms/",
+"title": "The Free Firearm Sound Library",
+"author": "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/content/the-free-firearm-sound-library"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/75\\-cc0\\-breaking\\-falling\\-hit\\-sfx/",
+"title": "75 CC0 breaking / falling / hit SFX",
+"author": "rubberduck (OpenGameArt)",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/users/rubberduck",
+"note": "taken from the Free SFX Library, https://github.com/Robj1925/free-sfx-library"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/100\\-CC0\\-wood\\-metal\\-SFX/",
+"title": "100 CC0 metal and wood SFX",
+"author": "rubberduck (OpenGameArt)",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/users/rubberduck",
+"note": "taken from the Free SFX Library, https://github.com/Robj1925/free-sfx-library"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/100\\-CC0\\-SFX/",
+"title": "100 CC0 SFX",
+"author": "rubberduck (OpenGameArt)",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/users/rubberduck",
+"note": "taken from the Free SFX Library, https://github.com/Robj1925/free-sfx-library"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/100\\-cc0\\-sfx\\-2/",
+"title": "100 CC0 SFX #2",
+"author": "rubberduck (OpenGameArt)",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/users/rubberduck",
+"note": "taken from the Free SFX Library, https://github.com/Robj1925/free-sfx-library"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/25\\-CC0\\-bang\\-sfx/",
+"title": "25 CC0 bang / firework SFX",
+"author": "rubberduck (OpenGameArt)",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/users/rubberduck",
+"note": "taken from the Free SFX Library, https://github.com/Robj1925/free-sfx-library"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/40\\-cc0\\-water\\-splash\\-slime\\-sfx/",
+"title": "40 CC0 water / splash / slime SFX",
+"author": "rubberduck (OpenGameArt)",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/users/rubberduck",
+"note": "taken from the Free SFX Library, https://github.com/Robj1925/free-sfx-library"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/25\\-CC0\\-mud\\-sfx/",
+"title": "25 CC0 mud SFX",
+"author": "rubberduck (OpenGameArt)",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/users/rubberduck",
+"note": "taken from the Free SFX Library, https://github.com/Robj1925/free-sfx-library"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/30\\-cc0\\-sfx\\-loops/",
+"title": "30 CC0 SFX loops",
+"author": "rubberduck (OpenGameArt)",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/users/rubberduck",
+"note": "taken from the Free SFX Library, https://github.com/Robj1925/free-sfx-library"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/80\\-CC0\\-RPG\\-SFX/",
+"title": "80 CC0 RPG SFX",
+"author": "rubberduck (OpenGameArt)",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/users/rubberduck",
+"note": "taken from the Free SFX Library, https://github.com/Robj1925/free-sfx-library"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/kenney_impactsounds/",
+"title": "Impact Sounds",
+"author": "Kenney (kenney.nl)",
+"license": "CC0-1.0",
+"url": "https://kenney.nl/assets/impact-sounds"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/kenney_rpgaudio/",
+"title": "RPG Audio",
+"author": "Kenney (kenney.nl)",
+"license": "CC0-1.0",
+"url": "https://kenney.nl/assets/rpg-audio"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/kenney_uiaudio/",
+"title": "UI Audio",
+"author": "Kenney (kenney.nl)",
+"license": "CC0-1.0",
+"url": "https://kenney.nl/assets/ui-audio"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/kenney_interfacesounds/",
+"title": "Interface Sounds",
+"author": "Kenney (kenney.nl)",
+"license": "CC0-1.0",
+"url": "https://kenney.nl/assets/interface-sounds"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/(bb - |Micro Pack|BB_)",
+"title": "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter",
+"author": "Ben Burnes (abstractionmusic.com), NazdyNate",
+"license": "CC0-1.0",
+"url": "https://gumroad.com/ben_burnes"
+},
+{
+"match": "^gh_freesfx/repo/sounds/lavender-cc0-sounds/warfork-cc0/",
+"title": "Warfork sound assets",
+"author": "Team Forbidden",
+"license": "CC0-1.0",
+"url": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds"
+},
+{
+"match": "^gh_KenneyNL_Starter-Kit-Racing/repo/audio/skid",
+"title": "Skid sound of the Starter Kit Racing",
+"author": "Landeplage, Kenney",
+"license": "CC0-1.0",
+"url": "https://github.com/KenneyNL/Starter-Kit-Racing"
+},
+{
+"match": "^gh_facebookincubator_Meta-open-sound/repo/corpora/oculus-audio-pack/",
+"title": "Oculus Audio Pack 01",
+"author": "Oculus VR, LLC",
+"license": "CC-BY-4.0",
+"url": "https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/",
+"note": "taken from https://github.com/facebookincubator/Meta-open-sound"
+},
+{
+"match": "^gh_zees-games_fc-weapons/repo/addons/fc_weapons/assets/sounds/carl_gustaf/(attack|body|far|tail)",
+"title": "rpg launcher three shots",
+"author": "klangfabrik",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/249298/",
+"note": "cut by https://github.com/zees-games/fc-weapons"
+},
+{
+"match": "^gh_zees-games_fc-weapons/repo/addons/fc_weapons/assets/sounds/(grenade_launcher|mgl_m32)/",
+"title": "M203 Grenade Launcher 1",
+"author": "qubodup",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/162402/",
+"note": "cut by https://github.com/zees-games/fc-weapons"
+},
+{
+"match": "^gh_zees-games_fc-weapons/repo/addons/fc_weapons/assets/sounds/launcher/",
+"title": "Rocket launch",
+"author": "qubodup",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/content/rocket-launch",
+"note": "cut by https://github.com/zees-games/fc-weapons"
+},
+{
+"match": "^gh_zees-games_fc-weapons/repo/addons/fc_weapons/assets/sounds/javelin/",
+"title": "Rocket Launch",
+"author": "qubodup",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/182794/",
+"note": "cut by https://github.com/zees-games/fc-weapons"
+},
+{
+"match": "^gh_zees-games_fc-weapons/repo/addons/fc_weapons/assets/sounds/m107a1/",
+"title": "50 cal shot",
+"author": "ajhartman42295",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/668071/",
+"note": "cut by https://github.com/zees-games/fc-weapons"
+},
+{
+"match": "^gh_zees-games_fc-weapons/repo/addons/fc_weapons/assets/sounds/breath/breath_gasp",
+"title": "Gasp Male",
+"author": "bertiehs",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/271245/",
+"note": "cut by https://github.com/zees-games/fc-weapons"
+},
+{
+"match": "^gh_zees-games_fc-weapons/repo/addons/fc_weapons/assets/sounds/breath/",
+"title": "Sigh, man, breath in and out",
+"author": "ValentinPetiteau",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/569568/",
+"note": "cut by https://github.com/zees-games/fc-weapons"
+},
+{
+"match": "^gh_zees-games_fc-weapons/repo/addons/fc_weapons/assets/grenade_sounds/(frag|sticky)_blast",
+"title": "Explosions",
+"author": "EZduzziteh",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/content/explosions-4",
+"note": "cut by https://github.com/zees-games/fc-weapons"
+},
+{
+"match": "^gh_zees-games_fc-weapons/repo/addons/fc_weapons/assets/grenade_sounds/smoke_hiss",
+"title": "Steam release sounds",
+"author": "bart",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/content/steam-release-sounds",
+"note": "cut by https://github.com/zees-games/fc-weapons"
+},
+{
+"match": "^gh_zees-games_fc-weapons/repo/addons/fc_weapons/assets/grenade_sounds/incendiary_ignite",
+"title": "Fire staff sound effects",
+"author": "LEGIT Audio",
+"license": "CC0-1.0",
+"url": "https://opengameart.org/content/fire-staff-sound-effects",
+"note": "cut by https://github.com/zees-games/fc-weapons"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/engine_stop/v8/engine_stop_v8\\.ogg$",
+"title": "CDDA sound pack: engine_stop_v8.ogg",
+"author": "GiocoSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/401553/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/engine_stop/combustion/engine_stop_combustion\\.ogg$",
+"title": "CDDA sound pack: engine_stop_combustion.ogg",
+"author": "GiocoSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/401553/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire/ignition\\.ogg$",
+"title": "CDDA sound pack: ignition.ogg",
+"author": "Glaneur de sons",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/34172/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle_open/door/open_car_door\\.ogg$",
+"title": "CDDA sound pack: open_car_door.ogg",
+"author": "j1987",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/123020/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle_open/door_internal/open_car_door_internal\\.ogg$",
+"title": "CDDA sound pack: open_car_door_internal.ogg",
+"author": "pagancow",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/15316/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle_open/trunk/open_car_trunk\\.ogg$",
+"title": "CDDA sound pack: open_car_trunk.ogg",
+"author": "Tokyoshowdown",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/264892/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_bash/small_bash_flesh_1\\.ogg$",
+"title": "CDDA sound pack: small_bash_flesh_1.ogg",
+"author": "mateusboga",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/426065/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_bash/small_bash_flesh_2\\.ogg$",
+"title": "CDDA sound pack: small_bash_flesh_2.ogg",
+"author": "mateusboga",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/426065/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_bash/small_bash_flesh_3\\.ogg$",
+"title": "CDDA sound pack: small_bash_flesh_3.ogg",
+"author": "mateusboga",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/426065/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_bash/small_bash_flesh_4\\.ogg$",
+"title": "CDDA sound pack: small_bash_flesh_4.ogg",
+"author": "mateusboga",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/426065/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/big_bash/big_bash_flesh_1\\.ogg$",
+"title": "CDDA sound pack: big_bash_flesh_1.ogg",
+"author": "SilverIllusionist",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/470587/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/big_bash/big_bash_flesh_2\\.ogg$",
+"title": "CDDA sound pack: big_bash_flesh_2.ogg",
+"author": "original_sound",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/376818/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/big_cutting/big_cutting_flesh_1\\.ogg$",
+"title": "CDDA sound pack: big_cutting_flesh_1.ogg",
+"author": "Aris621",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/478145/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/big_cutting/big_cutting_flesh_2\\.ogg$",
+"title": "CDDA sound pack: big_cutting_flesh_2.ogg",
+"author": "Aris621",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/435238/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/big_stabbing/big_stabbing_flesh_1\\.ogg$",
+"title": "CDDA sound pack: big_stabbing_flesh_1.ogg",
+"author": "magnuswaker",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/522091/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/big_stabbing/big_stabbing_flesh_2\\.ogg$",
+"title": "CDDA sound pack: big_stabbing_flesh_2.ogg",
+"author": "magnuswaker",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/528263/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/big_stabbing/big_stabbing_flesh_3\\.ogg$",
+"title": "CDDA sound pack: big_stabbing_flesh_3.ogg",
+"author": "magnuswaker",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/530117/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_stabbing/small_stabbing_flesh_1\\.ogg$",
+"title": "CDDA sound pack: small_stabbing_flesh_1.ogg",
+"author": "Podcapocalipsis",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/521030/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_stabbing/small_stabbing_flesh_2\\.ogg$",
+"title": "CDDA sound pack: small_stabbing_flesh_2.ogg",
+"author": "Podcapocalipsis",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/521030/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_stabbing/small_stabbing_flesh_3\\.ogg$",
+"title": "CDDA sound pack: small_stabbing_flesh_3.ogg",
+"author": "Podcapocalipsis",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/521030/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_stabbing/small_stabbing_flesh_4\\.ogg$",
+"title": "CDDA sound pack: small_stabbing_flesh_4.ogg",
+"author": "Podcapocalipsis",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/521030/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_stabbing/small_stabbing_flesh_5\\.ogg$",
+"title": "CDDA sound pack: small_stabbing_flesh_5.ogg",
+"author": "Podcapocalipsis",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/521030/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_stabbing/small_stabbing_flesh_6\\.ogg$",
+"title": "CDDA sound pack: small_stabbing_flesh_6.ogg",
+"author": "Podcapocalipsis",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/521030/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/default/unarmed_hit_flesh_1\\.ogg$",
+"title": "CDDA sound pack: unarmed_hit_flesh_1.ogg",
+"author": "deleted_user_7146007",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/383882/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/default/unarmed_hit_flesh_2\\.ogg$",
+"title": "CDDA sound pack: unarmed_hit_flesh_2.ogg",
+"author": "deleted_user_7146007",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/383882/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/default/unarmed_hit_flesh_3\\.ogg$",
+"title": "CDDA sound pack: unarmed_hit_flesh_3.ogg",
+"author": "deleted_user_7146007",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/383882/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/default/unarmed_hit_flesh_4\\.ogg$",
+"title": "CDDA sound pack: unarmed_hit_flesh_4.ogg",
+"author": "deleted_user_7146007",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/383882/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/default/unarmed_hit_flesh_5\\.ogg$",
+"title": "CDDA sound pack: unarmed_hit_flesh_5.ogg",
+"author": "deleted_user_7146007",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/383882/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_cutting/small_cutting_flesh_1\\.ogg$",
+"title": "CDDA sound pack: small_cutting_flesh_1.ogg",
+"author": "EminYILDIRIM",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/554284/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_cutting/small_cutting_flesh_2\\.ogg$",
+"title": "CDDA sound pack: small_cutting_flesh_2.ogg",
+"author": "Mixedupmoviestuff",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/179222/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_hit_flesh/small_cutting/small_cutting_flesh_3\\.ogg$",
+"title": "CDDA sound pack: small_cutting_flesh_3.ogg",
+"author": "LittleRobotSoundFactory",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/270478/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_attack/monster_melee_hit/monster_melee_hit_1\\.ogg$",
+"title": "CDDA sound pack: monster_melee_hit_1.ogg",
+"author": "Slave2theLight",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/157112/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_attack/monster_melee_hit/monster_melee_hit_2\\.ogg$",
+"title": "CDDA sound pack: monster_melee_hit_2.ogg",
+"author": "Slave2theLight",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/157112/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_attack/monster_melee_hit/monster_melee_hit_3\\.ogg$",
+"title": "CDDA sound pack: monster_melee_hit_3.ogg",
+"author": "Slave2theLight",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/157112/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_attack/monster_melee_hit/monster_melee_hit_4\\.ogg$",
+"title": "CDDA sound pack: monster_melee_hit_4.ogg",
+"author": "Slave2theLight",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/157112/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/deal_damage/hurt_m/hurt_m_1\\.ogg$",
+"title": "CDDA sound pack: hurt_m_1.ogg",
+"author": "micahlg",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/413181/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/deal_damage/hurt_m/hurt_m_2\\.ogg$",
+"title": "CDDA sound pack: hurt_m_2.ogg",
+"author": "micahlg",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/413183/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/deal_damage/hurt_m/hurt_m_3\\.ogg$",
+"title": "CDDA sound pack: hurt_m_3.ogg",
+"author": "micahlg",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/413184/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/deal_damage/hurt_m/hurt_m_4\\.ogg$",
+"title": "CDDA sound pack: hurt_m_4.ogg",
+"author": "micahlg",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/413185/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/deal_damage/hurt_f/hurt_f_1\\.ogg$",
+"title": "CDDA sound pack: hurt_f_1.ogg",
+"author": "Legnalegna55",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/547344/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/deal_damage/hurt_f/hurt_f_2\\.ogg$",
+"title": "CDDA sound pack: hurt_f_2.ogg",
+"author": "alex36917",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/585604/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/deal_damage/hurt_f/hurt_f_3\\.ogg$",
+"title": "CDDA sound pack: hurt_f_3.ogg",
+"author": "Reitanna",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/344004/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/deal_damage/hurt_f/hurt_f_4\\.ogg$",
+"title": "CDDA sound pack: hurt_f_4.ogg",
+"author": "Reitanna",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/242623/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/deal_damage/hurt_f/hurt_f_5\\.ogg$",
+"title": "CDDA sound pack: hurt_f_5.ogg",
+"author": "AderuMoro",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/213295/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/clean_up_at_end/death\\.ogg$",
+"title": "CDDA sound pack: death.ogg",
+"author": "b-train",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/410379/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/humming/electric\\.ogg$",
+"title": "CDDA sound pack: electric.ogg",
+"author": "nicola_ariutti",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/335365/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/humming/machinery\\.ogg$",
+"title": "CDDA sound pack: machinery.ogg",
+"author": "joe_anderson22",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/392983/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/indoors_rain\\.ogg$",
+"title": "CDDA sound pack: indoors_rain.ogg",
+"author": "InspectorJ (mix by Peter Havran Raven 2236)",
+"license": "CC-BY",
+"url": "https://freesound.org/s/346641/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/drizzle\\.ogg$",
+"title": "CDDA sound pack: drizzle.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/325442/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/flurries\\.ogg$",
+"title": "CDDA sound pack: flurries.ogg",
+"author": "florianreichelt",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/453167/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/heavyrain\\.ogg$",
+"title": "CDDA sound pack: heavyrain.ogg",
+"author": "Ali@k",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/128907/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/snowing\\.ogg$",
+"title": "CDDA sound pack: snowing.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/580316/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/thunder_near\\.ogg$",
+"title": "CDDA sound pack: thunder_near.ogg",
+"author": "mrsorbias",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/574687/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/thunder_far\\.ogg$",
+"title": "CDDA sound pack: thunder_far.ogg",
+"author": "chromakei",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/398287/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/thunderstorm\\.ogg$",
+"title": "CDDA sound pack: thunderstorm.ogg",
+"author": "bruno.auzet",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/531041/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/WEATHER_SNOWSTORM\\.ogg$",
+"title": "CDDA sound pack: WEATHER_SNOWSTORM.ogg",
+"author": "guyburns",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/473815/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/WEATHER_RAINSTORM\\.ogg$",
+"title": "CDDA sound pack: WEATHER_RAINSTORM.ogg",
+"author": "Iam_calderon",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/424306/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/WEATHER_RAINSTORM_inside\\.ogg$",
+"title": "CDDA sound pack: WEATHER_RAINSTORM_inside.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/614134/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_sunny/weather_sunny_spring\\.ogg$",
+"title": "CDDA sound pack: weather_sunny_spring.ogg",
+"author": "Modding",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/574108/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_sunny/weather_sunny_autumn\\.ogg$",
+"title": "CDDA sound pack: weather_sunny_autumn.ogg",
+"author": "dobroide",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/26254/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_sunny/weather_sunny_winter\\.ogg$",
+"title": "CDDA sound pack: weather_sunny_winter.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/337083/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_sunny/weather_sunny_summer\\.ogg$",
+"title": "CDDA sound pack: weather_sunny_summer.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/475943/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/night/clear_night_1\\.ogg$",
+"title": "CDDA sound pack: clear_night_1.ogg",
+"author": "rsn267",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/275595/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/night/clear_night_2\\.ogg$",
+"title": "CDDA sound pack: clear_night_2.ogg",
+"author": "GiovanniProvenzale",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/237161/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/night/clear_night_3\\.ogg$",
+"title": "CDDA sound pack: clear_night_3.ogg",
+"author": "rsn267",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/209804/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/night/night_rain\\.ogg$",
+"title": "CDDA sound pack: night_rain.ogg",
+"author": "sergeeo",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/178636/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/night/cloudy_night\\.ogg$",
+"title": "CDDA sound pack: cloudy_night.ogg",
+"author": "beambot",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/259987/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_cloudy/weather_cloudy_spring\\.ogg$",
+"title": "CDDA sound pack: weather_cloudy_spring.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/432780/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_cloudy/weather_cloudy_autumn\\.ogg$",
+"title": "CDDA sound pack: weather_cloudy_autumn.ogg",
+"author": "Apostolinkyyti",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/128940/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_cloudy/weather_cloudy_winter\\.ogg$",
+"title": "CDDA sound pack: weather_cloudy_winter.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/339699/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_cloudy/weather_cloudy_summer\\.ogg$",
+"title": "CDDA sound pack: weather_cloudy_summer.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/507383/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_clear/weather_clear_spring\\.ogg$",
+"title": "CDDA sound pack: weather_clear_spring.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/520904/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_clear/weather_clear_summer\\.ogg$",
+"title": "CDDA sound pack: weather_clear_summer.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/436105/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_clear/weather_clear_autumn\\.ogg$",
+"title": "CDDA sound pack: weather_clear_autumn.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/324409/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_clear/weather_clear_winter\\.ogg$",
+"title": "CDDA sound pack: weather_clear_winter.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/176278/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/weather/weather_portal_storm/weather_portal_storm\\.ogg$",
+"title": "CDDA sound pack: weather_portal_storm.ogg",
+"author": "SFX_AFRIK",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/583120/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/ambient/alarm\\.ogg$",
+"title": "CDDA sound pack: alarm.ogg",
+"author": "kyles",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/452175/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/ambient/church_bells\\.ogg$",
+"title": "CDDA sound pack: church_bells.ogg",
+"author": "Nox_Sound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/563885/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/ambient/police_siren\\.ogg$",
+"title": "CDDA sound pack: police_siren.ogg",
+"author": "conleec",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/159743/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/ambient/underground\\.ogg$",
+"title": "CDDA sound pack: underground.ogg",
+"author": "Kinoton",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/421826/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/environment/ambient/indoors\\.ogg$",
+"title": "CDDA sound pack: indoors.ogg",
+"author": "blouhond",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/163604/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/brick/smash_success_brick\\.ogg$",
+"title": "CDDA sound pack: smash_success_brick.ogg",
+"author": "SoundsnapFX",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/583964/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/ceramic/smash_success_ceramic\\.ogg$",
+"title": "CDDA sound pack: smash_success_ceramic.ogg",
+"author": "Nox_Sound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/554367/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/ceramic/smash_success_ceramic_1\\.ogg$",
+"title": "CDDA sound pack: smash_success_ceramic_1.ogg",
+"author": "Nox_Sound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/554367/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/ceramic/smash_success_ceramic_2\\.ogg$",
+"title": "CDDA sound pack: smash_success_ceramic_2.ogg",
+"author": "Nox_Sound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/554367/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/ceramic/smash_success_ceramic_3\\.ogg$",
+"title": "CDDA sound pack: smash_success_ceramic_3.ogg",
+"author": "Nox_Sound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/554367/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/ceramic/smash_success_ceramic_4\\.ogg$",
+"title": "CDDA sound pack: smash_success_ceramic_4.ogg",
+"author": "Nox_Sound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/554367/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/window/window_smash_success\\.ogg$",
+"title": "CDDA sound pack: window_smash_success.ogg",
+"author": "cmusounddesign",
+"license": "CC-BY",
+"url": "https://freesound.org/s/84708/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/window/wood_smash_success\\.ogg$",
+"title": "CDDA sound pack: wood_smash_success.ogg",
+"author": "egomassive",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/536777/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/window/window_boarded_smash_success\\.ogg$",
+"title": "CDDA sound pack: window_boarded_smash_success.ogg",
+"author": "cmusounddesign & egomassive",
+"license": "CC-BY/CC0",
+"url": "https://freesound.org/s/84708/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/window/window_frame_smash_success\\.ogg$",
+"title": "CDDA sound pack: window_frame_smash_success.ogg",
+"author": "dasebr",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/212698/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/metal/smash_success_metal\\.ogg$",
+"title": "CDDA sound pack: smash_success_metal.ogg",
+"author": "JoelAudio",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/135453/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/metal/smash_success_metal_1\\.ogg$",
+"title": "CDDA sound pack: smash_success_metal_1.ogg",
+"author": "JoelAudio",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/135452/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/wood_furn/smash_success_wood\\.ogg$",
+"title": "CDDA sound pack: smash_success_wood.ogg",
+"author": "FiveBrosStopMosYT",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/676613/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/concrete/smash_success_concrete\\.ogg$",
+"title": "CDDA sound pack: smash_success_concrete.ogg",
+"author": "magnuswaker",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/522099/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/hit_vehicle/hit_vehicle1\\.ogg$",
+"title": "CDDA sound pack: hit_vehicle1.ogg",
+"author": "Halleck",
+"license": "CC-BY",
+"url": "https://freesound.org/s/121621/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/hit_vehicle/hit_vehicle2\\.ogg$",
+"title": "CDDA sound pack: hit_vehicle2.ogg",
+"author": "Halleck",
+"license": "CC-BY",
+"url": "https://freesound.org/s/121621/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/hit_vehicle/hit_vehicle3\\.ogg$",
+"title": "CDDA sound pack: hit_vehicle3.ogg",
+"author": "Halleck",
+"license": "CC-BY",
+"url": "https://freesound.org/s/121621/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/hit_vehicle/hit_vehicle4\\.ogg$",
+"title": "CDDA sound pack: hit_vehicle4.ogg",
+"author": "Halleck",
+"license": "CC-BY",
+"url": "https://freesound.org/s/121621/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/plastic/smash_success_plastic\\.ogg$",
+"title": "CDDA sound pack: smash_success_plastic.ogg",
+"author": "AUDACITIER",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/623592/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/plastic/smash_success_plastic_1\\.ogg$",
+"title": "CDDA sound pack: smash_success_plastic_1.ogg",
+"author": "AcousticMemory",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/353936/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/plastic/smash_success_plastic_2\\.ogg$",
+"title": "CDDA sound pack: smash_success_plastic_2.ogg",
+"author": "AcousticMemory",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/353936/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/glass/smash_success_glass\\.ogg$",
+"title": "CDDA sound pack: smash_success_glass.ogg",
+"author": "InspectorJ",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/344266/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/glass/smash_success_glass_1\\.ogg$",
+"title": "CDDA sound pack: smash_success_glass_1.ogg",
+"author": "chewiesmissus",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/244238/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/glass/smash_success_glass_2\\.ogg$",
+"title": "CDDA sound pack: smash_success_glass_2.ogg",
+"author": "pfranzen",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/387177/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/glass/smash_success_glass_reinforced\\.ogg$",
+"title": "CDDA sound pack: smash_success_glass_reinforced.ogg",
+"author": "magnuswaker",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/531733/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/glass/smash_success_glass_reinforced_1\\.ogg$",
+"title": "CDDA sound pack: smash_success_glass_reinforced_1.ogg",
+"author": "logant547",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/677734/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/door_wood/door_smash_success\\.ogg$",
+"title": "CDDA sound pack: door_smash_success.ogg",
+"author": "qubodup",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/160213/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_success/chain_link/smash_success_chain_link\\.ogg$",
+"title": "CDDA sound pack: smash_success_chain_link.ogg",
+"author": "datasoundsample",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/638636/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_death/zombie_gibbed/zombie_gibbed_1\\.ogg$",
+"title": "CDDA sound pack: zombie_gibbed_1.ogg",
+"author": "PaulMorek",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/196725/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_death/zombie_gibbed/zombie_gibbed_2\\.ogg$",
+"title": "CDDA sound pack: zombie_gibbed_2.ogg",
+"author": "Audionautics",
+"license": "CC-BY",
+"url": "https://freesound.org/s/133968/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_death/zombie_death/zombie_death_1\\.ogg$",
+"title": "CDDA sound pack: zombie_death_1.ogg",
+"author": "missozzy",
+"license": "CC-BY",
+"url": "https://freesound.org/s/169841/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_death/zombie_death/zombie_death_2\\.ogg$",
+"title": "CDDA sound pack: zombie_death_2.ogg",
+"author": "LittleRobotSoundFactory",
+"license": "CC-BY",
+"url": "https://freesound.org/s/316208/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_death/zombie_death/zombie_death_3\\.ogg$",
+"title": "CDDA sound pack: zombie_death_3.ogg",
+"author": "bananplyte",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/452347/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_death/zombie_death/zombie_death_4\\.ogg$",
+"title": "CDDA sound pack: zombie_death_4.ogg",
+"author": "tonsil5",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/555412/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_bite/bite_miss/bite_miss_1\\.ogg$",
+"title": "CDDA sound pack: bite_miss_1.ogg",
+"author": "BOBtheROSS",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/392173/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_bite/bite_miss/bite_miss_2\\.ogg$",
+"title": "CDDA sound pack: bite_miss_2.ogg",
+"author": "BOBtheROSS",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/392173/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_bite/bite_miss/bite_miss_3\\.ogg$",
+"title": "CDDA sound pack: bite_miss_3.ogg",
+"author": "BOBtheROSS",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/392173/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_bite/bite_miss/bite_miss_4\\.ogg$",
+"title": "CDDA sound pack: bite_miss_4.ogg",
+"author": "BOBtheROSS",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/392173/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_bite/bite_miss/bite_miss_5\\.ogg$",
+"title": "CDDA sound pack: bite_miss_5.ogg",
+"author": "BOBtheROSS",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/392173/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_bite/bite_hit/bite_hit_1\\.ogg$",
+"title": "CDDA sound pack: bite_hit_1.ogg",
+"author": "MrPokephile",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/155973/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_bite/bite_hit/bite_hit_2\\.ogg$",
+"title": "CDDA sound pack: bite_hit_2.ogg",
+"author": "MrPokephile",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/155973/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_bite/bite_hit/bite_hit_3\\.ogg$",
+"title": "CDDA sound pack: bite_hit_3.ogg",
+"author": "MrPokephile",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/155973/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_bite/bite_hit/bite_hit_4\\.ogg$",
+"title": "CDDA sound pack: bite_hit_4.ogg",
+"author": "MrPokephile",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/155973/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/mon_bite/bite_hit/bite_hit_5\\.ogg$",
+"title": "CDDA sound pack: bite_hit_5.ogg",
+"author": "MrPokephile",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/155973/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/t_wall/smash_fail_wall\\.ogg$",
+"title": "CDDA sound pack: smash_fail_wall.ogg",
+"author": "pfranzen",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/377157/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/brick/smash_fail_brick\\.ogg$",
+"title": "CDDA sound pack: smash_fail_brick.ogg",
+"author": "This_Is_A_Hoax",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/354111/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/brick/smash_fail_brick_1\\.ogg$",
+"title": "CDDA sound pack: smash_fail_brick_1.ogg",
+"author": "This_Is_A_Hoax",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/354111/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/brick/smash_fail_brick_2\\.ogg$",
+"title": "CDDA sound pack: smash_fail_brick_2.ogg",
+"author": "This_Is_A_Hoax",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/354111/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/brick/smash_fail_brick_3\\.ogg$",
+"title": "CDDA sound pack: smash_fail_brick_3.ogg",
+"author": "This_Is_A_Hoax",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/354111/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/brick/smash_fail_brick_4\\.ogg$",
+"title": "CDDA sound pack: smash_fail_brick_4.ogg",
+"author": "This_Is_A_Hoax",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/354111/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/ceramic/smash_fail_ceramic\\.ogg$",
+"title": "CDDA sound pack: smash_fail_ceramic.ogg",
+"author": "MordinSolus",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/632337/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/metal/smash_fail_metal\\.ogg$",
+"title": "CDDA sound pack: smash_fail_metal.ogg",
+"author": "Soundscape_Leuphana",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/207508/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/metal/smash_fail_metal_1\\.ogg$",
+"title": "CDDA sound pack: smash_fail_metal_1.ogg",
+"author": "dheming",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/177783/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/metal/smash_fail_metal_2\\.ogg$",
+"title": "CDDA sound pack: smash_fail_metal_2.ogg",
+"author": "dheming",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/177783/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/metal/smash_fail_metal_3\\.ogg$",
+"title": "CDDA sound pack: smash_fail_metal_3.ogg",
+"author": "dheming",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/177783/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/metal/smash_fail_metal_4\\.ogg$",
+"title": "CDDA sound pack: smash_fail_metal_4.ogg",
+"author": "dheming",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/177783/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/wood_furn/smash_fail_wood\\.ogg$",
+"title": "CDDA sound pack: smash_fail_wood.ogg",
+"author": "magnuswaker",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/698544/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/wood_furn/smash_fail_wood_1\\.ogg$",
+"title": "CDDA sound pack: smash_fail_wood_1.ogg",
+"author": "magnuswaker",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/698544/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/wood_furn/smash_fail_wood_2\\.ogg$",
+"title": "CDDA sound pack: smash_fail_wood_2.ogg",
+"author": "magnuswaker",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/698544/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/wood_furn/smash_fail_wood_3\\.ogg$",
+"title": "CDDA sound pack: smash_fail_wood_3.ogg",
+"author": "magnuswaker",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/698544/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/wood_furn/smash_fail_wood_4\\.ogg$",
+"title": "CDDA sound pack: smash_fail_wood_4.ogg",
+"author": "magnuswaker",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/698544/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/concrete/smash_fail_concrete\\.ogg$",
+"title": "CDDA sound pack: smash_fail_concrete.ogg",
+"author": "oscaraudiogeek",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/342888/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/concrete/smash_fail_concrete_1\\.ogg$",
+"title": "CDDA sound pack: smash_fail_concrete_1.ogg",
+"author": "oscaraudiogeek",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/342888/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/concrete/smash_fail_concrete_2\\.ogg$",
+"title": "CDDA sound pack: smash_fail_concrete_2.ogg",
+"author": "oscaraudiogeek",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/342888/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/concrete/smash_fail_concrete_3\\.ogg$",
+"title": "CDDA sound pack: smash_fail_concrete_3.ogg",
+"author": "oscaraudiogeek",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/342888/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/concrete/smash_fail_concrete_4\\.ogg$",
+"title": "CDDA sound pack: smash_fail_concrete_4.ogg",
+"author": "oscaraudiogeek",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/342888/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/plastic/smash_fail_plastic\\.ogg$",
+"title": "CDDA sound pack: smash_fail_plastic.ogg",
+"author": "apinasaundi",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/405655/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/plastic/smash_fail_plastic_1\\.ogg$",
+"title": "CDDA sound pack: smash_fail_plastic_1.ogg",
+"author": "bellick",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/151470/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/plastic/smash_fail_plastic_2\\.ogg$",
+"title": "CDDA sound pack: smash_fail_plastic_2.ogg",
+"author": "bellick",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/151470/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/glass/smash_fail_glass\\.ogg$",
+"title": "CDDA sound pack: smash_fail_glass.ogg",
+"author": "Ryanz-Official",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/639745/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/glass/smash_fail_glass_1\\.ogg$",
+"title": "CDDA sound pack: smash_fail_glass_1.ogg",
+"author": "Sheyvan",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/523254/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/glass/smash_fail_glass_2\\.ogg$",
+"title": "CDDA sound pack: smash_fail_glass_2.ogg",
+"author": "passAirmangrace",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/340883/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/glass/smash_fail_glass_reinforced\\.ogg$",
+"title": "CDDA sound pack: smash_fail_glass_reinforced.ogg",
+"author": "Anthousai",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/406261/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/glass/smash_fail_glass_reinforced_1\\.ogg$",
+"title": "CDDA sound pack: smash_fail_glass_reinforced_1.ogg",
+"author": "deleted_user_4541234",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/455193/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/door_wood/door_smash_fail_1\\.ogg$",
+"title": "CDDA sound pack: door_smash_fail_1.ogg",
+"author": "FlatHill",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/211450/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/door_wood/door_smash_fail_2\\.ogg$",
+"title": "CDDA sound pack: door_smash_fail_2.ogg",
+"author": "eardeer",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/401198/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/door_wood/door_smash_fail_3\\.ogg$",
+"title": "CDDA sound pack: door_smash_fail_3.ogg",
+"author": "eardeer",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/401198/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/door_wood/door_smash_fail_4\\.ogg$",
+"title": "CDDA sound pack: door_smash_fail_4.ogg",
+"author": "eardeer",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/401198/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/door_wood/door_smash_fail_5\\.ogg$",
+"title": "CDDA sound pack: door_smash_fail_5.ogg",
+"author": "eardeer",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/401198/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/chain_link/smash_fail_chain_link\\.ogg$",
+"title": "CDDA sound pack: smash_fail_chain_link.ogg",
+"author": "Breviceps",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/458963/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/chain_link/smash_fail_chain_link_1\\.ogg$",
+"title": "CDDA sound pack: smash_fail_chain_link_1.ogg",
+"author": "Breviceps",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/458963/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash_fail/chain_link/smash_fail_chain_link_2\\.ogg$",
+"title": "CDDA sound pack: smash_fail_chain_link_2.ogg",
+"author": "Breviceps",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/458963/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/menu_move/menu_move\\.ogg$",
+"title": "CDDA sound pack: menu_move.ogg",
+"author": "LittleRobotSoundFactory",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/270401/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_dirt_1\\.ogg$",
+"title": "CDDA sound pack: walk_dirt_1.ogg",
+"author": "nuFF3",
+"license": "CC-BY",
+"url": "https://freesound.org/s/477396/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_dirt_2\\.ogg$",
+"title": "CDDA sound pack: walk_dirt_2.ogg",
+"author": "nuFF3",
+"license": "CC-BY",
+"url": "https://freesound.org/s/477395/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_dirt_3\\.ogg$",
+"title": "CDDA sound pack: walk_dirt_3.ogg",
+"author": "nuFF3",
+"license": "CC-BY",
+"url": "https://freesound.org/s/477394/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_dirt_4\\.ogg$",
+"title": "CDDA sound pack: walk_dirt_4.ogg",
+"author": "nuFF3",
+"license": "CC-BY",
+"url": "https://freesound.org/s/477392/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_dirt_5\\.ogg$",
+"title": "CDDA sound pack: walk_dirt_5.ogg",
+"author": "nuFF3",
+"license": "CC-BY",
+"url": "https://freesound.org/s/477391/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_dirt_6\\.ogg$",
+"title": "CDDA sound pack: walk_dirt_6.ogg",
+"author": "nuFF3",
+"license": "CC-BY",
+"url": "https://freesound.org/s/477390/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_barefoot_1\\.ogg$",
+"title": "CDDA sound pack: walk_barefoot_1.ogg",
+"author": "SpliceSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/338106/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_barefoot_2\\.ogg$",
+"title": "CDDA sound pack: walk_barefoot_2.ogg",
+"author": "SpliceSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/338106/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_barefoot_3\\.ogg$",
+"title": "CDDA sound pack: walk_barefoot_3.ogg",
+"author": "SpliceSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/338106/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_barefoot_4\\.ogg$",
+"title": "CDDA sound pack: walk_barefoot_4.ogg",
+"author": "SpliceSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/338106/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_barefoot_5\\.ogg$",
+"title": "CDDA sound pack: walk_barefoot_5.ogg",
+"author": "SpliceSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/338106/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_barefoot_6\\.ogg$",
+"title": "CDDA sound pack: walk_barefoot_6.ogg",
+"author": "SpliceSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/338106/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_barefoot_7\\.ogg$",
+"title": "CDDA sound pack: walk_barefoot_7.ogg",
+"author": "SpliceSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/338106/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_barefoot_8\\.ogg$",
+"title": "CDDA sound pack: walk_barefoot_8.ogg",
+"author": "SpliceSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/338106/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_barefoot_9\\.ogg$",
+"title": "CDDA sound pack: walk_barefoot_9.ogg",
+"author": "SpliceSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/338106/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_barefoot_10\\.ogg$",
+"title": "CDDA sound pack: walk_barefoot_10.ogg",
+"author": "SpliceSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/338106/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_water_1\\.ogg$",
+"title": "CDDA sound pack: walk_water_1.ogg",
+"author": "dawidwmika",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/372518/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_water_2\\.ogg$",
+"title": "CDDA sound pack: walk_water_2.ogg",
+"author": "dawidwmika",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/372518/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_water_3\\.ogg$",
+"title": "CDDA sound pack: walk_water_3.ogg",
+"author": "dawidwmika",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/372518/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_water_4\\.ogg$",
+"title": "CDDA sound pack: walk_water_4.ogg",
+"author": "dawidwmika",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/372518/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_water_5\\.ogg$",
+"title": "CDDA sound pack: walk_water_5.ogg",
+"author": "dawidwmika",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/372518/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_water_6\\.ogg$",
+"title": "CDDA sound pack: walk_water_6.ogg",
+"author": "dawidwmika",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/372518/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_water_7\\.ogg$",
+"title": "CDDA sound pack: walk_water_7.ogg",
+"author": "dawidwmika",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/372518/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_water_8\\.ogg$",
+"title": "CDDA sound pack: walk_water_8.ogg",
+"author": "dawidwmika",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/372518/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_water_9\\.ogg$",
+"title": "CDDA sound pack: walk_water_9.ogg",
+"author": "dawidwmika",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/372518/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_water_10\\.ogg$",
+"title": "CDDA sound pack: walk_water_10.ogg",
+"author": "dawidwmika",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/372518/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_water_sh_1\\.ogg$",
+"title": "CDDA sound pack: walk_t_water_sh_1.ogg",
+"author": "nathanaelj83",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/145242/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_water_sh_2\\.ogg$",
+"title": "CDDA sound pack: walk_t_water_sh_2.ogg",
+"author": "duckduckpony",
+"license": "CC-BY",
+"url": "https://freesound.org/s/204017/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_water_sh_3\\.ogg$",
+"title": "CDDA sound pack: walk_t_water_sh_3.ogg",
+"author": "duckduckpony",
+"license": "CC-BY",
+"url": "https://freesound.org/s/204035/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_water_sh_4\\.ogg$",
+"title": "CDDA sound pack: walk_t_water_sh_4.ogg",
+"author": "duckduckpony",
+"license": "CC-BY",
+"url": "https://freesound.org/s/204034/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_water_sh_5\\.ogg$",
+"title": "CDDA sound pack: walk_t_water_sh_5.ogg",
+"author": "duckduckpony",
+"license": "CC-BY",
+"url": "https://freesound.org/s/204033/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_water_sh_6\\.ogg$",
+"title": "CDDA sound pack: walk_t_water_sh_6.ogg",
+"author": "duckduckpony",
+"license": "CC-BY",
+"url": "https://freesound.org/s/204032/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_rock_floor_1\\.ogg$",
+"title": "CDDA sound pack: walk_t_rock_floor_1.ogg",
+"author": "samulis",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/197781/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_rock_floor_2\\.ogg$",
+"title": "CDDA sound pack: walk_t_rock_floor_2.ogg",
+"author": "samulis",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/197780/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_rock_floor_3\\.ogg$",
+"title": "CDDA sound pack: walk_t_rock_floor_3.ogg",
+"author": "samulis",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/197779/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_rock_floor_4\\.ogg$",
+"title": "CDDA sound pack: walk_t_rock_floor_4.ogg",
+"author": "samulis",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/197778/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_gravel_10\\.ogg$",
+"title": "CDDA sound pack: walk_t_gravel_10.ogg",
+"author": "ali-6868",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/384880/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_gravel_9\\.ogg$",
+"title": "CDDA sound pack: walk_t_gravel_9.ogg",
+"author": "ali-6868",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/384879/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_gravel_8\\.ogg$",
+"title": "CDDA sound pack: walk_t_gravel_8.ogg",
+"author": "ali-6868",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/384878/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_gravel_7\\.ogg$",
+"title": "CDDA sound pack: walk_t_gravel_7.ogg",
+"author": "ali-6868",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/384877/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_gravel_6\\.ogg$",
+"title": "CDDA sound pack: walk_t_gravel_6.ogg",
+"author": "ali-6868",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/384876/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_gravel_5\\.ogg$",
+"title": "CDDA sound pack: walk_t_gravel_5.ogg",
+"author": "ali-6868",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/384875/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_gravel_4\\.ogg$",
+"title": "CDDA sound pack: walk_t_gravel_4.ogg",
+"author": "ali-6868",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/384874/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_gravel_3\\.ogg$",
+"title": "CDDA sound pack: walk_t_gravel_3.ogg",
+"author": "ali-6868",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/384873/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_gravel_2\\.ogg$",
+"title": "CDDA sound pack: walk_t_gravel_2.ogg",
+"author": "ali-6868",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/384872/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_gravel_1\\.ogg$",
+"title": "CDDA sound pack: walk_t_gravel_1.ogg",
+"author": "ali-6868",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/384871/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_concrete_1\\.ogg$",
+"title": "CDDA sound pack: walk_t_concrete_1.ogg",
+"author": "InspectorJ",
+"license": "CC-BY",
+"url": "https://freesound.org/s/336598/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_concrete_2\\.ogg$",
+"title": "CDDA sound pack: walk_t_concrete_2.ogg",
+"author": "InspectorJ",
+"license": "CC-BY",
+"url": "https://freesound.org/s/336598/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_concrete_3\\.ogg$",
+"title": "CDDA sound pack: walk_t_concrete_3.ogg",
+"author": "InspectorJ",
+"license": "CC-BY",
+"url": "https://freesound.org/s/336598/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_concrete_4\\.ogg$",
+"title": "CDDA sound pack: walk_t_concrete_4.ogg",
+"author": "InspectorJ",
+"license": "CC-BY",
+"url": "https://freesound.org/s/336598/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_concrete_5\\.ogg$",
+"title": "CDDA sound pack: walk_t_concrete_5.ogg",
+"author": "InspectorJ",
+"license": "CC-BY",
+"url": "https://freesound.org/s/336598/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_concrete_6\\.ogg$",
+"title": "CDDA sound pack: walk_t_concrete_6.ogg",
+"author": "InspectorJ",
+"license": "CC-BY",
+"url": "https://freesound.org/s/336598/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_concrete_7\\.ogg$",
+"title": "CDDA sound pack: walk_t_concrete_7.ogg",
+"author": "InspectorJ",
+"license": "CC-BY",
+"url": "https://freesound.org/s/336598/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_concrete_8\\.ogg$",
+"title": "CDDA sound pack: walk_t_concrete_8.ogg",
+"author": "InspectorJ",
+"license": "CC-BY",
+"url": "https://freesound.org/s/336598/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_concrete_9\\.ogg$",
+"title": "CDDA sound pack: walk_t_concrete_9.ogg",
+"author": "InspectorJ",
+"license": "CC-BY",
+"url": "https://freesound.org/s/336598/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_concrete_10\\.ogg$",
+"title": "CDDA sound pack: walk_t_concrete_10.ogg",
+"author": "InspectorJ",
+"license": "CC-BY",
+"url": "https://freesound.org/s/336598/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/clear_obstacle/clear_obstacle_2\\.ogg$",
+"title": "CDDA sound pack: clear_obstacle_2.ogg",
+"author": "MWsfx",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/574247/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/clear_obstacle/clear_obstacle_3\\.ogg$",
+"title": "CDDA sound pack: clear_obstacle_3.ogg",
+"author": "MWsfx",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/574247/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_carpet/walk_t_carpet_1\\.ogg$",
+"title": "CDDA sound pack: walk_t_carpet_1.ogg",
+"author": "taure",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/575321/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_carpet/walk_t_carpet_2\\.ogg$",
+"title": "CDDA sound pack: walk_t_carpet_2.ogg",
+"author": "taure",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/575321/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_carpet/walk_t_carpet_3\\.ogg$",
+"title": "CDDA sound pack: walk_t_carpet_3.ogg",
+"author": "taure",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/575321/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_carpet/walk_t_carpet_4\\.ogg$",
+"title": "CDDA sound pack: walk_t_carpet_4.ogg",
+"author": "taure",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/575321/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_carpet/walk_t_carpet_5\\.ogg$",
+"title": "CDDA sound pack: walk_t_carpet_5.ogg",
+"author": "taure",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/575321/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_carpet/walk_t_carpet_6\\.ogg$",
+"title": "CDDA sound pack: walk_t_carpet_6.ogg",
+"author": "taure",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/575321/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_carpet/walk_t_carpet_7\\.ogg$",
+"title": "CDDA sound pack: walk_t_carpet_7.ogg",
+"author": "taure",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/575321/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_carpet/walk_t_carpet_8\\.ogg$",
+"title": "CDDA sound pack: walk_t_carpet_8.ogg",
+"author": "taure",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/575321/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_floor/walk_t_floor_6\\.ogg$",
+"title": "CDDA sound pack: walk_t_floor_6.ogg",
+"author": "kretopi",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/406749/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_floor/walk_t_floor_5\\.ogg$",
+"title": "CDDA sound pack: walk_t_floor_5.ogg",
+"author": "kretopi",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/406748/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_floor/walk_t_floor_4\\.ogg$",
+"title": "CDDA sound pack: walk_t_floor_4.ogg",
+"author": "kretopi",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/406747/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_floor/walk_t_floor_3\\.ogg$",
+"title": "CDDA sound pack: walk_t_floor_3.ogg",
+"author": "kretopi",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/406746/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_floor/walk_t_floor_2\\.ogg$",
+"title": "CDDA sound pack: walk_t_floor_2.ogg",
+"author": "kretopi",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/406745/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_floor/walk_t_floor_1\\.ogg$",
+"title": "CDDA sound pack: walk_t_floor_1.ogg",
+"author": "kretopi",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/406744/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/fatigue/fatigue_low\\.ogg$",
+"title": "CDDA sound pack: fatigue_low.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/181954/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/fatigue/fatigue_med\\.ogg$",
+"title": "CDDA sound pack: fatigue_med.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/181954/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/fatigue/fatigue_high\\.ogg$",
+"title": "CDDA sound pack: fatigue_high.ogg",
+"author": "klankbeeld",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/181954/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_grass/walk_grass_1\\.ogg$",
+"title": "CDDA sound pack: walk_grass_1.ogg",
+"author": "Flammos",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/613205/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_grass/walk_grass_2\\.ogg$",
+"title": "CDDA sound pack: walk_grass_2.ogg",
+"author": "spycrah",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/535222/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_grass/walk_grass_3\\.ogg$",
+"title": "CDDA sound pack: walk_grass_3.ogg",
+"author": "Ashe Kirk",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/151229/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_grass/walk_grass_4\\.ogg$",
+"title": "CDDA sound pack: walk_grass_4.ogg",
+"author": "Ashe Kirk",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/151230/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_grass/walk_grass_5\\.ogg$",
+"title": "CDDA sound pack: walk_grass_5.ogg",
+"author": "Ashe Kirk",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/151228/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_grass/walk_grass_6\\.ogg$",
+"title": "CDDA sound pack: walk_grass_6.ogg",
+"author": "Ashe Kirk",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/151235/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_grass_long/walk_t_grass_long_1\\.ogg$",
+"title": "CDDA sound pack: walk_t_grass_long_1.ogg",
+"author": "tatianafeudal",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/542258/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_grass_long/walk_t_grass_long_2\\.ogg$",
+"title": "CDDA sound pack: walk_t_grass_long_2.ogg",
+"author": "tatianafeudal",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/542258/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_grass_long/walk_t_grass_long_3\\.ogg$",
+"title": "CDDA sound pack: walk_t_grass_long_3.ogg",
+"author": "tatianafeudal",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/542258/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_grass_long/walk_t_grass_long_4\\.ogg$",
+"title": "CDDA sound pack: walk_t_grass_long_4.ogg",
+"author": "tatianafeudal",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/542258/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_grass_long/walk_t_grass_long_5\\.ogg$",
+"title": "CDDA sound pack: walk_t_grass_long_5.ogg",
+"author": "tatianafeudal",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/542258/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_grass_long/walk_t_grass_long_6\\.ogg$",
+"title": "CDDA sound pack: walk_t_grass_long_6.ogg",
+"author": "tatianafeudal",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/542258/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_grass_long/walk_t_grass_long_7\\.ogg$",
+"title": "CDDA sound pack: walk_t_grass_long_7.ogg",
+"author": "tatianafeudal",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/542258/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_grass_long/walk_t_grass_long_8\\.ogg$",
+"title": "CDDA sound pack: walk_t_grass_long_8.ogg",
+"author": "tatianafeudal",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/542258/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_grass_long/walk_t_grass_long_9\\.ogg$",
+"title": "CDDA sound pack: walk_t_grass_long_9.ogg",
+"author": "tatianafeudal",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/542258/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_t_grass_long/walk_t_grass_long_10\\.ogg$",
+"title": "CDDA sound pack: walk_t_grass_long_10.ogg",
+"author": "tatianafeudal",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/542258/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_metal/walk_metal_1\\.ogg$",
+"title": "CDDA sound pack: walk_metal_1.ogg",
+"author": "GiocoSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/421137/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_metal/walk_metal_2\\.ogg$",
+"title": "CDDA sound pack: walk_metal_2.ogg",
+"author": "GiocoSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/421136/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_metal/walk_metal_3\\.ogg$",
+"title": "CDDA sound pack: walk_metal_3.ogg",
+"author": "GiocoSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/421134/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_metal/walk_metal_4\\.ogg$",
+"title": "CDDA sound pack: walk_metal_4.ogg",
+"author": "GiocoSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/421133/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/plmove/walk_metal/walk_metal_5\\.ogg$",
+"title": "CDDA sound pack: walk_metal_5.ogg",
+"author": "GiocoSound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/421132/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle_close/door/close_car_door\\.ogg$",
+"title": "CDDA sound pack: close_car_door.ogg",
+"author": "monotraum",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/208695/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle_close/door_internal/close_car_door_internal\\.ogg$",
+"title": "CDDA sound pack: close_car_door_internal.ogg",
+"author": "pagancow",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/15316/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle_close/trunk/close_car_trunk\\.ogg$",
+"title": "CDDA sound pack: close_car_trunk.ogg",
+"author": "jackthemurray",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/433591/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/close_door/window/close_window\\.ogg$",
+"title": "CDDA sound pack: close_window.ogg",
+"author": "cabled_mess",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/407644/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/close_door/window/close_curtain\\.ogg$",
+"title": "CDDA sound pack: close_curtain.ogg",
+"author": "cmusounddesign (mix by Peter Havran Raven2236)",
+"license": "CC-BY",
+"url": "https://freesound.org/s/84708/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/close_door/gun_safe/close_safe\\.ogg$",
+"title": "CDDA sound pack: close_safe.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/close_door/door_wood/close_door\\.ogg$",
+"title": "CDDA sound pack: close_door.ogg",
+"author": "kyles",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/407312/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/close_door/door_metal/close_door_metal\\.ogg$",
+"title": "CDDA sound pack: close_door_metal.ogg",
+"author": "Analog Bleep Ten",
+"license": "SAMPLING-PLUS-1.0",
+"url": "https://freesound.org/s/75826/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/close_door/door_fence/close_door_fence\\.ogg$",
+"title": "CDDA sound pack: close_door_fence.ogg",
+"author": "estupe",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/186362/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/open_door/window/open_window\\.ogg$",
+"title": "CDDA sound pack: open_window.ogg",
+"author": "xdrav",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/112841/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/open_door/window/open_curtain\\.ogg$",
+"title": "CDDA sound pack: open_curtain.ogg",
+"author": "cmusounddesign (mix by Peter Havran Raven 2236)",
+"license": "CC-BY",
+"url": "https://freesound.org/s/84708/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/open_door/gun_safe/open_safe\\.ogg$",
+"title": "CDDA sound pack: open_safe.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/open_door/door_wood/open_door\\.ogg$",
+"title": "CDDA sound pack: open_door.ogg",
+"author": "Peter Havran (Raven2236)",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/183603/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/open_door/door_metal/open_door_metal\\.ogg$",
+"title": "CDDA sound pack: open_door_metal.ogg",
+"author": "Fabrizio84",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/457550/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/open_door/door_fence/open_door_fence\\.ogg$",
+"title": "CDDA sound pack: open_door_fence.ogg",
+"author": "quality83",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/546160/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/menu_error/menu_error\\.ogg$",
+"title": "CDDA sound pack: menu_error.ogg",
+"author": "philRacoIndie",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/551543/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/female_scream_1\\.ogg$",
+"title": "CDDA sound pack: female_scream_1.ogg",
+"author": "tim.kahn",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/631835/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/female_scream_2\\.ogg$",
+"title": "CDDA sound pack: female_scream_2.ogg",
+"author": "tim.kahn",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/631835/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/male_scream_1\\.ogg$",
+"title": "CDDA sound pack: male_scream_1.ogg",
+"author": "tim.kahn",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/631835/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/male_scream_2\\.ogg$",
+"title": "CDDA sound pack: male_scream_2.ogg",
+"author": "tim.kahn",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/631835/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/old_man_hesitant_ranbling\\.ogg$",
+"title": "CDDA sound pack: old_man_hesitant_ranbling.ogg",
+"author": "sickfin",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/711358/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/male_heavy_breathing_1\\.ogg$",
+"title": "CDDA sound pack: male_heavy_breathing_1.ogg",
+"author": "Teebee_Deael",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/620932/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/male_scared_heavy_breathing_1\\.ogg$",
+"title": "CDDA sound pack: male_scared_heavy_breathing_1.ogg",
+"author": "Nox_Sound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/554906/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/male_scared_heavy_breathing_2\\.ogg$",
+"title": "CDDA sound pack: male_scared_heavy_breathing_2.ogg",
+"author": "Nox_Sound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/554906/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/female_anguish_heavy_breathing_1\\.ogg$",
+"title": "CDDA sound pack: female_anguish_heavy_breathing_1.ogg",
+"author": "dmoran87",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/128772/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/female_anguish_heavy_breathing_2\\.ogg$",
+"title": "CDDA sound pack: female_anguish_heavy_breathing_2.ogg",
+"author": "dmoran87",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/128772/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/creepy_laugh\\.ogg$",
+"title": "CDDA sound pack: creepy_laugh.ogg",
+"author": "phantastonia",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/273152/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/female_mad_whisper_1\\.ogg$",
+"title": "CDDA sound pack: female_mad_whisper_1.ogg",
+"author": "carmsie",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/271633/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/female_mad_whisper_2\\.ogg$",
+"title": "CDDA sound pack: female_mad_whisper_2.ogg",
+"author": "carmsie",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/271633/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/male_mumbling_1\\.ogg$",
+"title": "CDDA sound pack: male_mumbling_1.ogg",
+"author": "SilentStrikeZ",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/389642/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/ferals/male_mumbling_2\\.ogg$",
+"title": "CDDA sound pack: male_mumbling_2.ogg",
+"author": "SilentStrikeZ",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/389642/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/zombie/speech_zombie_groan\\.ogg$",
+"title": "CDDA sound pack: speech_zombie_groan.ogg",
+"author": "FuzzyTuesday",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/730386/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/zombie/speech_zombie_groan_1\\.ogg$",
+"title": "CDDA sound pack: speech_zombie_groan_1.ogg",
+"author": "FuzzyTuesday",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/730386/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/zombie/speech_zombie_groan_2\\.ogg$",
+"title": "CDDA sound pack: speech_zombie_groan_2.ogg",
+"author": "-sihiL",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/213848/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/zombie/speech_zombie_groan_3\\.ogg$",
+"title": "CDDA sound pack: speech_zombie_groan_3.ogg",
+"author": "-sihiL",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/213848/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/speech/zombie/speech_zombie_groan_4\\.ogg$",
+"title": "CDDA sound pack: speech_zombie_groan_4.ogg",
+"author": "mazlyn",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/338267/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/brass_eject\\.ogg$",
+"title": "CDDA sound pack: brass_eject.ogg",
+"author": "FST180081",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/441806/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/brass_eject_1\\.ogg$",
+"title": "CDDA sound pack: brass_eject_1.ogg",
+"author": "FST180081",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/441809/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/empty\\.ogg$",
+"title": "CDDA sound pack: empty.ogg",
+"author": "Sophia_C",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/467183/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/empty_1\\.ogg$",
+"title": "CDDA sound pack: empty_1.ogg",
+"author": "Rolly-SFX",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/528708/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/rockets/rocket_1\\.ogg$",
+"title": "CDDA sound pack: rocket_1.ogg",
+"author": "morganpurkis",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/391847/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/rockets/rocket_1\\.ogg$",
+"title": "CDDA sound pack: rocket_1.ogg",
+"author": "CGEffex",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/100772/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/launchers/launcher_1\\.ogg$",
+"title": "CDDA sound pack: launcher_1.ogg",
+"author": "LeMudCrab",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/163458/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/rifles/rifle_1\\.ogg$",
+"title": "CDDA sound pack: rifle_1.ogg",
+"author": "Mike Koenig",
+"license": "CC-BY-3.0",
+"url": "https://soundbible.com/1998-Gun-Fire.html"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/rifles/automatic_rifle/indoor_gunfire/556_auto_rifle_shot_01\\.ogg$",
+"title": "CDDA sound pack: 556_auto_rifle_shot_01.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/rifles/automatic_rifle/indoor_gunfire/556_auto_rifle_shot_02\\.ogg$",
+"title": "CDDA sound pack: 556_auto_rifle_shot_02.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/rifles/automatic_rifle/indoor_gunfire/556_auto_rifle_shot_03\\.ogg$",
+"title": "CDDA sound pack: 556_auto_rifle_shot_03.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/rifles/automatic_rifle/outdoor_gunfire/556_auto_rifle_shot_01\\.ogg$",
+"title": "CDDA sound pack: 556_auto_rifle_shot_01.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/rifles/automatic_rifle/outdoor_gunfire/556_auto_rifle_shot_02\\.ogg$",
+"title": "CDDA sound pack: 556_auto_rifle_shot_02.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/rifles/automatic_rifle/outdoor_gunfire/556_auto_rifle_shot_03\\.ogg$",
+"title": "CDDA sound pack: 556_auto_rifle_shot_03.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/machineguns/machinegun_1\\.ogg$",
+"title": "CDDA sound pack: machinegun_1.ogg",
+"author": "WEL",
+"license": "CC-BY-3.0",
+"url": "https://soundbible.com/1575-High-Definition-Machine-Gun.html"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/laserguns/lasergun_1\\.ogg$",
+"title": "CDDA sound pack: lasergun_1.ogg",
+"author": "Mike Koenig",
+"license": "CC-BY-3.0",
+"url": "https://soundbible.com/1774-Laser-Machine-Gun.html"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/bows/bow_1\\.ogg$",
+"title": "CDDA sound pack: bow_1.ogg",
+"author": "Hanbaal",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/178872/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/generic/genericgun_1\\.ogg$",
+"title": "CDDA sound pack: genericgun_1.ogg",
+"author": "battlestar10",
+"license": "CC-BY-3.0",
+"url": "https://soundbible.com/1666-M1-Garand-Gunfire.html"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/monster_guns/acid_sniper_1\\.ogg$",
+"title": "CDDA sound pack: acid_sniper_1.ogg",
+"author": "soularitysound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/365167/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/monster_guns/acid_sniper_2\\.ogg$",
+"title": "CDDA sound pack: acid_sniper_2.ogg",
+"author": "soularitysound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/365167/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/monster_guns/acid_sniper_3\\.ogg$",
+"title": "CDDA sound pack: acid_sniper_3.ogg",
+"author": "soularitysound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/365167/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/monster_guns/acid_sniper_4\\.ogg$",
+"title": "CDDA sound pack: acid_sniper_4.ogg",
+"author": "soularitysound",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/365167/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/monster_guns/gene_sting_gun_1\\.ogg$",
+"title": "CDDA sound pack: gene_sting_gun_1.ogg",
+"author": "ramonmineiro",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/531973/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/monster_guns/gene_sting_gun_2\\.ogg$",
+"title": "CDDA sound pack: gene_sting_gun_2.ogg",
+"author": "ramonmineiro",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/531973/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/monster_guns/gene_sting_gun_3\\.ogg$",
+"title": "CDDA sound pack: gene_sting_gun_3.ogg",
+"author": "ramonmineiro",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/531973/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/shotguns/shotgun_1\\.ogg$",
+"title": "CDDA sound pack: shotgun_1.ogg",
+"author": "MATRIXXX_",
+"license": "CC-BY",
+"url": "https://freesound.org/s/473846/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/fire_gun/handguns/handgun_1\\.ogg$",
+"title": "CDDA sound pack: handgun_1.ogg",
+"author": "GoodSoundForYou",
+"license": "CC-BY-3.0",
+"url": "https://soundbible.com/2120-9mm-Gunshot.html#"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/tool/pickaxe_1\\.ogg$",
+"title": "CDDA sound pack: pickaxe_1.ogg",
+"author": "TechspiredMinds",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/728759/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/tool/pickaxe_2\\.ogg$",
+"title": "CDDA sound pack: pickaxe_2.ogg",
+"author": "TechspiredMinds",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/728757/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/tool/pickaxe_3\\.ogg$",
+"title": "CDDA sound pack: pickaxe_3.ogg",
+"author": "TechspiredMinds",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/728758/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/tool/camera_shutter_1\\.ogg$",
+"title": "CDDA sound pack: camera_shutter_1.ogg",
+"author": "jzielke011",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/439673/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/tool/oxytorch_1\\.ogg$",
+"title": "CDDA sound pack: oxytorch_1.ogg",
+"author": "rombart",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/197800/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/tool/shovel_1\\.ogg$",
+"title": "CDDA sound pack: shovel_1.ogg",
+"author": "f3bbbo",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/651294/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/tool/axe_1\\.ogg$",
+"title": "CDDA sound pack: axe_1.ogg",
+"author": "super8ude",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/442538/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/tool/hacksaw_1\\.ogg$",
+"title": "CDDA sound pack: hacksaw_1.ogg",
+"author": "yadronoff",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/320411/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/tool/geiger_low\\.ogg$",
+"title": "CDDA sound pack: geiger_low.ogg",
+"author": "JustLaz",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/616516/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/tool/geiger_medium\\.ogg$",
+"title": "CDDA sound pack: geiger_medium.ogg",
+"author": "JustLaz",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/616517/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/tool/geiger_high\\.ogg$",
+"title": "CDDA sound pack: geiger_high.ogg",
+"author": "JustLaz",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/616512/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/engine_working_internal/v8/engine_working_internal_v8\\.ogg$",
+"title": "CDDA sound pack: engine_working_internal_v8.ogg",
+"author": "nhaudio",
+"license": "CC-BY",
+"url": "https://freesound.org/s/275402/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/engine_working_internal/combustion/engine_working_internal_combustion\\.ogg$",
+"title": "CDDA sound pack: engine_working_internal_combustion.ogg",
+"author": "nhaudio",
+"license": "CC-BY",
+"url": "https://freesound.org/s/275402/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/smash/smash_glass\\.ogg$",
+"title": "CDDA sound pack: smash_glass.ogg",
+"author": "nuncaconoci",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/570370/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/explosion/small/explosion_small\\.ogg$",
+"title": "CDDA sound pack: explosion_small.ogg",
+"author": "j1987",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/140727/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/explosion/huge/explosion_huge_1\\.ogg$",
+"title": "CDDA sound pack: explosion_huge_1.ogg",
+"author": "unfa",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/352143/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/explosion/huge/explosion_huge_2\\.ogg$",
+"title": "CDDA sound pack: explosion_huge_2.ogg",
+"author": "unfa",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/352143/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/explosion/default/explosion_default_1\\.ogg$",
+"title": "CDDA sound pack: explosion_default_1.ogg",
+"author": "bmlake",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/251617/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/explosion/default/explosion_default_2\\.ogg$",
+"title": "CDDA sound pack: explosion_default_2.ogg",
+"author": "bmlake",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/251617/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/engine_working_external/v8/engine_working_external_v8\\.ogg$",
+"title": "CDDA sound pack: engine_working_external_v8.ogg",
+"author": "Frederik_Sunne",
+"license": "CC-BY",
+"url": "https://freesound.org/s/324138/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/engine_working_external/combustion/engine_working_external_combustion\\.ogg$",
+"title": "CDDA sound pack: engine_working_external_combustion.ogg",
+"author": "Frederik_Sunne",
+"license": "CC-BY",
+"url": "https://freesound.org/s/324138/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle/car_alarm/car_alarm\\.ogg$",
+"title": "CDDA sound pack: car_alarm.ogg",
+"author": "InspectorJ",
+"license": "CC-BY",
+"url": "https://freesound.org/s/422051/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle/rear_beeper/rear_beeper\\.ogg$",
+"title": "CDDA sound pack: rear_beeper.ogg",
+"author": "florianreichelt",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/459993/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle/horn_medium/horn_medium\\.ogg$",
+"title": "CDDA sound pack: horn_medium.ogg",
+"author": "Legnalegna55",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/545015/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle/gear_shift/gear_shift1\\.ogg$",
+"title": "CDDA sound pack: gear_shift1.ogg",
+"author": "JaimeLopes",
+"license": "CC-BY",
+"url": "https://freesound.org/s/442766/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle/gear_shift/gear_shift2\\.ogg$",
+"title": "CDDA sound pack: gear_shift2.ogg",
+"author": "JaimeLopes",
+"license": "CC-BY",
+"url": "https://freesound.org/s/442766/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/vehicle/gear_shift/gear_shift3\\.ogg$",
+"title": "CDDA sound pack: gear_shift3.ogg",
+"author": "JaimeLopes",
+"license": "CC-BY",
+"url": "https://freesound.org/s/442766/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/engine_start/v8/engine_start_v8\\.ogg$",
+"title": "CDDA sound pack: engine_start_v8.ogg",
+"author": "Frederik_Sunne",
+"license": "CC-BY",
+"url": "https://freesound.org/s/324138/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/engine_start/electric/motor_start_ping\\.ogg$",
+"title": "CDDA sound pack: motor_start_ping.ogg",
+"author": "CogFireStudios",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/619835/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/engine_start/combustion/engine_start_combustion\\.ogg$",
+"title": "CDDA sound pack: engine_start_combustion.ogg",
+"author": "Frederik_Sunne",
+"license": "CC-BY",
+"url": "https://freesound.org/s/324138/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/radio/static\\.ogg$",
+"title": "CDDA sound pack: static.ogg",
+"author": "digifishmusic",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/74936/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/radio/inaudible_chatter\\.ogg$",
+"title": "CDDA sound pack: inaudible_chatter.ogg",
+"author": "kwahmah_02",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/255851/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/radio/inaudible_chatter_1\\.ogg$",
+"title": "CDDA sound pack: inaudible_chatter_1.ogg",
+"author": "kwahmah_02",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/255851/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/radio/inaudible_chatter_2\\.ogg$",
+"title": "CDDA sound pack: inaudible_chatter_2.ogg",
+"author": "kwahmah_02",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/255851/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/radio/inaudible_chatter_3\\.ogg$",
+"title": "CDDA sound pack: inaudible_chatter_3.ogg",
+"author": "kwahmah_02",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/255851/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/radio/inaudible_chatter_4\\.ogg$",
+"title": "CDDA sound pack: inaudible_chatter_4.ogg",
+"author": "kwahmah_02",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/255851/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/radio/inaudible_chatter_5\\.ogg$",
+"title": "CDDA sound pack: inaudible_chatter_5.ogg",
+"author": "kwahmah_02",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/255851/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_bash/small_bash_swing_1\\.ogg$",
+"title": "CDDA sound pack: small_bash_swing_1.ogg",
+"author": "Danjocross",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/507470/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_bash/small_bash_swing_2\\.ogg$",
+"title": "CDDA sound pack: small_bash_swing_2.ogg",
+"author": "Danjocross",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/507470/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_bash/small_bash_swing_3\\.ogg$",
+"title": "CDDA sound pack: small_bash_swing_3.ogg",
+"author": "Danjocross",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/507470/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_bash/small_bash_swing_4\\.ogg$",
+"title": "CDDA sound pack: small_bash_swing_4.ogg",
+"author": "Danjocross",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/507470/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_bash/small_bash_swing_5\\.ogg$",
+"title": "CDDA sound pack: small_bash_swing_5.ogg",
+"author": "Danjocross",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/507470/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_bash/small_bash_swing_6\\.ogg$",
+"title": "CDDA sound pack: small_bash_swing_6.ogg",
+"author": "Danjocross",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/507470/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_bash/small_bash_swing_7\\.ogg$",
+"title": "CDDA sound pack: small_bash_swing_7.ogg",
+"author": "Danjocross",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/507470/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/big_bash/big_bash_swing_1\\.ogg$",
+"title": "CDDA sound pack: big_bash_swing_1.ogg",
+"author": "orangesheepdog",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/367182/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/big_cutting/big_cutting_swing_1\\.ogg$",
+"title": "CDDA sound pack: big_cutting_swing_1.ogg",
+"author": "qubodup",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/59992/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/big_stabbing/big_stabbing_swing_1\\.ogg$",
+"title": "CDDA sound pack: big_stabbing_swing_1.ogg",
+"author": "Danjocross",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/507466/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_stabbing/small_stabbing_swing_1\\.ogg$",
+"title": "CDDA sound pack: small_stabbing_swing_1.ogg",
+"author": "PorkMuncher",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/263595/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_stabbing/small_stabbing_swing_2\\.ogg$",
+"title": "CDDA sound pack: small_stabbing_swing_2.ogg",
+"author": "PorkMuncher",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/263595/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_stabbing/small_stabbing_swing_3\\.ogg$",
+"title": "CDDA sound pack: small_stabbing_swing_3.ogg",
+"author": "PorkMuncher",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/263595/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_stabbing/small_stabbing_swing_4\\.ogg$",
+"title": "CDDA sound pack: small_stabbing_swing_4.ogg",
+"author": "PorkMuncher",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/263595/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/default/unarmed_swing_1\\.ogg$",
+"title": "CDDA sound pack: unarmed_swing_1.ogg",
+"author": "kwahmah_02",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/269295/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/default/unarmed_swing_2\\.ogg$",
+"title": "CDDA sound pack: unarmed_swing_2.ogg",
+"author": "kwahmah_02",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/269295/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/default/unarmed_swing_3\\.ogg$",
+"title": "CDDA sound pack: unarmed_swing_3.ogg",
+"author": "kwahmah_02",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/269295/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/default/unarmed_swing_4\\.ogg$",
+"title": "CDDA sound pack: unarmed_swing_4.ogg",
+"author": "kwahmah_02",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/269295/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/default/unarmed_swing_5\\.ogg$",
+"title": "CDDA sound pack: unarmed_swing_5.ogg",
+"author": "kwahmah_02",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/269295/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_cutting/small_cutting_swing_1\\.ogg$",
+"title": "CDDA sound pack: small_cutting_swing_1.ogg",
+"author": "MoveAwayPodcast",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/555732/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_cutting/small_cutting_swing_2\\.ogg$",
+"title": "CDDA sound pack: small_cutting_swing_2.ogg",
+"author": "MoveAwayPodcast",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/555732/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_cutting/small_cutting_swing_3\\.ogg$",
+"title": "CDDA sound pack: small_cutting_swing_3.ogg",
+"author": "MoveAwayPodcast",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/555732/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_cutting/small_cutting_swing_4\\.ogg$",
+"title": "CDDA sound pack: small_cutting_swing_4.ogg",
+"author": "MoveAwayPodcast",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/555732/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_cutting/small_cutting_swing_5\\.ogg$",
+"title": "CDDA sound pack: small_cutting_swing_5.ogg",
+"author": "MoveAwayPodcast",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/555732/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/melee_swing/small_cutting/small_cutting_swing_6\\.ogg$",
+"title": "CDDA sound pack: small_cutting_swing_6.ogg",
+"author": "MoveAwayPodcast",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/555732/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/default\\.ogg$",
+"title": "CDDA sound pack: default.ogg",
+"author": "magnuswaker",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/530225/"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/mag_fed_bolt_action_rifle/bolt_action_rifle_load_01\\.ogg$",
+"title": "CDDA sound pack: bolt_action_rifle_load_01.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/mag_fed_bolt_action_rifle/bolt_action_rifle_load_02\\.ogg$",
+"title": "CDDA sound pack: bolt_action_rifle_load_02.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/mag_fed_bolt_action_rifle/bolt_action_rifle_load_03\\.ogg$",
+"title": "CDDA sound pack: bolt_action_rifle_load_03.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/mag_fed_bolt_action_rifle/bolt_action_rifle_load_04\\.ogg$",
+"title": "CDDA sound pack: bolt_action_rifle_load_04.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/pocket_pistol/pocket_pistol_load_01\\.ogg$",
+"title": "CDDA sound pack: pocket_pistol_load_01.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/pocket_pistol/pocket_pistol_load_02\\.ogg$",
+"title": "CDDA sound pack: pocket_pistol_load_02.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/pocket_pistol/pocket_pistol_load_03\\.ogg$",
+"title": "CDDA sound pack: pocket_pistol_load_03.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/pocket_pistol/pocket_pistol_load_04\\.ogg$",
+"title": "CDDA sound pack: pocket_pistol_load_04.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/tube_fed_shotgun/shell_load_01\\.ogg$",
+"title": "CDDA sound pack: shell_load_01.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/tube_fed_shotgun/shell_load_02\\.ogg$",
+"title": "CDDA sound pack: shell_load_02.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/tube_fed_shotgun/shell_load_03\\.ogg$",
+"title": "CDDA sound pack: shell_load_03.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_cdda/repo/sound/CC\\-Sounds/reload/tube_fed_shotgun/shell_load_04\\.ogg$",
+"title": "CDDA sound pack: shell_load_04.ogg",
+"author": "DoctorBoomstick",
+"license": "CC-BY-4.0",
+"url": "https://github.com/Fris0uman/CDDA-Soundpacks"
+},
+{
+"match": "^gh_OpenHV_OpenHV/repo/mods/hv/bits/audio/cc-by-30/ricochet.*rakurka",
+"title": "ricochet",
+"author": "rakurka",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/109957/"
+},
+{
+"match": "^gh_OpenHV_OpenHV/repo/mods/hv/bits/audio/cc-by-40/flame_newlocknew",
+"title": "flame",
+"author": "newlocknew",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/614724/"
+},
+{
+"match": "^gh_OpenHV_OpenHV/repo/mods/hv/bits/audio/cc-by-40/big-water-splash",
+"title": "big water splash",
+"author": "CGEffex",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/98335/"
+},
+{
+"match": "^gh_OpenHV_OpenHV/repo/mods/hv/bits/audio/cc-by-40/fire_effect",
+"title": "fire effect",
+"author": "GregorQuendel",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/421879/"
+},
+{
+"match": "^gh_yairm210_Unciv/repo/android/assets/sounds/nuke_long",
+"title": "Tornado Siren II",
+"author": "Delilah",
+"license": "CC-BY-3.0",
+"url": "https://soundbible.com/1937-Tornado-Siren-II.html"
+},
+{
+"match": "^gh_yairm210_Unciv/repo/android/assets/sounds/nuke",
+"title": "Explosion Ultra Bass",
+"author": "Mark DiAngelo",
+"license": "CC-BY-3.0",
+"url": "https://soundbible.com/1807-Explosion-Ultra-Bass.html"
+},
+{
+"match": "^gh_rafaelmardojai_blanket/repo/data/resources/sounds/fireplace",
+"title": "Fireplace",
+"author": "ezwa",
+"license": "Public domain",
+"url": "https://soundbible.com/1543-Fireplace.html",
+"note": "taken from https://github.com/rafaelmardojai/blanket"
+},
+{
+"match": "^gh_rafaelmardojai_blanket/repo/data/resources/sounds/birds",
+"title": "Birds",
+"author": "kvgarlic",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/156826/",
+"note": "taken from https://github.com/rafaelmardojai/blanket"
+},
+{
+"match": "^gh_rafaelmardojai_blanket/repo/data/resources/sounds/wind",
+"title": "Wind",
+"author": "felix.blume",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/217506/",
+"note": "taken from https://github.com/rafaelmardojai/blanket"
+},
+{
+"match": "^gh_rafaelmardojai_blanket/repo/data/resources/sounds/stream",
+"title": "Stream",
+"author": "gluckose",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/333987/",
+"note": "taken from https://github.com/rafaelmardojai/blanket"
+},
+{
+"match": "^gh_rafaelmardojai_blanket/repo/data/resources/sounds/summer-night",
+"title": "Crickets chirping at night",
+"author": "Lisa Redfern",
+"license": "Public domain",
+"url": "https://soundbible.com/2083-Crickets-Chirping-At-Night.html",
+"note": "taken from https://github.com/rafaelmardojai/blanket"
+},
+{
+"match": "^gh_funcoder_omarchy-ambient/repo/sounds/birds",
+"title": "Forest quiet atmosphere with some birds",
+"author": "felix.blume",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/414098/",
+"note": "taken from https://github.com/funcoder/omarchy-ambient"
+},
+{
+"match": "^gh_funcoder_omarchy-ambient/repo/sounds/wind",
+"title": "Wind on bushes, close to desert ground",
+"author": "felix.blume",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/711106/",
+"note": "taken from https://github.com/funcoder/omarchy-ambient"
+},
+{
+"match": "^gh_funcoder_omarchy-ambient/repo/sounds/crickets",
+"title": "Crickets (close recording)",
+"author": "felix.blume",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/476672/",
+"note": "taken from https://github.com/funcoder/omarchy-ambient"
+},
+{
+"match": "^gh_funcoder_omarchy-ambient/repo/sounds/stream",
+"title": "Relaxing River Sound",
+"author": "IceVFX",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/722875/",
+"note": "taken from https://github.com/funcoder/omarchy-ambient"
+},
+{
+"match": "^gh_72F-Studio_rediom-ambient/repo/forest",
+"title": "Forest birds - ambient seamless loop",
+"author": "Magnesus",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/723913/"
+},
+{
+"match": "^gh_72F-Studio_rediom-ambient/repo/wind",
+"title": "ELEMENTS_WIND_01 Outdoor Windy Ambience",
+"author": "suonho",
+"license": "CC-BY-4.0",
+"url": "https://freesound.org/s/17727/"
+},
+{
+"match": "^gh_saarmets_fpv",
+"title": "FPV drone audio classification dataset",
+"author": "Ralf Saarmets",
+"license": "CC-BY-4.0",
+"url": "https://github.com/saarmets/fpv-drone-audio-classification-dataset"
+},
+{
+"match": "^gh_ItsnotEdreal_cl1201-sounds/repo/cl1201_(roar|idle|far|cabin)",
+"title": "Aircraft recordings of Beeld en Geluid (via cl1201-sounds)",
+"author": "Nederlands Instituut voor Beeld en Geluid, ItsnotEdreal",
+"license": "CC-BY-SA-3.0",
+"url": "https://github.com/ItsnotEdreal/cl1201-sounds"
+},
+{
+"match": "^gh_FGMEMBERS_A-10/",
+"title": "FlightGear aircraft A-10",
+"author": "the authors of the FlightGear A-10",
+"license": "GPL-2.0-or-later",
+"url": "https://github.com/FGMEMBERS/A-10"
+},
+{
+"match": "^gh_FGMEMBERS_MiG-21bis/",
+"title": "FlightGear aircraft MiG-21bis",
+"author": "the authors of the FlightGear MiG-21bis",
+"license": "GPL-3.0-or-later",
+"url": "https://github.com/FGMEMBERS/MiG-21bis"
+},
+{
+"match": "^gh_FGMEMBERS_R44/",
+"title": "FlightGear aircraft R44",
+"author": "the authors of the FlightGear R44, explosion by BaBoOn",
+"license": "GPL-2.0-or-later",
+"url": "https://github.com/FGMEMBERS/R44"
+},
+{
+"match": "^gh_FGMEMBERS_UH-60/",
+"title": "FlightGear aircraft UH-60",
+"author": "the authors of the FlightGear UH-60",
+"license": "GPL-2.0-or-later",
+"url": "https://github.com/FGMEMBERS/UH-60"
+},
+{
+"match": "^gh_FGMEMBERS_ec135/",
+"title": "FlightGear aircraft EC135",
+"author": "the authors of the FlightGear EC135",
+"license": "GPL-2.0-or-later",
+"url": "https://github.com/FGMEMBERS/ec135"
+},
+{
+"match": "^gh_FGMEMBERS_Ka-50/",
+"title": "FlightGear aircraft Ka-50",
+"author": "the authors of the FlightGear Ka-50",
+"license": "GPL-2.0-or-later",
+"url": "https://github.com/FGMEMBERS/Ka-50"
+},
+{
+"match": "^gh_NikolaiVChr_f16/",
+"title": "FlightGear aircraft F-16",
+"author": "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+"license": "GPL-2.0-or-later",
+"url": "https://github.com/NikolaiVChr/f16"
+},
+{
+"match": "^deb_flightgear-data-base/",
+"title": "FlightGear base package, Cessna 172P sounds",
+"author": "the FlightGear developers and contributors",
+"license": "GPL-2.0-or-later",
+"url": "https://www.flightgear.org/"
+},
+{
+"match": "^gh_RigsOfRods_rigs-of-rods/",
+"title": "Rigs of Rods",
+"author": "the Rigs of Rods developers and contributors",
+"license": "GPL-3.0-or-later",
+"url": "https://github.com/RigsOfRods/rigs-of-rods"
+},
+{
+"match": "^gh_GarageGames_Torque3D/",
+"title": "Torque 3D",
+"author": "GarageGames, LLC",
+"license": "MIT",
+"url": "https://github.com/GarageGames/Torque3D"
+},
+{
+"match": "^deb_btanks-data/",
+"title": "Battle Tanks",
+"author": "Vladimir Menshakov, Battle Tanks Team",
+"license": "GPL-2.0-or-later",
+"url": "http://sourceforge.net/projects/btanks"
+},
+{
+"match": "^deb_netpanzer-data/",
+"title": "netPanzer",
+"author": "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+"license": "GPL-2.0-or-later",
+"url": "https://www.netpanzer.info"
+},
+{
+"match": "^deb_scorched3d-data/",
+"title": "Scorched 3D",
+"author": "Gavin Camp",
+"license": "GPL-2.0-or-later",
+"url": "https://sourceforge.net/projects/scorched3d"
+},
+{
+"match": "^deb_searchandrescue-data/",
+"title": "Search and Rescue",
+"author": "WolfPack Entertainment",
+"license": "GPL-2.0-or-later",
+"url": "http://wolfpack.twu.net/"
+},
+{
+"match": "^deb_colobot",
+"title": "Colobot",
+"author": "Daniel Roux, EPSITEC SA & TerranovaTeam",
+"license": "GPL-3.0-or-later",
+"url": "https://github.com/colobot/colobot"
+},
+{
+"match": "^unz_openttd-opensfx/59_",
+"title": "Landing Jet 5 (Close) (OpenSFX, edited by Wuzzy)",
+"author": "bigpickle51",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/219469/"
+},
+{
+"match": "^unz_openttd-opensfx/09_",
+"title": "Passenger jet departs 2 (OpenSFX, edited by Wuzzy)",
+"author": "digifishmusic",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/54965/"
+},
+{
+"match": "^unz_openttd-opensfx/61_",
+"title": "Navy Blue Angels jets (OpenSFX, edited by Wuzzy)",
+"author": "ibisradio",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/328446/"
+},
+{
+"match": "^unz_ufoai-sound/.*breakwood0[234]",
+"title": "UFO: Alien Invasion (from Independent.nu and Golgotha)",
+"author": "Independent.nu, Golgotha",
+"license": "Public domain",
+"url": "https://ufoai.org/"
+},
+{
+"match": "^unz_ufoai-sound/.*(smallfire|breakwood|explosion-fire|rocket-human|civmale)",
+"title": "UFO: Alien Invasion",
+"author": "\"Marine\" Baklund Gren, Christian Hoffmann, Slippycurb, alchemist",
+"license": "CC-BY-SA-3.0",
+"url": "https://ufoai.org/"
+},
+{
+"match": "^deb_minetest-data/.*/fire/sounds/fire_small",
+"title": "Fire (Minetest Game)",
+"author": "dobroide",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/4211/"
+},
+{
+"match": "^deb_minetest-data/.*/fire/sounds/fire_large",
+"title": "Fire (Minetest Game)",
+"author": "Dynamicell",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/17548/"
+},
+{
+"match": "^unz_warzone2100-data/",
+"title": "Warzone 2100",
+"author": "Pumpkin Studios, the Warzone 2100 Project",
+"license": "GPL-2.0-or-later",
+"url": "https://wz2100.net/"
+},
+{
+"match": "^deb_lugaru-data/",
+"title": "Lugaru",
+"author": "Wolfire Games (http://www.wolfire.com)",
+"license": "CC-BY-SA-3.0",
+"url": "https://gitlab.com/osslugaru/lugaru"
+},
+{
+"match": "^unz_0ad-data/",
+"title": "0 A.D.",
+"author": "Wildfire Games (http://www.wildfiregames.com/)",
+"license": "CC-BY-SA-3.0",
+"url": "https://play0ad.com/"
+},
+{
+"match": "^deb_supertuxkart-data/.*airplane_jetEngine",
+"title": "Berlin TXL Airplane Flyover plus Wingtip Vortex",
+"author": "Fritz Schlüter",
+"license": "CC-BY-SA-3.0",
+"url": "https://commons.wikimedia.org/wiki/File:2011-06-05_19-32_Berlin_TXL_Airplane_Flyover_plus_Wingtip_Vortex.ogg"
+},
+{
+"match": "^deb_supertuxkart-data/.*static-radio",
+"title": "Radio static",
+"author": "nicStage, samuncle",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/people/nicStage/sounds/1906/"
+},
+{
+"match": "^deb_cube2-data/.*chainsaw",
+"title": "Chainsaw of Cube 2: Sauerbraten",
+"author": "Johannes \"Hanni\" Schneider",
+"license": "CC-BY-SA-4.0",
+"url": "http://sauerbraten.org/"
+},
+{
+"match": "^deb_minetest-data/.*/sounds/default_gravel",
+"title": "Gravel (Minetest Game)",
+"author": "lolamadeus",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/179341/"
+},
+{
+"match": "^deb_minetest-data/.*/sounds/default_dig_cracky",
+"title": "Dig cracky (Minetest Game)",
+"author": "Benboncan",
+"license": "CC-BY-3.0",
+"url": "https://freesound.org/s/71823/"
+},
+{
+"match": "^deb_minetest-data/.*/sounds/default_dig_choppy",
+"title": "Dig choppy (Minetest Game)",
+"author": "Sheyvan",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/476113/"
+},
+{
+"match": "^deb_minetest-data/.*/sounds/default_sand_footstep",
+"title": "Sand footsteps (Minetest Game)",
+"author": "worthahep88",
+"license": "CC0-1.0",
+"url": "https://freesound.org/s/319224/"
+},
+{
+"match": "^deb_minetest-data/.*/sounds/default_",
+"title": "Minetest Game",
+"author": "Mito551 and the Minetest contributors",
+"license": "CC-BY-SA-3.0",
+"url": "https://github.com/minetest/minetest_game"
+},
+{
+"match": "^unz_openttd-opensfx/54_",
+"title": "A Tree Falling Down (OpenSFX, edited by Wuzzy)",
+"author": "ecfike",
+"license": "CC0-1.0",
+"url": "https://github.com/OpenTTD/OpenSFX"
+},
+{
+"match": "^gh_vsco2/",
+"title": "VSCO 2 Community Edition",
+"author": "Versilian Studios, Sam Gossner, Simon Dalzell",
+"license": "CC0-1.0",
+"url": "https://github.com/sgossner/VSCO-2-CE"
+}
+],
+"git": [
+{
+"dir": "gh_72F-Studio_rediom-ambient/repo",
+"git": "https://github.com/72F-Studio/rediom-ambient.git",
+"commit": "b340b3151788ee8304dbfecfaeed59f9f2660086"
+},
+{
+"dir": "gh_FGMEMBERS_A-10/repo",
+"git": "https://github.com/FGMEMBERS/A-10.git",
+"commit": "89a5e6f5f23dcc68d35b030b946d8406cb412dc3"
+},
+{
+"dir": "gh_FGMEMBERS_Ka-50/repo",
+"git": "https://github.com/FGMEMBERS/Ka-50.git",
+"commit": "b537f6a5d82b5db62716188a04a5cd13b42ce3f2"
+},
+{
+"dir": "gh_FGMEMBERS_MiG-21bis/repo",
+"git": "https://github.com/FGMEMBERS/MiG-21bis.git",
+"commit": "e311484c897339337c464f9f0cacd458ade68962"
+},
+{
+"dir": "gh_FGMEMBERS_R44/repo",
+"git": "https://github.com/FGMEMBERS/R44.git",
+"commit": "68543ec649b419272b5cf9852dbfbf60b974ba40"
+},
+{
+"dir": "gh_FGMEMBERS_UH-60/repo",
+"git": "https://github.com/FGMEMBERS/UH-60.git",
+"commit": "fb5d383fca3b47f28761b9d1edc361f75ad3bde7"
+},
+{
+"dir": "gh_FGMEMBERS_ec135/repo",
+"git": "https://github.com/FGMEMBERS/ec135.git",
+"commit": "6c649b38108170cf91bc2ed14c20606a0640fa42"
+},
+{
+"dir": "gh_ItsnotEdreal_cl1201-sounds/repo",
+"git": "https://github.com/ItsnotEdreal/cl1201-sounds.git",
+"commit": "87253d47709ccd7400e96cd992e52e5793cbb226"
+},
+{
+"dir": "gh_KenneyNL_Starter-Kit-Racing/repo",
+"git": "https://github.com/KenneyNL/Starter-Kit-Racing.git",
+"commit": "2f2e5f2646dda89cb21d4e8539bab60c6e955dc8"
+},
+{
+"dir": "gh_NikolaiVChr_f16/repo",
+"git": "https://github.com/NikolaiVChr/f16.git",
+"commit": "efde1c4108a963220cce5f6f76b1bfb7f15c02ac"
+},
+{
+"dir": "gh_OpenHV_OpenHV/repo",
+"git": "https://github.com/OpenHV/OpenHV.git",
+"commit": "cefcfa7ea58b8ca612ff54a405f13242bae48240"
+},
+{
+"dir": "gh_RigsOfRods_rigs-of-rods/repo",
+"git": "https://github.com/RigsOfRods/rigs-of-rods.git",
+"commit": "4c5f3328468705229ccc451130d77b958ae15741"
+},
+{
+"dir": "gh_cdda/repo",
+"git": "https://github.com/Fris0uman/CDDA-Soundpacks.git",
+"commit": "02b65460a808624b500013d4b9aa71dccd968817"
+},
+{
+"dir": "gh_facebookincubator_Meta-open-sound/repo",
+"git": "https://github.com/facebookincubator/Meta-open-sound.git",
+"commit": "a35af6ccc89efbb119778d41d12db03ecafb3889"
+},
+{
+"dir": "gh_firearms/repo",
+"git": "https://github.com/buddingmonkey/FreeFirearmsSFXLibrary.git",
+"commit": "beb2f4041f3d6740fa0aeaf0e71159bd65a78c1b"
+},
+{
+"dir": "gh_freesfx/repo",
+"git": "https://github.com/Robj1925/free-sfx-library.git",
+"commit": "813cc8a0956de622a273504a2d173e1462894e3b"
+},
+{
+"dir": "gh_funcoder_omarchy-ambient/repo",
+"git": "https://github.com/funcoder/omarchy-ambient.git",
+"commit": "2686c861bff26bc7da55dd8e4e858f6d66d39a41"
+},
+{
+"dir": "gh_rafaelmardojai_blanket/repo",
+"git": "https://github.com/rafaelmardojai/blanket.git",
+"commit": "88127f234de8471d5593dc482e2f2fddf1981045"
+},
+{
+"dir": "gh_saarmets_fpv-drone-audio-classification-dataset/repo",
+"git": "https://github.com/saarmets/fpv-drone-audio-classification-dataset.git",
+"commit": "387f7c52516d3633e81930503127446f82008b32"
+},
+{
+"dir": "gh_vsco2/repo",
+"git": "https://github.com/sgossner/VSCO-2-CE",
+"commit": "52ceb8232052f43e60090dbdccc6eff7d0252ac2"
+},
+{
+"dir": "gh_yairm210_Unciv/repo",
+"git": "https://github.com/yairm210/Unciv.git",
+"commit": "ce7b66c4bc77d532b433e7a969aa590a193bd8c8"
+},
+{
+"dir": "gh_zees-games_fc-weapons/repo",
+"git": "https://github.com/zees-games/fc-weapons.git",
+"commit": "7c5f6917fe050211ab05974baa646a0cf0bbe113"
+}
+]
+}

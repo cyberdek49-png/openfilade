@@ -1,0 +1,29 @@
+// Test stage for the whole picture: a real world with both armies, bases, defences and every kind of vehicle, drawn by render/view.js. Driven by tools/shotscene.mjs.
+//   #{"map":{...},"w":1600,"h":900,"side":"west","foe":"east","set":"line" | "fight" | "base", "steps": 0}    window.__view({at, dx, dy, span, yaw, steps, run}) -> picture
+import { Gfx } from '../render/gfx.js';
+import { View } from '../render/view.js';
+import { World } from '../sim/world.js';
+import { Vehicles } from '../sim/vehicles.js';
+import { Trench } from '../sim/trench.js';
+import { Air } from '../sim/air.js';
+import { Drones } from '../sim/drones.js';
+import { Artillery } from '../sim/artillery.js';
+import { Structure } from '../sim/structure.js';
+import { makePlan } from '../sim/bplan.js';
+import { VEHICLES } from '../sim/data/units.js';
+const cfg = JSON.parse(decodeURIComponent(location.hash.slice(1) || '%7B%7D')), cv = document.getElementById('c'); cv.width = cfg.w || 1280; cv.height = cfg.h || 720; cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px';
+class Bases { constructor(w) { this.w = w; w.build = this; } add(pl, kind, x, y, dir = 0, built = 1) { const w = this.w, s = new Structure(w, pl, kind, x, y, dir); s.built = built; s.began = 1; s.hp = s.max * Math.max(.1, built); s.z ??= w.map.hAt(x, y); w.str.push(s); w.byId.set(s.id, s); return s; } damage() {} legal() { return { ok: true }; } clearStatic(i) { this.w.grid.killStatic(i, 'crush'); } step() {} }
+const side = cfg.side || 'west', foe = cfg.foe || 'east', t0 = performance.now(), log = window.__log = [], say = m => { log.push(Math.round(performance.now() - t0) + ' ' + m); };
+const w = new World({ map: { size: 'small', theme: 'autumn', seed: 3, ...cfg.map }, seed: 1, teams: [{ faction: side, players: [{ name: 'A' }] }, { faction: foe, players: [{ name: 'B' }] }], rules: { endless: 1, tickets: 9999, start: 9000, fog: !!cfg.fog } }, { makePlan, modules: [Vehicles, Trench, Air, Drones, Artillery, Bases] }); say('world');
+const g = new Gfx(cv, { quality: cfg.quality || 'high', preserve: true, pixelRatio: 1 }); g.resize(cv.width, cv.height);
+const game = window.__game = { w, me: 0, team: cfg.team ?? 0, gfx: g, base: '/', alpha: 1, speed: 1, paused: false, cam: { shake() {}, k: 1 }, sel: { list: [] }, hover: null, settings: null, on() {}, emit() {} };
+const map = w.map, S = { ...map.starts[0] }, C = Math.cos, N = Math.sin, dirTo = Math.atan2(map.size / 2 - S.y, map.size / 2 - S.x), P = (f, r) => [S.x + C(dirTo) * f - N(dirTo) * r, S.y + N(dirTo) * f + C(dirTo) * r], put = (k, f, r, d = dirTo, pl = 0) => { const [x, y] = P(f, r); try { return w.vehicles.create(pl, k, x, y, d); } catch (e) { say(k + ' ' + e.message); return null; } };
+const set = cfg.set || 'line'; if (set === 'line') { Object.values(VEHICLES).filter(v => v.side.includes(side)).forEach((v, i) => put(v.id, (i / 5 | 0) * 13 - 10, (i % 5) * 9 - 20, dirTo + .5)); }
+if (set === 'base') { const L = [['fob', 0, 0], ['barracks', 4, 34], ['factory', -4, -38], ['helipad', -30, 10], ['research', -34, -22], ['medic', 26, 26], ['outpost', 40, -4], ['tower', 34, -26], ['bunker', 46, 14], ['mgnest', 50, -18], ['dump', 20, -16], ['pillbox', 52, 4]]; for (const [k, f, r] of L) { const [x, y] = P(f, r); try { w.build.add(0, k, x, y, dirTo, cfg.built ?? 1); } catch (e) { say(k + ' ' + e.message); } } for (let i = 0; i < 6; i++) { for (const [k, f] of [['sandbags', 58], ['wire', 64], ['twall', 70]]) { const [x, y] = P(f, i * (k === 'wire' ? 4.8 : 3.6) - 10); w.build.add(0, k, x, y, dirTo); } } put('digger', 12, 14); put('lorry', 14, -4); put(side === 'west' ? 'leopard2' : 't90', 32, 8); }
+if (set === 'fight' || cfg.men) { const at = cfg.at || map.towns[0] || { x: map.size / 2, y: map.size / 2 }, sq = (pl, k, x, y, d) => w.squads_.create(pl, k, x, y, { dir: d }); for (const [pl, s] of [[0, -1], [1, 1]]) { const d = s < 0 ? 0 : Math.PI; for (let i = 0; i < 4; i++) sq(pl, ['rifle', 'mg', 'rifle', 'at'][i], at.x + s * 46, at.y - 24 + i * 16, d); const T = pl ? foe : side; for (const [k, i] of T === 'west' ? [['leopard2', 0], ['bradley', 1]] : T === 'east' ? [['t90', 0], ['bmp3', 1]] : [['t72', 0], ['technical', 1]]) try { w.vehicles.create(pl, k, at.x + s * 62, at.y - 10 + i * 18, d); } catch (e) { say(k + ' ' + e.message); } } w.step([{ c: 'order', p: 0, ids: w.squads.filter(q => q.pl === 0).map(q => q.id), o: 'attack', x: at.x + 40, y: at.y }]); }
+const V = new View(game); await V.load(async (id, k) => { say('stage ' + id); }, { at: cfg.at || (set === 'fight' ? map.towns[0] : S), near: cfg.near || 130 }); say('loaded ' + JSON.stringify(V.times)); if (cfg.all !== false) { await V.rest; say('rest ' + V.times.all); }
+const step = (n, draw = 0) => { for (let i = 0; i < n; i++) { V.tick(w.step([])); if (draw) { game.alpha = 1; V.frame(.05); } } };
+if (cfg.steps) { step(cfg.steps, 1); say('stepped'); }
+window.__info = { log, size: map.size, veh: w.veh.length, sol: w.sol.length };
+window.__view = v => { if (v.run) step(v.run, 1); const at = v.at === 'town' ? map.towns[v.i || 0] : v.at === 'start' ? S : v.at === 'veh' ? w.veh[v.i || 0] : v.at === 'str' ? w.str[v.i || 0] : { x: map.size / 2, y: map.size / 2 }, x = v.x ?? at.x + (v.dx || 0), y = v.y ?? at.y + (v.dy || 0); g.setView({ x, z: y, y: map.hAt(x, y), span: v.span || 60, yaw: v.yaw ?? 45, pitch: 35.264 }); if (v.cut !== undefined) for (const b of w.grid.buildings) V.cutFloor(b, v.cut < 0 ? undefined : v.cut); const t = performance.now(); for (let i = 0; i < (v.frames || 3); i++) V.frame(.12); const t1 = performance.now(); g.render(.016); window.__last = { cpu: +(t1 - t).toFixed(1), gpu: +(performance.now() - t1).toFixed(0), calls: g.renderer.info.render.calls, tris: g.renderer.info.render.triangles, cost: Object.fromEntries(Object.entries(V.cost).map(([k, c]) => [k, +c.toFixed(1)])) }; return cv.toDataURL('image/png'); };
+window.__ready = true;

@@ -1,0 +1,301 @@
+// German captions of the radio lines, same order as in script.py; the variants of one key are separated by " / ". subtitles.py puts them into src/ui/lang-de.js
+#west
+inf_select: Schützentrupp bereit. / Sprich, Führung. / Ich höre. / Trupp steht. Was brauchst du? / Bereit auf dein Wort. / Alle da, es kann losgehen. / Gib durch, was anliegt. / Wir sind hier. Sprich.
+inf_move: Sind unterwegs. / Verstanden, wir rücken ab. / Verstanden, wir sind auf dem Weg. / Verstanden, wechseln die Stellung. / Auf dem Marsch, haltet Abstand. / Der Weg ist frei. Wir gehen. / Wird gemacht, wir gehen dorthin. / So, auf die Beine, weiter geht's.
+inf_attack: Greifen an! / Ziel markiert, eröffnen das Feuer! / Feuer frei, Feuer frei! / Verstanden, wir greifen an! / Ab hier übernehmen wir! / Verstanden, wir decken sie ein! / Feuern und vor, los! / Gehen ran und räumen auf!
+inf_cover: Gehen in Deckung. / Hinter etwas Festes, los. / In Deckung, Blick nach vorn. / Köpfe runter, unten bleiben.
+inf_dig: Spaten raus, wir graben uns ein. / Fangen mit dem Graben an. / Die ersten Spatenstiche. / Verstanden, heben eine Stellung aus. / Wir graben. Gib uns ein paar Minuten.
+inf_build: Machen wir, bauen Verteidigung auf. / Füllen jetzt Sandsäcke. / Verstanden, wir bauen hier. / Bringt das Material nach vorn.
+inf_garrison: Gehen ins Gebäude. / Aufstellen, wir gehen rein. / Wir halten diese Fenster. / Gehen rein. Räumt jedes Zimmer.
+inf_retreat: Weichen zurück! / Lösen uns, gehen nach hinten! / Verstanden, wir ziehen ab! / Gruppenweise zurück. Los!
+inf_contact: Feindkontakt! Voraus! / Feindliche Infanterie, links! / Feindkontakt! Am Waldrand! / Ich sehe sie! Genau voraus! / Sie rücken auf uns vor! / Bewegung! Genau da!
+inf_suppressed: Wir liegen fest! / Schweres Feuer hier! / Kommen nicht weg, sie haben uns im Visier! / Zu viel Feuer, wir brauchen Rauch! / Köpfe runter! Unten bleiben!
+inf_mandown: Mann getroffen! Mann getroffen! / Ihn hat's schlimm erwischt! Bleib bei ihm! / Wir haben Verwundete hier! / Ich brauche hier Hilfe! / Bringt ihn in Deckung!
+inf_medic: He! Wir brauchen einen Sanitäter! / Ich bin getroffen! Sanitäter! / Hilf mir doch jemand! / Hierher, Sanitäter! Beeilung!
+inf_grenade: Granate ist raus! / Ich werfe eine Granate! / Alle runter! Handgranate! / Granate fliegt rüber!
+inf_incoming: Alle runter! Beschuss! / Runter! Runter! / Achtung! Mörser! / In Deckung! Beschuss!
+inf_ammo: Munition wird knapp! / Wir sind bei den letzten Magazinen! / Hier ist die Munition fast alle!
+inf_kill: Ziel ausgeschaltet. / Hab ihn. / Einer weniger. / Gute Treffer, er liegt.
+inf_reload: Lade nach! / Magazinwechsel! / Wechsle das Magazin, gib mir Deckung!
+mg_select: Maschinengewehr bereit. / MG steht, Gurt ist drin. / Gib uns einen Bereich zum Sichern.
+at_select: Panzerabwehr, bereit. / Rohr ist geladen. Such mir einen Panzer. / Zeig uns etwas Schweres.
+at_fire: Rakete ist raus! / Hinter uns ist frei, Feuer! / Rakete fliegt! / Feuern auf das Fahrzeug!
+sniper_select: Das Glas ist klar. / In Stellung, beobachte. / Ich habe freie Sicht. / Ruhig hier oben. Bereit.
+mortar_select: Mörsertrupp, Rohr ist bereit. / Gib uns Koordinaten. / Granaten liegen bereit.
+mortar_fire: Schuss! / Einlegen. Feuer! / Mörser feuert, Abstand halten! / Schuss ist raus, auf den Einschlag warten!
+engineer_select: Pioniere, bereit zum Bauen. / Werkzeug ist gepackt. Wohin? / Minen, Draht, Brücken. Du entscheidest. / Hier Pioniere.
+medic_select: Sanitäter. Sprich. / Die Tasche ist gepackt. / Wen soll ich flicken? / Bereit, Verwundete zu versorgen.
+recon_select: Spähtrupp, Augen offen. / Späher bereit. Wir bleiben leise. / Beobachten das Gelände vor uns.
+drone_launch: Drohne ist in der Luft. / Start. Das Bild ist gut. / Sie ist oben, ich habe das Bild. / Drohne ist weg, steuere aufs Ziel.
+sf_select: Spezialkräfte, bereit und leise. / Niemand weiß, dass wir hier sind. / Gib uns die schwere Aufgabe. / Nachtarbeit? Wir sind bereit.
+tank_select: Panzer bereit, Motor ist warm. / Luken sind dicht. Befehle? / Kanone geladen. / Schwerer Panzer, steht bereit. / Fahrer bereit. Richtschütze bereit. / Hier Panzerkommandant, sprich.
+tank_move: Fahrer, vorwärts. / Rollen los. / Verstanden, die Ketten laufen. / Verlegen den Panzer. / Rücken vor, achtet auf die Flanken.
+tank_attack: Richtschütze, Ziel voraus! / Geladen. Feuer! / Ziel erfasst. Schuss! / Schuss ist unterwegs! / Turm nach rechts. Feuer!
+tank_hit: Treffer! Wir fahren noch! / Panzerung hält, weiterkämpfen! / Wanne beschädigt! / Der ist durchgegangen!
+apc_select: Transporter bereit zum Einsteigen. / Hinten ist Platz für einen Trupp. / Rampe ist unten, rein mit ihnen. / Transporter, steht bereit.
+arty_select: Batterie bereit für Aufträge. / Geschütze sind gerichtet und warten. / Feuerleitung, sprich. / Schick uns Koordinaten.
+arty_fire: Granaten sind unterwegs! / Batterie, Feuer! / Feuerauftrag, Geschütze feuern! / Granaten in der Luft!
+heli_select: Hier Pilot, Rotor dreht. / In der Luft und bereit. / Hubschrauber vor Ort. / Sprit reicht. Wo willst du uns haben? / Wir fliegen, sprich.
+heli_move: Drehen auf neuen Kurs. / Verstanden, fliegen tief. / Sind unterwegs, Nase runter. / Wechseln die Position, bleiben tief.
+heli_attack: Gehen in den Anflug! / Bordkanone, Feuer! / Raketen sind raus! / Ich habe das Ziel, Feuer!
+truck_select: Lkw ist beladen, los geht's. / Nachschubfahrer, bereit. / Wo soll die Ladung hin? / Tank ist voll. Bereit zur Abfahrt.
+digger_select: Bagger läuft. / Wo soll das Loch hin? / Schaufel ist bereit. Zeig mir die Stelle. / Hier Bagger. Stecke den Boden ab.
+unit_ready: Neue Einheit bereit für Befehle. / Einheit ist einsatzbereit.
+building_done: Bau abgeschlossen. / Das Bauwerk ist fertig.
+no_supply: Nicht genug Nachschub. / Das können wir uns noch nicht leisten.
+no_manpower: Dafür fehlen uns die Leute.
+no_ammo: Die Munitionslager sind leer.
+base_attacked: Unsere Basis wird angegriffen! / Der Feind schlägt auf unsere Basis ein!
+unit_lost: Wir haben eine Einheit verloren. / Kontakt zu einem Trupp abgerissen.
+flag_captured: Sektor gesichert. / Wir haben das Ziel eingenommen.
+flag_lost: Wir haben den Sektor verloren. / Der Feind hat unsere Stellung genommen.
+fob_done: Vorgeschobene Basis ist einsatzbereit.
+fob_lost: Vorgeschobene Basis zerstört. / Wir haben die vorgeschobene Basis verloren.
+enemy_armor: Feindliche Panzer nähern sich! / Panzer gesichtet, sie kommen auf uns zu!
+enemy_air: Feindliche Flugzeuge im Anflug! / Feindliche Hubschrauber in der Gegend!
+enemy_drone: Feindliche Drohne über uns! / Drohnen im Anflug, achtet auf den Himmel!
+enemy_arty: Feindliche Artillerie feuert! / Granaten im Anflug, räumt das Gebiet!
+strike_inbound: Luftschlag im Anflug. / Schlag genehmigt. Zielgebiet räumen. / Die Bomben sind unterwegs.
+reinforcements: Verstärkung ist eingetroffen. / Frische Truppen am Sammelpunkt.
+supply_dropped: Der Abwurf ist am Boden. / Euer Nachschub liegt am Boden.
+tickets_low: Uns gehen die Reserven aus. / Viel mehr Verluste verkraften wir nicht.
+wave_incoming: Feindliche Welle kommt! / Nächster Angriff kommt. Macht euch bereit!
+research_done: Forschung abgeschlossen.
+victory: Das Feld gehört uns. Gut gemacht. / Der Feind ist geschlagen. Sieg.
+defeat: Die Schlacht ist verloren. Alle zurück. / Die Linie ist gebrochen. Holt alle raus.
+battle_start: An alle, der Einsatz beginnt jetzt. / Hier Führung. Viel Glück da draußen. / Alle auf ihre Posten. Hier fängt es an.
+silo_found: Wir haben das feindliche Silo gefunden. / Raketensilo gesichtet. Wird markiert.
+silo_armed: Das Silo macht scharf. Noch drei Minuten. / Sie betanken die Rakete. Haltet sie auf.
+silo_destroyed: Silo zerstört. Die Gefahr ist vorbei. / Dieses Silo startet nichts mehr.
+nuke_warning: Atomwarnung. Alle Einheiten in Deckung. / Sprengkopf ist in der Luft. Unter die Erde.
+storm_coming: Sandsturm zieht auf. Schlechte Sicht. / Staubsturm kommt. Bleibt dicht zusammen.
+storm_over: Der Sandsturm ist durch. / Der Staub legt sich. Weitermachen.
+wave_left: Feindliche Welle von links. / Sie sammeln sich links von uns.
+wave_right: Feindliche Welle von rechts. / Achtet auf rechts, sie kommen.
+wave_front: Feindliche Welle direkt von vorn. / Sie stellen sich vor uns auf.
+wave_rear: Feindliche Welle von hinten. / Sie haben uns umgangen. Achtet auf hinten.
+bridge_tank: Brückenpanzer gesichtet. Sie wollen rüber. / Sie bringen eine Brücke zum Fluss.
+crossing_stopped: Brückenpanzer ist weg. Übergang gestoppt. / Der Übergang ist gescheitert. Gute Arbeit.
+jet_called: Jet angefordert. Warte. / Dein Jet startet gerade.
+jet_inbound: Jet ist unterwegs. Köpfe unten lassen. / Komme schnell rein. Ich sehe dein Ziel.
+jet_lost: Wir haben den Jet verloren. / Unser Jet ist abgestürzt.
+bomber_lost: Der Bomber wurde abgeschossen. / Wir haben den Bomber verloren.
+oneway_drone: Angriffsdrohne im Anflug. Schießt sie ab. / Eine Drohne hält genau auf uns zu.
+inf_prisoner: Wir haben einen Gefangenen. / Er ergibt sich. Wir nehmen ihn mit.
+inf_rope: Das Seil ist draußen, halt dich fest. / Wir werfen dir eine Leine zu, festhalten.
+inf_rope_got: Hab ihn. Zieht ihn hoch. / Er ist raus. Ihm geht's gut.
+tank_smoke: Werfen Rauch. / Rauch steht, setzen zurück.
+inf_no_range: Zu weit von hier. / Sie sind außer Reichweite.
+inf_no_line: Kein freier Schuss von hier. / Etwas versperrt uns die Sicht.
+inf_no_armor: Unsere Kugeln prallen nur ab. / Gegen diese Panzerung kommen wir nicht an.
+inf_floor_clear: Dieses Stockwerk ist sauber. Weiter hoch. / Erdgeschoss ist sauber. / Oben ist sauber.
+inf_roof_clear: Dach gesichert. Das Gebäude gehört uns. / Wir sind auf dem Dach. Alles sauber.
+inf_trench_collapsed: Der Graben ist gerade eingestürzt. / Ein Teil vom Graben ist weg.
+inf_tunnel_found: Hier unten ist ein Tunnel. / Da ist ein Tunnel. Er geht tief.
+army_full: Wir sind vollzählig. Kein Platz mehr. / Mehr Einheiten können wir nicht führen.
+reserve_arrived: Die Reserve ist eingetroffen. / Reservetruppen sind in Stellung.
+inf_captured: Sie haben einige von uns gefangen genommen. / Achtung, Leute von uns sind in Feindeshand.
+inf_talks: Gefangener hat geredet. Sieh auf die Karte. / Er hat viel erzählt. Stellungen markiert.
+inf_freed: Wir haben unsere Leute wieder. / Unsere Männer sind frei. Willkommen zurück.
+field_yougood: Alles gut? Kannst du gehen? / Hey. Hey, sieh mich an. Alles gut? / So, das müsste halten. Geht's?
+field_imgood: Mir geht's gut. Geht schon. Los, los. / Ja, ich steh wieder. Weiter. / Ich kann noch kämpfen. Komm.
+#east
+inf_select: Ich höre, Kommandeur. / Unser Trupp ist bereit für Befehle. / Wir sind hier, Kommandeur. / Wir warten auf deine Befehle. / Gruppe in Stellung. / Bereit für die Aufgabe. / Die Waffen sind bereit. / Jawohl, Kommandeur.
+inf_move: Befehl erhalten. Rücken ab. / Wir gehen jetzt. / Vorwärts, schnell. / Gehen zum Punkt. / Der Trupp ist in Bewegung. / Abstand halten. Mir nach. / Verstanden, wechseln die Stellung. / Wir werden dort sein.
+inf_attack: Angriff! Vorwärts! / Eröffnet das Feuer! / Ich habe das Ziel. Feuer! / Setzt ihnen zu! / Wir werden sie brechen! / Trupp, Sturm! / Vernichtet diese Stellung! / Auf mein Kommando, Feuer!
+inf_cover: In Deckung. / Alle runter. / Bleibt hinter der Mauer. / Die Deckung ist gut. Wir halten hier.
+inf_dig: Wir graben uns hier ein. / Nehmt die Spaten. Arbeitet schnell. / Der Graben wird tief. / Der Boden ist weich. Wir graben. / Wir graben jetzt.
+inf_build: Wir bauen es stabil. / Sandsäcke hier, Draht dort. / Die Arbeit hat begonnen. / Bauauftrag erhalten.
+inf_garrison: Ins Haus. / Nehmt das obere Stockwerk. / Wir bleiben drin und halten. / Prüft die Türen. Prüft die Fenster.
+inf_retreat: Wir weichen zurück! / Stellung aufgeben. Los! / Wir gehen zurück zur zweiten Linie! / Geordneter Rückzug, keine Panik!
+inf_contact: Feind! Vor uns! / Ich sehe den Feind! Links! / Soldaten in den Bäumen! / Dort! An der Straße! / Feind hinter der Mauer! / Sie kommen! Rechte Flanke!
+inf_suppressed: Sie nageln uns fest! / Zu viel Feuer! Kommen nicht weg! / Wir liegen unter schwerem Feuer! / Kopf unten lassen! / Rauch! Wir brauchen Rauch!
+inf_mandown: Wir haben Verwundete! / Er ist verwundet! Helft ihm! / Mann getroffen! Hier! / Zieht ihn zurück! Zieht ihn! / Einer von uns liegt am Boden!
+inf_medic: Wir brauchen einen Arzt! Hierher! / Ich bin verwundet! Helft mir! / Arzt! Schnell! / Mein Bein! Ich brauche einen Arzt!
+inf_grenade: Granate! Ich werfe! / Granate ist raus! / Fangt das hier! / Granate über die Mauer!
+inf_incoming: Artillerie! Alle runter! / Granaten! In Deckung! / Wir werden beschossen! / Auf den Boden! Sofort!
+inf_ammo: Munition ist knapp! / Letztes Magazin hier! / Wir brauchen Munition, Kommandeur!
+inf_kill: Ziel vernichtet. / Der ist erledigt. / Ein Feind weniger. / Guter Schuss. Er ist gefallen.
+inf_reload: Lade nach! / Wechsle das Magazin! / Leer! Gebt mir Deckung!
+mg_select: Maschinengewehr in Stellung. / Gurt geladen. Rohr ist kalt. / Wir können das ganze Feld halten.
+at_select: Panzerabwehrtrupp bereit. / Rakete geladen. / Zeig uns den Panzer.
+at_fire: Eine Rakete für euch! / Seht, er brennt! / Rakete gestartet! / Schießen auf das Fahrzeug!
+sniper_select: Von hier sehe ich alles. / Gewehr ist bereit. / Heute geht kein Wind. / Ein Schuss genügt.
+mortar_select: Mörsertrupp bereit. / Granaten sind gestapelt. Wir warten. / Gib uns Entfernung und Richtung.
+mortar_fire: Alles, was wir haben. Feuer! / Granate im Rohr. Feuer! / Die erste fliegt! / Sagt uns, wo es einschlägt!
+engineer_select: Pioniere sind bereit. / Wir bauen, wir sprengen. Such dir was aus. / Sprengstoff ist gepackt. / Die Pioniere hören.
+medic_select: Sanitäter hört. / Die Verbände sind bereit. / Wo sind die Verwundeten? / Ich halte sie am Leben.
+recon_select: Späher in Stellung. / Wir sehen sie. Sie sehen uns nicht. / Still. Wir beobachten.
+drone_launch: Drohne fliegt. / Ich habe ein Bild. Gutes Bild. / Start. Suche ein Ziel. / Unsere Drohne findet sie.
+sf_select: Sondergruppe bereit. / Lautlos und bereit. / Niemand wird uns hören. / Wir wollen eine schwere Aufgabe.
+tank_select: Panzer ist bereit. / Motor läuft. Warten auf Befehle. / Kanone geladen. Wo ist das Ziel? / Starke Panzerung. Wir fürchten nichts. / Besatzung auf den Posten. / Das Eisen ist heiß. Gib den Befehl.
+tank_move: Panzer rollt. / Fahrer, bring uns nach vorn. / Volle Kraft. Wir rollen. / Die Straße wird sich an uns erinnern. / Panzer fährt zum Punkt.
+tank_attack: Kanone ist bereit. Feuer! / Ziel voraus. Feuer! / Kanone ist auf dem Ziel! / Nach rechts! Schießt! / Richtschütze, mach Schluss mit ihm!
+tank_hit: Treffer auf die Panzerung! Wir stehen! / Wir sind getroffen! Weiter! / Der Motor brennt! / Die Kette ist beschädigt!
+apc_select: Transporter bereit. Bringt die Soldaten. / Platz für einen Trupp. / Türen sind offen. Steigt ein. / Transporter ist bereit, Kommandeur.
+arty_select: Die Batterie hört. / Die Geschütze warten auf ihr Wort. / Koordinaten, bitte. / Die Rohre sind warm. Gebt uns Arbeit.
+arty_fire: Batterie, Feuer! / Granaten fliegen! / Volle Salve! / Die ganze Batterie feuert!
+heli_select: Hubschrauber ist bereit. / Pilot hört. / Rotor auf voller Drehzahl. / Wir schweben. Wohin fliegen wir? / Raketen scharf. Wir warten.
+heli_move: Neuer Kurs bestätigt. / Fliegen tief und schnell. / Fliegen dorthin. / Wir drehen jetzt.
+heli_attack: Beginnen den Anflug! / Raketen, los! / Kanone feuert! / Ich sehe das Ziel. Greife an!
+truck_select: Der Tank ist voll. / Ladung ist gesichert. / Wohin fahre ich? / Schlechte Straße. Ich fahre sie trotzdem.
+digger_select: Bagger ist bereit. / Zeig mir, wo ich graben soll. / Die Maschine ist warm. / Tiefes Loch oder langer Graben?
+unit_ready: Neue Einheit wartet auf Befehle. / Die Einheit steht zu deiner Verfügung.
+building_done: Der Bau ist beendet. / Das Gebäude kann genutzt werden.
+no_supply: Zu wenig Nachschub. / Dafür brauchen wir mehr Nachschub.
+no_manpower: Wir haben keine Soldaten mehr zu schicken.
+no_ammo: Das Munitionslager ist leer.
+base_attacked: Unsere Basis wird angegriffen! / Feind an der Basis! Verteidigt sie!
+unit_lost: Einheit vernichtet. / Wir haben einen Trupp verloren.
+flag_captured: Die Stellung gehört uns. / Der Sektor ist unter unserer Kontrolle.
+flag_lost: Der Feind hat unseren Sektor erobert. / Wir haben die Stellung verloren.
+fob_done: Die vorgeschobene Basis ist bereit.
+fob_lost: Die vorgeschobene Basis ist zerstört. / Die vorgeschobene Basis gibt es nicht mehr.
+enemy_armor: Feindliche Panzer kommen! / Feindliche Panzer auf der Straße!
+enemy_air: Feindliche Flugzeuge entdeckt! / Hubschrauber kommen! Flugabwehr, bereit!
+enemy_drone: Feindliche Drohne über uns! / Drohnenangriff! Achtet auf den Himmel!
+enemy_arty: Feindliche Artillerie eröffnet das Feuer! / Sie beschießen uns! Geht in Deckung!
+strike_inbound: Der Schlag ist unterwegs. / Flugzeug nähert sich dem Ziel. / Unsere Raketen schlagen gleich ein.
+reinforcements: Verstärkung ist eingetroffen. / Frische Soldaten am Sammelpunkt.
+supply_dropped: Der Nachschub ist gelandet. / Die Ladung ist am Boden.
+tickets_low: Unsere Reserven sind fast aufgebraucht. / Wir dürfen keine Männer mehr verlieren.
+wave_incoming: Ein feindlicher Angriff kommt! / Die nächste Welle! Alle auf die Posten!
+research_done: Neue Technik ist bereit.
+victory: Sieg. Der Feind ist gebrochen. / Schlacht gewonnen. Gute Arbeit, Soldaten.
+defeat: Wir sind geschlagen. Rückzug. / Die Front bricht. Rettet, wen ihr könnt.
+battle_start: Achtung. Der Einsatz beginnt. / Alle Einheiten auf ihre Posten. / Der Befehl ist gegeben. Vorwärts.
+silo_found: Wir wissen, wo ihre Rakete steht. / Feindliches Silo auf der Karte. Angreifen.
+silo_armed: Ihre Rakete ist scharf. Drei Minuten. / Das Silo bereitet den Start vor. Macht schnell.
+silo_destroyed: Das Silo ist zerstört. Wir sind sicher. / Ihre Rakete wird nie fliegen.
+nuke_warning: Atomangriff. In die Schutzräume. / Der Sprengkopf kommt. In Deckung.
+storm_coming: Ein Sandsturm kommt. Schützt die Augen. / Im Wind ist Sand. Bleibt in Deckung.
+storm_over: Der Sturm ist vorbei. Wir sehen wieder. / Der Sand hat sich gelegt. Weiter.
+wave_left: Sie greifen von links an. / Bewegung links. Macht euch bereit.
+wave_right: Sie greifen von rechts an. / Die rechte Seite. Sie kommen.
+wave_front: Sie greifen von vorn an. / Geradeaus. Eine große Gruppe.
+wave_rear: Sie greifen von hinten an. / Feind hinter uns. Dreht um.
+bridge_tank: Brückenpanzer am Fluss. / Sie bringen eine Brücke. Zerstört sie.
+crossing_stopped: Brückenpanzer zerstört. Niemand kommt rüber. / Der Übergang ist gestoppt.
+jet_called: Wir haben ein Flugzeug angefordert. Wartet. / Der Pilot hat unsere Anforderung.
+jet_inbound: Jet nähert sich. Unten bleiben. / Ich bin unterwegs. Zeig mir das Ziel.
+jet_lost: Der Jet ist verloren. / Unser Pilot kam nicht zurück.
+bomber_lost: Der Bomber ist verloren. / Sie haben unseren Bomber abgeschossen.
+oneway_drone: Angriffsdrohne kommt. Schießt sie ab. / Eine Drohne fliegt direkt auf uns zu.
+inf_prisoner: Wir haben einen lebend gefasst. / Er gibt auf. Wir nehmen ihn mit.
+inf_rope: Das Seil ist draußen. Halt es fest. / Nimm das Seil. Wir ziehen dich rein.
+inf_rope_got: Wir haben ihn. Zieht ihn raus. / Er ist aus dem Wasser. Gut.
+tank_smoke: Wir nebeln uns ein und fahren zurück. / Der Rauch steht. Sie sind blind.
+inf_no_range: Es ist zu weit von hier. / Wir erreichen sie nicht.
+inf_no_line: Wir sehen das Ziel nicht. / Kein freier Schuss. Wir müssen weiter.
+inf_no_armor: Ihre Panzerung ist zu stark für uns. / Unsere Kugeln richten da nichts aus.
+inf_floor_clear: Dieses Stockwerk ist sauber. Das nächste. / Niemand mehr auf diesem Stockwerk. / Zweiter Stock ist sauber.
+inf_roof_clear: Das Dach gehört uns. / Wir halten das Dach. Das Haus ist sauber.
+inf_trench_collapsed: Der Graben ist eingestürzt. / Der Graben ist kaputt. Wir graben neu.
+inf_tunnel_found: Hier ist ein Tunnel. / Wir haben einen Weg unter die Erde gefunden.
+army_full: Die Armee ist voll. Keine Einheiten mehr. / Kein Platz für weitere Einheiten.
+reserve_arrived: Frische Soldaten sind da. / Unsere Reserve ist da.
+inf_captured: Sie haben einige unserer Männer gefangen. / Soldaten von uns sind in Feindeshand.
+inf_talks: Der Gefangene hat geredet. Sieh zur Karte. / Er hat alles gesagt. Wir wissen, wo sie sind.
+inf_freed: Unsere Männer sind wieder bei uns. / Unsere Leute sind zurück. In Sicherheit.
+field_yougood: Geht es? Steh auf, langsam. / Sieh mich an. Kannst du gehen? / Fertig. Alles gut?
+field_imgood: Mir geht es gut. Los, los. / Ich kann allein laufen. Danke. / Es ist nichts. Wir gehen weiter.
+#rebel
+inf_select: Ja, wir sind hier. / Was ist der Plan? / Sag einfach Bescheid. / Die Jungs sind bereit. / Sprich mit uns. / Wir stehen noch. / Du hast gerufen? / Wir kennen diese Straßen.
+inf_move: Gut, wir gehen. / Hier lang, kommt. / Bleibt zusammen, los. / Wir finden schon einen Weg. / Schnell und leise. / Sind unterwegs, Boss. / Hinten durch, beeilt euch. / Alles klar, wir gehen.
+inf_attack: Auf sie! / Macht ihnen Feuer! / Die haben sich die falsche Stadt ausgesucht! / Alle zusammen, jetzt! / Wir haben sie, schießt! / Jeder Schuss zählt! / Hart zuschlagen, dann weg! / Das ist für unsere Heimat!
+inf_cover: Hinter die Mauer. / Runter, runter, unten bleiben. / Lasst euch nicht sehen. / Guter Platz. Hierbleiben.
+inf_dig: Schnapp dir eine Schaufel. / Notfalls graben wir die ganze Nacht. / Die Erde ist weich, fangt an. / Keiner hört auf, bis es tief ist. / Wir graben. Passt auf uns auf.
+inf_build: Wir bauen es aus Schrott. / Türmt es auf, macht es stabil. / Gib mir fünf Minuten und einen Hammer. / Macht die Straße dicht.
+inf_garrison: Ins Haus, schnell. / Nehmt das Dach und die Fenster. / Das hier gehört jetzt uns. / Rein. Achtet auf die Treppe.
+inf_retreat: Zeit zu gehen! / Zurück, wir kämpfen ein andermal! / Raus hier, raus hier! / Lasst es! Wir hauen ab!
+inf_contact: Da sind sie! / Soldaten! Da drüben! / Sie kommen die Straße hoch! / Vorsicht, links! / Ich sehe sie! Bei den Autos! / Wir kriegen Besuch!
+inf_suppressed: Wir sitzen hier fest! / Sie halten uns unten! / Ich kann nicht mal hochschauen! / Schießt doch mal einer zurück! / Unten bleiben! Unten bleiben!
+inf_mandown: Er liegt! Helft mir! / Sie haben ihn getroffen! Helft doch! / Hierher! Er blutet! / Bringt ihn rein, schnell! / Bleib bei mir, Bruder!
+inf_medic: Ich bin getroffen! Schlimm! / Holt den Doktor! / Hilfe! Hierher! / Sanitäter! Bitte!
+inf_grenade: Ich werf eine! / Granate! Köpfe runter! / Brandflasche! Vorsicht! / Weg da! Granate!
+inf_incoming: Sie beschießen uns! Lauft! / Granaten! Ins Haus! / Runter, sofort! / Jetzt kommt's!
+inf_ammo: Ich bin fast leer! / Zählt eure Kugeln! / Hat jemand noch Patronen?
+inf_kill: Hab einen! / Der steht nicht mehr auf. / Das war für meinen Bruder. / Einer weg, viele übrig.
+inf_reload: Moment, lade nach! / Ich bin leer! / Neues Magazin, deckt mich!
+mg_select: Das große Gewehr ist bereit. / Voller Gurt ist drin. / Ich halte ihre Köpfe unten.
+at_select: Das Rohr liegt auf der Schulter. / Panzer machen uns keine Angst. / Lass ihn näher kommen.
+at_fire: Hier kommt die Rakete! / Rakete geht raus! / Genau in die Seite! / Zerlegt den Panzer!
+sniper_select: Opas Gewehr schießt noch. / Hier rauf schaut keiner. / Ganz ruhig atmen. / Ich hab den ganzen Tag Zeit.
+mortar_select: Das Rohr ist bereit. / Selbst gebaut, aber es geht. / Sag uns, wie weit.
+mortar_fire: Rein damit! / Da fliegt sie! / Ohren zu! / Eine ist unterwegs!
+engineer_select: Ich repariere alles. / Ich hab Draht, Klebeband und Zeit. / Fallen sind mein Ding. / Was soll gebaut werden?
+medic_select: Früher war ich in der Pflege. / Hab Verbände, nicht viele. / Bringt sie zu mir. / Ich tue, was ich kann.
+recon_select: Ich kenne jede Gasse. / Mich bemerkt keiner. / Ich seh mal nach.
+drone_launch: Das Spielzeug fliegt. / Online gekauft, läuft super. / Schau auf den Bildschirm. / Ich flieg sie rein.
+sf_select: Die alte Garde ist da. / Das machen wir nicht zum ersten Mal. / Gib uns die Drecksarbeit. / Kein Lärm, keine Fehler.
+tank_select: Alt ist er, aber er fährt. / Den haben wir selbst erbeutet. / Das große Biest ist wach. / Eine Granate nach der anderen. / Stinkt hier drin. Bereit. / Hoffentlich halten die Bremsen.
+tank_move: Los geht's, festhalten! / Er rollt, würg ihn nicht ab. / Straße frei! / Er fährt, irgendwie. / Fahrer, gib Gas.
+tank_attack: Laden! Schießen! / Zielt auf sie! / Großes Rohr, großer Krach! / Weiter schießen! Feuer! / Mitten durch!
+tank_hit: Sie haben uns erwischt! Geht noch! / Da brennt was! / Er fällt auseinander! / Das war knapp!
+apc_select: Steigt ein, Gurte gibt's nicht. / Ein Laster mit Panzerung, so ungefähr. / Platz für die Jungs ist da. / Türen sind zugeschweißt, nehmt die Luke.
+arty_select: Raketen auf dem Laster, bereit. / Wohin zielen wir? / Alte Rohre, neuer Ärger. / Gib mir einen Straßennamen.
+arty_fire: Lasst sie fliegen! / Da fliegen die Raketen! / Feuern und wegfahren! / Das wird sie aufwecken!
+heli_select: Kaum zu glauben, dass das Ding fliegt. / Hier Pilot, keine Sorge. / Der Rotor wackelt, geht schon. / Hier oben, Boss. / Noch ein halber Tank.
+heli_move: Tief über die Dächer. / Festhalten, wir drehen. / Fliegen jetzt hin. / Kopf drinnen lassen.
+heli_attack: Wir stürzen uns auf sie! / Schießt aus der Tür! / Raketen, los, los! / Genau auf sie zu!
+truck_select: Laster ist voll, Motor läuft gut. / Ich kenne einen Schleichweg. / Lieferungen, Tag und Nacht. / Beeilt euch beim Laden.
+digger_select: Ist aus dem Steinbruch geliehen. / Früher hab ich Fundamente gegraben. / Wo kommt das Loch hin? / Die große Schaufel ist bereit.
+unit_ready: Neue Kämpfer sind bereit. / Mehr Hände für den Kampf.
+building_done: Steht. / Fertig, das hält.
+no_supply: Dafür haben wir nicht genug. / Der Nachschub ist zu knapp.
+no_manpower: Wir haben keinen mehr zu schicken.
+no_ammo: Wir haben keine Munition mehr.
+base_attacked: Sie greifen unsere Basis an! / Sie haben unser Lager gefunden! Haltet es!
+unit_lost: Wir haben gute Leute verloren. / Eine unserer Gruppen ist weg.
+flag_captured: Der Ort gehört uns. / Wir haben ihn. Jetzt halten.
+flag_lost: Sie haben ihn uns abgenommen. / Das Stück haben wir verloren.
+fob_done: Das vordere Lager ist bereit.
+fob_lost: Das vordere Lager ist weg. / Sie haben unser Lager zerstört.
+enemy_armor: Panzer! Die haben Panzer! / Panzer kommen die Straße hoch!
+enemy_air: Flugzeuge! Runter von der Straße! / Hubschrauber im Anflug!
+enemy_drone: Drohne über uns, versteckt euch! / Ich höre eine Drohne. Schaut hoch!
+enemy_arty: Sie beschießen uns! / Artillerie! In die Keller!
+strike_inbound: Der Schlag kommt. / Geht weg da, gleich kracht es. / Unser dickes Ding ist in der Luft.
+reinforcements: Hilfe ist da. / Gerade sind neue Freiwillige gekommen.
+supply_dropped: Nachschub ist unten, holt ihn. / Die Lieferung ist angekommen.
+tickets_low: Lange halten wir das nicht mehr aus. / Uns gehen die Leute aus.
+wave_incoming: Sie kommen wieder! / Noch eine Welle! Macht euch bereit!
+research_done: Wir haben's rausgefunden.
+victory: Geschafft! Die Stadt gehört uns! / Sie laufen weg! Wir haben gewonnen!
+defeat: Es ist vorbei. Haut ab, solange ihr könnt. / Die hier haben wir verloren. Verteilt euch.
+battle_start: Jetzt gilt es. Alle bereit? / Sie kommen. Haltet die Linie. / Für unsere Häuser. Los.
+silo_found: Wir haben ihr Raketensilo gefunden. / Da verstecken sie es also. Ist markiert.
+silo_armed: Die Rakete ist bald bereit. Drei Minuten. / Sie betanken die Rakete. Bewegt euch.
+silo_destroyed: Das Silo ist hin. Wir können aufatmen. / Heute kein Start. Das Silo ist weg.
+nuke_warning: Sie haben sie gestartet. Unter die Erde. / Die große Bombe kommt. Sucht einen Keller.
+storm_coming: Sandsturm rollt an. Tuch vors Gesicht. / Staub kommt. Dann sehen sie uns auch nicht.
+storm_over: Der Sturm ist weg. Klopft den Sand ab. / Der Staub legt sich. Augen auf.
+wave_left: Sie kommen von links. / Links, ein ganzer Haufen.
+wave_right: Sie kommen von rechts. / Rechts, da kommen sie.
+wave_front: Sie kommen direkt auf uns zu. / Geradeaus, jede Menge.
+wave_rear: Sie kommen von hinten. / Sie sind hintenrum gekommen. Passt auf.
+bridge_tank: Die haben einen Panzer mit Brücke obendrauf. / Brückenpanzer am Fluss. Brennt ihn ab.
+crossing_stopped: Keine Brücke, kein Übergang. Schön. / Die sitzen drüben fest.
+jet_called: Wir haben den Jet gerufen. / Der Jet kommt, frag nicht wie.
+jet_inbound: Ich bin's, hier oben. Bleibt unten. / Komme schnell rein. Zeig mir, wo.
+jet_lost: Wir haben den Jet verloren. / Der Jet ist runtergekommen.
+bomber_lost: Der Bomber ist weg. / Sie haben den Bomber abgeschossen.
+oneway_drone: Das Summen? Angriffsdrohne. Versteckt euch. / Fliegende Bombe kommt. Schießt sie runter.
+inf_prisoner: Wir haben einen lebend erwischt. / Der hat genug. Wir haben einen Gefangenen.
+inf_rope: Hier, fang das Seil. / Halt dich am Seil fest, wir ziehen.
+inf_rope_got: Hab dich. Alles gut. / Er ist nass, aber draußen.
+tank_smoke: Machen Rauch, setzen zurück. / Rauch kommt. Ich seh gar nichts.
+inf_no_range: Zu weit. Wir müssen näher ran. / Da kommen wir nicht hin.
+inf_no_line: Von hier nicht zu sehen. / Da ist eine Mauer im Weg.
+inf_no_armor: Kugeln jucken das Ding nicht. / Dafür brauchen wir was Größeres.
+inf_floor_clear: Unten ist alles sauber. / Dieses Stockwerk ist sauber. Weiter hoch. / Hier oben ist keiner mehr.
+inf_roof_clear: Wir haben das Dach. / Das Dach gehört uns. Schöne Aussicht.
+inf_trench_collapsed: Der Graben ist über uns eingestürzt. / Die Wand hat nachgegeben. Grabt es frei.
+inf_tunnel_found: Hier unten ist ein Tunnel. / Da geht ein Weg unter der Straße durch.
+army_full: Wir sind voll. Erst mal keine Kämpfer mehr. / Zu viele Mäuler zu stopfen. Das sind alle.
+reserve_arrived: Es sind noch mehr Kämpfer gekommen. / Unsere Verstärkung hat's geschafft.
+inf_captured: Sie haben welche von uns. / Sie haben unsere Freunde. Die holen wir uns.
+inf_talks: Unser Gast redet gern. Sieh auf die Karte. / Er hat geredet. Wir wissen, wo sie schlafen.
+inf_freed: Unsere Freunde sind wieder bei uns. / Sie sind frei. Bringt ihnen mal Wasser.
+field_yougood: Bist du noch da? Alles gut? / Okay, fertig. Kannst du stehen? / Besser krieg ich's nicht hin. Geht's?
+field_imgood: Mir geht's gut. Los, los, los. / Ja, alles gut. Nicht stehen bleiben. / Ich atme noch. Weiter geht's.

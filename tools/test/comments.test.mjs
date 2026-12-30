@@ -1,0 +1,13 @@
+// A // comment in the middle of a long line swallows every statement after it, in JavaScript as in the shaders, and nothing complains. This test finds such lines: text after // that contains code again.
+import { readdirSync, readFileSync, statSync } from 'node:fs'; import { join } from 'node:path';
+const root = new URL('../../', import.meta.url).pathname, files = [], walk = d => { for (const f of readdirSync(d)) { const p = join(d, f); if (f === 'node_modules' || f === 'dist' || f[0] === '.') continue; if (statSync(p).isDirectory()) walk(p); else if (/\.m?js$/.test(f)) files.push(p); } };
+for (const d of ['src', 'server', 'tools']) walk(join(root, d));
+// Statements as they stand in this code: assignment with a semicolon, if / for / return with brackets, declarations, calls with a semicolon
+const CODE = [/;\s*(?:(?:const|let|var|float|vec[234]|int|bool|mat[34])\s+\w+(?:\s*[=,;])|if\s*\(|for\s*\(|return\b[^.]*;|[\w.\[\]]+\s*[*+\-/|&]?=\s*[^=].*;|[\w.]+\([^)]*\);)/, /[a-z)\]]\s+\w+(?:\.\w+)*\s*[*+\-/]=\s*[^=;]+;/, /\bdiscard;/];
+// Where does the comment of a line begin? Not inside '…', "…", `…`, a regular expression or an address
+export function comment(s, inTpl) {
+  let q = '', i = 0, tpl = inTpl; for (; i < s.length; i++) { const c = s[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; continue; } if (tpl) { if (c === '\\') { i++; continue; } if (c === '`') { tpl = false; continue; } if (c === '/' && s[i + 1] === '/' && s[i - 1] !== ':') return [i, tpl]; continue; }
+    if (c === '/' && s[i + 1] === '*') { const e = s.indexOf('*/', i + 2); if (e < 0) return [-1, tpl]; i = e + 1; continue; } if (c === '/' && s[i + 1] === '/') return [i, tpl]; if (c === '/' && /[=(,:!&|?{};\s]$/.test(s.slice(0, i)) && !/[\w)\]]\s*$/.test(s.slice(0, i))) { let k = i + 1, b = false; for (; k < s.length; k++) { if (s[k] === '\\') { k++; continue; } if (s[k] === '[') b = true; else if (s[k] === ']') b = false; else if (s[k] === '/' && !b) break; } if (k < s.length) { i = k; continue; } } if (c === '"' || c === "'") q = c; else if (c === '`') tpl = true; }
+  return [-1, tpl]; }
+let bad = 0; for (const f of files) { let tpl = false; readFileSync(f, 'utf8').split('\n').forEach((s, n) => { const [i, t2] = comment(s, tpl), was = s.slice(0, i < 0 ? 0 : i).trim(); if (i >= 0) { const tx = s.slice(i + 2).replace(/=\s*(?:[a-z]+ ){2,}[a-z]+[^;]*;/g, ' '); /* 'e1 = the fixed axis across the path;' is language, not code */ if (was && CODE.some(r => r.test(tx))) { bad++; console.log(`${f.slice(root.length)}:${n + 1}: …${tx.trim().slice(0, 240)}`); } } tpl = t2; }); }
+console.log(bad ? `NOT OK, ${bad} lines` : `ok, ${files.length} files`); process.exit(bad ? 1 : 0);

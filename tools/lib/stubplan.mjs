@@ -1,0 +1,3 @@
+// Stand-in floor plans until src/sim/bplan.js exists (tests can also use it to stay independent of the art).
+const D = { house_small: [3, 2, 1], house: [4, 3, 1], farmhouse: [4, 3, 1], barn: [4, 3, 1], shed: [2, 1, 1], dacha: [3, 3, 1], shop: [4, 3, 1], village_school: [8, 4, 2], town_hall: [5, 4, 2], church: [3, 5, 2], block5: [12, 3, 5], block9: [12, 3, 9], block_tower: [5, 4, 9], office: [6, 4, 3], factory_hall: [10, 6, 2], warehouse: [8, 5, 2], garage_row: [6, 2, 1], desert_house: [3, 3, 1], desert_villa: [4, 4, 2], desert_shop: [3, 2, 1] };
+export function stubPlan(type, o) { const [cw, cd, ns] = D[type] || [3, 3, 1]; return { type, cw: o.cw || cw, cd: o.cd || cd, ns: o.ns || ns }; }

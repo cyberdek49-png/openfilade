@@ -1,0 +1,15 @@
+// Makes the pictures of the build cards from our own models (src/viewers/cards.js) and saves them as assets/ui/cards/<name>.webp with the list index.json. Run it again whenever models have changed.
+//   node tools/cards.mjs                    all            node tools/cards.mjs t90,bunker,rifle_west        only these            node tools/cards.mjs --sheet out.png       contact sheet of what is there
+//   node tools/cards.mjs --big leopard2,t90      the same pictures three times as large for the menus: assets/ui/hero_<name>.webp and their line in assets/ui/index.json
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'; import { join } from 'node:path';
+import { startServer, ROOT } from './lib/server.mjs'; import { openPage } from './lib/browser.mjs';
+const BIG = process.argv.includes('--big'), A = process.argv.slice(2).filter(a => a !== '--big'), sheet = A.indexOf('--sheet'), out = sheet >= 0 ? A[sheet + 1] : null, want = A.filter((a, i) => sheet < 0 || i !== sheet && i !== sheet + 1)[0], dir = join(ROOT, 'assets/ui/cards'), { srv, url } = await startServer(0); await mkdir(dir, { recursive: true });
+const { browser, page } = await openPage(`${url}/tools/viewer.html?v=cards${BIG ? '&k=3' : ''}`, { width: 640, height: 480 });
+try {
+  if (!out || want) {
+    await page.waitForFunction('window.__ready||window.__fail', null, { timeout: 280e3 }); const f = await page.evaluate('window.__fail'); if (f) throw new Error(f); const all = await page.evaluate('window.__names'), L = want ? want.split(',').flatMap(n => n.endsWith('*') ? all.filter(a => a.startsWith(n.slice(0, -1))) : [n]) : all; let bad = 0;
+    for (const n of L) { const r = await page.evaluate(n => window.__card(n), n); if (r.error) { bad++; console.log('FAILED', n, r.error); continue; } const b = Buffer.from(r.url.split(',')[1], 'base64'); await writeFile(BIG ? join(ROOT, 'assets/ui', `hero_${n}.webp`) : join(dir, n + '.webp'), b); if (BIG) { const I = join(ROOT, 'assets/ui/index.json'), o = JSON.parse(await readFile(I, 'utf8')); o['hero_' + n] = `hero_${n}.webp`; await writeFile(I, JSON.stringify(o, null, 1) + '\n'); } console.log(n, r.ms + ' ms', (b.length / 1024).toFixed(1) + ' kB'); }
+    const have = (await readdir(dir)).filter(f => f.endsWith('.webp')).map(f => f.slice(0, -5)).sort(); await writeFile(join(dir, 'index.json'), JSON.stringify(have) + '\n'); console.log(have.length, 'pictures,', bad, 'failed');
+  }
+  if (out) { const have = JSON.parse(await readFile(join(dir, 'index.json'), 'utf8')); await page.setViewportSize({ width: 1360, height: Math.ceil(have.length / 8) * 164 + 10 }); await page.setContent(`<body style="margin:4px;background:#101010;font:11px sans-serif;color:#bbb;display:grid;grid-template-columns:repeat(8,1fr);gap:4px">${(await Promise.all(have.map(async n => `<div><img style="width:100%;display:block" src="data:image/webp;base64,${(await readFile(join(dir, n + '.webp'))).toString('base64')}">${n}</div>`))).join('')}`); await page.waitForTimeout(300); await page.screenshot({ path: out }); console.log(out); }
+} finally { await browser.close(); srv.close(); }

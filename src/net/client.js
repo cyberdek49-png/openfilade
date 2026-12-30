@@ -1,0 +1,67 @@
+// The connection to a server of OpenFilade (server/relay.mjs): one WebSocket that finds its way back when the line breaks, the lobby on top of it (lobby-client.js), and the running battle (lockstep.js).
+//   const net = new Net({ version, name: () => settings.get('name') })        net.state 'none' = this copy of the page did not come from such a server and cannot reach one
+// The server writes its address into the page it hands out: <meta name="openfilade-relay" content="/ws">. For tests and for a page from somewhere else:  ?relay=ws://host:port/ws
+//   net.on('start', o => ...)     o = { opt, me, session, state, again }     a battle begins: state = bytes of a running one to start from (joining, coming back), again = this machine had gone wrong and gets a clean state
+//   net.session                   the running battle, its session.net is what the interface shows
+import { LobbyClient } from './lobby-client.js';
+import { Lockstep } from './lockstep.js';
+import { PROTO, SYS, cut, headOf, unpack } from './wire.js';
+
+const RETRY = [250, 500, 1000, 2000, 3000, 4000, 5000], GIVE_UP = 75e3, SILENT = 9000;
+const word = n => { const a = new Uint8Array(n); globalThis.crypto.getRandomValues(a); return [...a].map(b => (b % 36).toString(36)).join(''); };
+// Secret of this player: it proves who comes back into a battle. A second tab of the same browser gets its own.
+const slot = (k, v) => { for (const s of ['sessionStorage', 'localStorage']) try { if (v === undefined) { const o = globalThis[s]?.getItem(k); if (o) return o; } else globalThis[s]?.setItem(k, v); } catch { /* storage is switched off */ } return v; };
+const address = () => { const L = globalThis.location, q = new URLSearchParams(L?.search || '').get('relay'); if (q) return q; const m = globalThis.document?.querySelector?.('meta[name="openfilade-relay"]')?.content; return m && /^http/.test(L?.protocol) ? L.protocol.replace('http', 'ws') + '//' + L.host + m : ''; };
+
+export class Net extends LobbyClient {
+  constructor({ version, name, where, key, socket = globalThis.WebSocket, quiet = false } = {}) {
+    super({ version, name }); this.url = where ?? address(); this.where = this.url.replace(/^wss?:\/\//, '').replace(/\/.*$/, ''); this.Socket = socket; this.state = this.url && socket ? 'off' : 'none'; this.why = ''; this.key = key || slot('openfilade.key') || word(24); this.tab = word(8); this.asks = new Map(); this.q = 0; this.session = null; this.tries = 0; this.down = 0; this.coming = null; this.quiet = quiet; this.heard = 0; this.fixed = !!key;
+    globalThis.document?.addEventListener?.('visibilitychange', () => { if (this.room) this.send({ t: 'away', on: document.hidden }); }); globalThis.document?.addEventListener?.('securitypolicyviolation', e => { if (String(e.effectiveDirective).startsWith('connect')) this.barred = true; });
+  }
+  set(state, why = '') { if (this.state === state && this.why === why) return; this.state = state; this.why = why; this.tell('state'); }
+
+  // --- the line ----------------------------------------------------------------------------------------------------
+  connect(where) { if (where) { this.url = where; this.where = where.replace(/^wss?:\/\//, '').replace(/\/.*$/, ''); } if (!this.url || !this.Socket) { this.set('none'); return Promise.resolve(false); } if (this.state === 'on') return Promise.resolve(true); this.wanted = true; this.old = this.barred = false; return this.up ||= new Promise(ok => { this.upOk = v => { this.up = null; this.upOk = null; ok(v); }; this.open(); }); }
+  open() {
+    SYS.stop(this.timer); if (!this.session) this.set('connecting'); let s; try { s = new this.Socket(this.url); } catch (e) { this.barred = e?.name === 'SecurityError'; this.failed(); return; } this.sock = s; s.binaryType = 'arraybuffer'; const late = SYS.later(() => { if (this.sock === s && this.state !== 'on') this.cutOff(); }, 9000);
+    s.onopen = () => { this.heard = SYS.now(); const S = this.session; this.raw({ t: 'hello', proto: PROTO, v: this.version, key: this.key, tab: this.tab, name: this.me.name, ...(S && !S.solo ? { at: { n: S.n1, z: S.z1 } } : {}) }); };
+    s.onmessage = e => { if (this.sock !== s) return; this.heard = SYS.now(); if (typeof e.data === 'string') { let m; try { m = JSON.parse(e.data); } catch { return; } this.got(m); } else this.bytes(new Uint8Array(e.data)); };
+    s.onclose = () => { SYS.stop(late); if (this.sock === s) { this.sock = null; this.failed(); } }; s.onerror = () => {};
+  }
+  cutOff() { const s = this.sock; this.sock = null; try { s?.close(); } catch { /* never opened */ } this.failed(); }
+  // The line is down: try again for a while, longer when there is something to go back to
+  failed() {
+    const was = this.state === 'on', S = this.session && !this.session.solo ? this.session : null; for (const f of this.asks.values()) f({ ok: false, why: 'server' }); this.asks.clear(); if (this.old || !this.wanted) { this.set('failed', this.old ? 'old' : 'server'); this.upOk?.(false); return; } if (was) { this.down = SYS.now(); this.tries = 0; } if (S) S.offline = true;
+    const keep = S || this.room || this.quick || was; if (keep && SYS.now() - this.down < (S ? GIVE_UP : 25e3)) { this.state = 'connecting'; this.why = ''; this.tell('state'); this.timer = SYS.later(() => this.open(), RETRY[Math.min(this.tries++, RETRY.length - 1)] * (.8 + Math.random() * .4)); return; }
+    this.set('failed', this.barred ? 'blocked' : 'server'); this.upOk?.(false); if (S) S.alone(); if (this.room && !S) { this.room = null; this.tell('left', { why: 'lost' }); } if (this.quick) { this.quick = null; this.tell('quick'); }
+  }
+  raw(m) { if (this.sock?.readyState !== 1) return false; try { this.sock.send(m instanceof Uint8Array ? m : JSON.stringify(m)); return true; } catch { return false; } }
+  send(m) { return this.state === 'on' && this.raw(m); }
+  async ask(m) { if (this.state !== 'on' && !await this.connect()) return { ok: false, why: 'server' }; const q = ++this.q; return new Promise(ok => { const t = SYS.later(() => { this.asks.delete(q); ok({ ok: false, why: 'server' }); }, 9000); this.asks.set(q, r => { SYS.stop(t); this.asks.delete(q); ok(r); }); if (!this.raw({ ...m, q })) this.asks.get(q)?.({ ok: false, why: 'server' }); }); }
+  close() { this.wanted = false; SYS.stop(this.timer); SYS.stop(this.pulse); const s = this.sock; this.sock = null; try { s?.close(); } catch { /* gone already */ } this.set(this.url ? 'off' : 'none'); }
+  // Nothing heard for some seconds although a battle runs: the line is dead even if nobody said so (changed network, sleep)
+  beat() { const S = this.session; if (this.state === 'on' && (S && !S.solo || this.room) && SYS.now() - this.heard > SILENT) this.cutOff(); }
+
+  // --- messages ----------------------------------------------------------------------------------------------------
+  got(m) {
+    if (m.q && this.asks.has(m.q)) { this.asks.get(m.q)(m.ok ? { ok: true } : { ok: false, why: m.why || 'server' }); if (m.t === 're') return; }
+    switch (m.t) {
+      case 'hi': this.id = m.id; this.newest = m.newest || ''; this.key = m.key || this.key; if (!this.fixed) slot('openfilade.key', this.key); this.tries = 0; SYS.stop(this.pulse); { const again = () => { this.beat(); this.pulse = SYS.later(again, 1500); this.pulse?.unref?.(); }; this.pulse = SYS.later(again, 1500); this.pulse?.unref?.(); } if (this.session && !m.battle) { const S = this.session; S.offline = false; if (!S.solo) { this.session = null; S.alone(); } } else if (this.session) this.session.offline = false; if (this.room && !m.room) { this.room = null; this.set('on'); this.tell('left', { why: 'lost' }); } this.set('on'); this.upOk?.(true); if (this.quick?.phase === 'search') this.send({ t: 'find', size: this.quick.size, mode: this.quick.mode, name: this.me.name }); if (this.watch !== undefined) this.list({ host: this.watch }); return;
+      case 'busy': if (!this.twice) { this.twice = true; const s = this.sock; this.sock = null; s.close(); this.timer = SYS.later(() => this.open(), 1300); return; } this.twice = false; this.key = word(24); try { globalThis.sessionStorage?.setItem('openfilade.key', this.key); } catch { /* no storage */ } { const s = this.sock; this.sock = null; s.close(); } this.open(); return; // the same browser is here already: the page that was just closed, or really another tab
+      case 'old': this.old = true; this.why = 'old'; this.newest = m.newest || ''; this.sock?.close(); return;
+      case 'start': this.begin(m); return;
+      case 'desync': if (!this.quiet) console.warn(`this machine went another way at tick ${m.tick}, it gets a clean state`); return;
+    }
+    if (this.hear(m)) return; const S = this.session; if (S && S.feed(m) === false) this.send({ t: 'from', n: S.n1, z: S.z1 });
+  }
+
+  // --- a battle ----------------------------------------------------------------------------------------------------
+  begin(m) {
+    if (this.quick) { this.quick = null; this.tell('quick'); } if (this.lost) { this.lost = null; this.tell('lost'); } if (this.link) this.link.dead = true; this.session = null; if (m.state) { this.coming = { m, parts: [], id: m.state, got: 0 }; return; } this.coming = null; this.make(m, null); this.tell('start', { opt: m.opt, me: m.me, session: this.session, state: null, again: !!m.again });
+  }
+  make(m, from) { const link = this.link = { dead: false, send: o => !link.dead && this.send(o), state: (id, n, z, b) => { if (!link.dead) for (const f of cut(id, n, z, b)) this.raw(f); } }; const S = this.session = new Lockstep({ me: m.me, link, from, ms: m.ms }); S.server = this.where; S.feed({ t: 'rights', pause: m.me >= 0 }); return S; }
+  bytes(u) {
+    const h = u[0] === 1 && u.length > 5 ? headOf(u) : null, C = this.coming; if (!h || !C || h.id !== C.id) return; if (h.first) { C.parts = []; C.got = 0; C.size = h.size; C.S = this.make(C.m, { n: h.n, z: h.z }); } C.parts.push(h.body.slice()); C.got += h.body.length; if (!h.last) return;
+    this.coming = null; const all = new Uint8Array(C.got); let at = 0; for (const p of C.parts) { all.set(p, at); at += p.length; } unpack(all).then(state => { if (this.session === C.S) this.tell('start', { opt: C.m.opt, me: C.m.me, session: C.S, state, again: !!C.m.again }); }).catch(e => { console.warn('state', e); this.send({ t: 'badstate' }); });
+  }
+}

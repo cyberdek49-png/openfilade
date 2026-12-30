@@ -1,0 +1,9 @@
+// Extra for tools/shotmap.mjs: the plants on a generated map, with counts of draw calls and triangles.
+// node tools/shotmap.mjs out.jpg '{"map":{"seed":4182,"theme":"autumn"},"w":960,"h":540,"extra":"viewers/foliage_map.js"}' '[{"at":"town","i":0,"span":60}]' 2
+// cfg.act: {"wind":[strength, angle], "fade":[[dx,dy,r]], "blast":[dx,dy,r], "kill":[how, dx, dy, radius], "wait": s} relative to the first town; cfg.count = 1 prints the share of the plants
+import { Foliage } from '../render/foliage.js';
+export default async function (m, cfg) {
+  const { g, map, terrain } = m, t0 = performance.now(), f = m.foliage = new Foliage(g, map, undefined, { terrain }); console.info('foliage build ms', Math.round(performance.now() - t0)); if (cfg.noCover) { f.cover.mesh.visible = false; f.cover.update = () => { f.cover.mesh.visible = false; }; } const a = cfg.act || {}, T = map.towns[0] || { x: map.size / 2, y: map.size / 2 }, render = g.render.bind(g);
+  if (a.wind) f.setWind(...a.wind); if (a.kill) { const [how, dx, dy, r] = a.kill, st = map.statics; for (let i = 0; i < st.n; i++) if (Math.hypot(st.x[i] - T.x - dx, st.y[i] - T.y - dy) < r) f.changed(i, how, Math.cos(i), Math.sin(i)); } if (a.blast) f.blast(T.x + a.blast[0], T.y + a.blast[1], a.blast[2], 1); for (let t = 0; t < (a.wait || 0); t += 1 / 60) f.update(1 / 60);
+  g.render = dt => { if (a.fade) f.fade(a.fade.map(([x, y, r]) => [T.x + x, T.y + y, r])); f.update(0); render(dt); if (cfg.count) { const i = g.renderer.info.render, A = { calls: i.calls, tris: i.triangles }; f.group.visible = false; render(0); const B = g.renderer.info.render; console.info('plants at span ' + g.view.span + ': draw calls ' + (A.calls - B.calls) + ', triangles ' + (A.tris - B.triangles) + ' (all ' + A.calls + ' / ' + A.tris + ')', JSON.stringify(f.info)); f.group.visible = true; render(0); } };
+}

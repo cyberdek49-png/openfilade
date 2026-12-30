@@ -1,0 +1,5 @@
+// Rules of the core: same input -> same battle, nothing breaks while men fight, die, move into houses and out again.
+import { make, S } from './fight.mjs'; import { hash, check } from '../../src/sim/hash.js';
+let ok = 0, bad = 0; const t = (n, c, x = '') => { c ? ok++ : bad++; if (!c) console.log('FAIL', n, x); };
+for (const n of process.argv[2] ? process.argv[2].split(',') : Object.keys(S)) { const run = () => { const w = make({ seed: 5 }); w.lists(); S[n](w); const h = [], err = []; for (let k = 0; k < 900; k++) { w.step(k === 300 ? [{ p: 0, c: 'order', o: 'move', ids: w.squads.filter(q => q.team === 0).map(q => q.id), x: 320, y: 320 }] : null); if (k % 100 === 99) h.push(hash(w, true)); if (k % 20 === 0) { const e = check(w); if (e.length && err.length < 4) err.push(k + ': ' + e.slice(0, 3).join('; ')); } } return { h, err }; }; const a = run(), b = run(); t(n + ' same twice', a.h.join() === b.h.join(), a.h.findIndex((v, i) => v !== b.h[i])); t(n + ' invariants', !a.err.length, a.err.join(' | ')); }
+console.log(ok + ' ok, ' + bad + ' failed'); process.exit(bad ? 1 : 0);

@@ -1,0 +1,118 @@
+// Effects of the big weapons and of everything around the fighting: blood, smoke dischargers, decoys, air defence, pressure domes, napalm,
+// the nuclear strike, houses and tunnels falling in, sandstorms. Same form as in effects.js, which adds these tables to its own.
+import { SOOT, pall, skirt, WHITE, GREY, DARK, BLACK, SNOW, SOIL, dust, mix, mul, unit, n4, cone, sky, screen, mark, nrm, flash, sparks, drops, puff, puffs, ring, clods, pieces, arcs, agave, firs, haze, burst, hot, hit, every, screenSmoke, column } from './parts.js';
+
+const BLOOD = [.30, .012, .010], RED = [.62, .030, .024];
+// fine red mist and a few drops; no fountain
+function mist(f, p, { n = 3, r = .34, dr = 5, a = .5 }) {
+  const { x, y, z, k } = p, d = unit(nrm(p)); for (let i = 0; i < n; i++) { const v = f.rr(1.4, 4.4); puff(f, { x, y, z, v: cone(f, d, .55).map(e => e * v), drag: 5.5, grav: 1.4, s: [.04 * k, r * k * f.rr(.7, 1.3)], st: .3, life: f.rr(.45, .85), c: [mul(BLOOD, 1.2), BLOOD], a, fin: .02, fout: .1, rot: f.r() * 6.283, wind: .3, dens: 0, bias: .3, soft: .2, wear: 1 }); }
+  for (let i = 0; i < dr; i++) { const q = cone(f, d, .9), v = f.rr(1.8, 4.6); f.p({ cell: n4(f, 'clump'), x, y, z, v: [q[0] * v, q[1] * v + f.rr(.4, 1.6), q[2] * v], grav: 9.8, drag: .5, s: f.rr(.022, .05) * k, life: f.rr(.45, .85), c: mul(BLOOD, .5), fout: .9, floor: p.gy + .02, bias: .25 }); }
+}
+// canister on a ballistic path with a thin trail; land(x, y, z) is called where it ends
+function lob(f, x, y, z, v, T, { grav = 12, trail = null, glow = 0, land = null, size = .07, c = [.05, .055, .045], step = null } = {}) {
+  const b = { x, y, z, v: [...v] }, t = trail ? f.trail(trail) : null; return f.run(T + .001, function (dt, age) { b.v[1] -= grav * dt; b.x += b.v[0] * dt; b.y += b.v[1] * dt; b.z += b.v[2] * dt; if (t) t.add(b.x, b.y, b.z); step?.(b); if (size) f.p({ cell: 'clump1', x: b.x, y: b.y, z: b.z, s: size, life: .034, c, fout: 1.01, bias: .3 }); if (glow) f.p({ cell: 'core', x: b.x, y: b.y, z: b.z, s: glow, life: .034, h: 1, add: 1, fout: .9, rot: 0 }); const low = b.y < f.ground(b.x, b.z) + .1; if (low || age >= T - .02) { this.dead = true; if (t) t.end(); land?.(b.x, Math.max(b.y, f.ground(b.x, b.z)), b.z); } }, x, z);
+}
+// shell that bursts in the air: a star, a ball of smoke that hangs there and drifts
+function airpuff(f, p, s, { c = [DARK, GREY], n = 3 } = {}) {
+  const { x, y, z } = p, q = Math.sqrt(s); flash(f, x, y, z, 1.3 * s, { life: .07, reach: 7, lit: .8 }); puff(f, { x, y, z, s: [.7 * s, 2.2 * s], st: .14, life: f.rr(3.4, 4.6) * q, c, h: [1.1, 0], a: 1, fout: .4, wind: .6, rot: f.r() * 6.283 });
+  sparks(f, Math.round(10 * f.q.rate), { x, y, z, d: [0, 1, 0], sp: 3.1, v: [14 * s, 34 * s], life: [.1, .28], len: 1.1 * s, s: .018, floor: false, bounce: 0 }); for (let i = 0; i < n + 2; i++) { const v = f.rr(5, 13) * q; puff(f, { x, y, z, v: sky(f, -1, 1).map(e => e * v), drag: 5, s: [.3 * s, 1.1 * s * f.rr(.7, 1.3)], st: .2, life: f.rr(2.4, 4) * q, c, h: [.7, 0], a: .9, fin: .01, fout: .25, wind: .7, turb: .2, rot: f.r() * 6.283, dens: .5 }); }
+}
+const redSmoke = { fat: 1.25, rate: 9, up: 1.9, life: [5.5, 9], a: .98 }, yard = (f, p) => p.d[0] || p.d[2] ? unit([p.d[0], 0, p.d[2]]) : null;
+
+export const WAR = {
+  // --- people ---
+  blood: (f, p) => mist(f, p, { dr: f.r() * 4 + 3 | 0 }), red_mist: (f, p) => { mist(f, p, { n: 8, r: .6, dr: 10, a: .6 }); puff(f, { x: p.x, y: p.y, z: p.z, v: [0, .4, 0], s: [.15 * p.k, .85 * p.k], life: 1.3, c: BLOOD, a: .4, fout: .15, wind: .5, dens: 0 }); },
+  breath(f, p) { const { x, y, z, k } = p, d = p.d; puff(f, { x, y, z, v: [d[0] * .55, .12, d[2] * .55], drag: 1.6, s: [.02 * k, .15 * k], life: f.rr(1, 1.5), c: SNOW, a: .16, fin: .15, fout: .2, wind: .35, dens: 0, bias: .15, soft: .15 }); },
+  // --- guns and vehicles ---
+  gun_dust(f, p) { const { x, z, k } = p, d = yard(f, p); ring(f, x, z, k, { dir: d, n: 22, v: d ? 12 : 8, s: [.18, .95], life: [1.1, 2.4], a: .75, drag: 2.6 }); if (d) ring(f, x + d[0] * 2.2 * k, z + d[2] * 2.2 * k, k * .8, { dir: d, n: 12, v: 9, s: [.2, .9], a: .6, life: [1, 2] }); },
+  // one tube of a smoke discharger: the canister itself belongs to the simulation, it draws the wall of smoke where it lands (smoke_screen). far: throw one from here, for scenes without a battle
+  launchers(f, p) {
+    const { x, y, z, k } = p, d = unit(p.d[0] || p.d[2] ? p.d : [f.rr(-1, 1), .7, f.rr(-1, 1)]), T = .6, h = Math.hypot(d[0], d[2]) || 1, v = 33 * f.rr(.85, 1.1); f.p({ cell: n4(f, 'jet'), x, y, z, s: [.5 * k, .8 * k], ...screen(f, d), life: .06, h: [1.1, .7], add: .7, up: 1 }); f.p({ cell: 'glow', x, y, z, s: 1.3 * k, life: .1, g: [2, 1.2, .5], add: 1, rot: 0 });
+    puffs(f, 4, { x: x + d[0] * .5, y: y + d[1] * .3, z: z + d[2] * .5, r: .12, s: [.12, .75 * k], d: d.map(e => e * 7), v: .4, up: .25, life: [.9, 2], c: WHITE, a: .8, fin: .03, drag: 3.2, dens: 0, mist: -.05 }); if (!p.far) return null;
+    const vy = (3.2 - (y - p.gy)) / T + .5 * 14 * T; return lob(f, x, y, z, [d[0] / h * v, Math.max(3, vy), d[2] / h * v], T, { grav: 14, trail: { w: [.05, .26], life: 1.1, c: [.8, .79, .78], a: .75, gap: .8, tex: 3, wob: .3 }, land: (X, Y, Z) => screenSmoke(f, { ...p, x: X, y: Y, z: Z, gy: f.ground(X, Z) }, { R: 6.5, dur: p.dur || 20, n: 12, c: p.color || WHITE, burst: true }) });
+  },
+  decoy(f, p) {
+    const { x, y, z, k } = p, v = p.vel || p.d.map(e => e * 8), b = { x, y, z, v: [...v] }, t = f.trail({ w: [.05 * k, .42 * k], life: 2.6, c: [.78, .77, .77], a: .7, gap: .9, tex: 5, wob: .35, row: 2.6, heat: .8, heatLife: .06 }), L = f.light(x, y, z, 20 * k, [15, 12, 9], 3.2, { flick: .3, pow: .25 }), dur = 3 * f.rr(.85, 1.12), e = f.run(dur, (dt, a) => {
+      const q = Math.exp(-1.1 * dt); b.v[0] *= q; b.v[2] *= q; b.v[1] = b.v[1] * q - 7.5 * dt; b.x += b.v[0] * dt; b.y += b.v[1] * dt; b.z += b.v[2] * dt; t.add(b.x, b.y, b.z); L.x = b.x; L.y = b.y; L.z = b.z; const m = k * (.9 + .25 * f.r()) * Math.min(1, (dur - a) * 2.5); f.p({ cell: 'glow', x: b.x, y: b.y, z: b.z, s: 1.7 * m, life: .034, g: [3.4, 2.9, 2.3], add: 1, rot: 0, fout: .9, bias: 1 }); f.p({ cell: 'core', x: b.x, y: b.y, z: b.z, s: .36 * m, life: .034, g: [16, 14, 11], add: 1, rot: 0, fout: .9, bias: 1 }); f.p({ cell: n4(f, 'star'), x: b.x, y: b.y, z: b.z, s: .55 * m, life: .034, g: [7, 5.5, 3.6], add: 1, fout: .9, bias: 1 });
+      if (f.r() < dt * 18) f.p({ cell: 'ember', x: b.x, y: b.y, z: b.z, v: [b.v[0] * .4 + f.rr(-2, 2), b.v[1] * .3, b.v[2] * .4 + f.rr(-2, 2)], s: .05 * k, life: f.rr(.3, .7), h: [1, .5], add: 1, grav: 5 }); if (b.y < f.ground(b.x, b.z) + .1) { e.dead = true; t.end(); L.life = 0; }
+    }, x, z); f.at(dur + .05, () => { t.end(); L.life = Math.min(L.life, L.age); }); return e;
+  },
+  flak: (f, p) => airpuff(f, p, p.k * f.rr(.85, 1.2), { c: [[.16, .15, .15], [.36, .355, .36]] }), flak_small: (f, p) => airpuff(f, p, .42 * p.k * f.rr(.85, 1.15), { c: [[.20, .195, .195], [.42, .415, .42]], n: 0 }),
+  // thirty millimetre guns of an attack aircraft: a row of hits. dir: along the row, length and n: how long, how many
+  gau8(f, p) {
+    const { x, z, k } = p, d = yard(f, p) || [1, 0, 0], L = (p.length || 42), n = Math.round((p.n || 50) * (.55 + .45 * f.q.rate)), T = p.dur || 1.4, c = mix(SOIL(f), dust(f), .35); let i = 0; return f.run(T + .1, (dt, t) => {
+      while (i < n && i / n * T <= t) { const u = i++ / n, s = f.rr(-1.9, 1.9), a = (u - .5) * L, X = x + d[0] * a - d[2] * s, Z = z + d[2] * a + d[0] * s, y = f.ground(X, Z), big = f.rr(.7, 1.3); agave(f, { x: X, y, z: Z }, { s: 1.45 * k * big, c, life: f.rr(.55, .95), upto: .34 }); f.p({ cell: n4(f, 'star'), x: X, y: y + .3, z: Z, s: .8 * k, life: .05, h: .95, add: 1 }); f.p({ cell: 'glow', x: X, y: y + .3, z: Z, s: 2 * k, life: .09, g: [1.7, .8, .25], add: 1, rot: 0 }); sparks(f, 2, { x: X, y: y + .2, z: Z, v: [6, 16], life: [.1, .3], len: .7 }); if (i % 5 === 0) f.light(X, y + .6, Z, 8 * k, [11, 5, 1.5], .1);
+        for (const e of [0, 1]) puff(f, { x: X + f.rr(-.5, .5), y: y + (.35 + e * .5) * k, z: Z + f.rr(-.5, .5), v: [f.rr(-1, 1), e ? 1.6 : .5, f.rr(-1, 1)], drag: 1.8, s: [.3 * k, (e ? 1.5 : 2.1) * k * big], st: .3, asp: e ? 1 : .65, rot: e ? undefined : f.rr(-.2, .2), life: f.rr(2.4, 4.6), delay: .06, c: [c, dust(f)], a: .7, fin: .05, fout: .2, wind: .7, dens: .3, wear: .2 }); if (i % 2) f.debris.add({ kind: 'clod', x: X, y: y + .1, z: Z, v: [f.rr(-3, 3), f.rr(4, 9), f.rr(-3, 3)], size: [.12, .1, .11].map(v => v * f.rr(.6, 1.5)), c: mul(c, .7), life: 2.5 }); if (i % 3 === 0) mark(f, { x: X, z: Z, decal: p.decal }, 'crater_small', 1.1 * k); } }, x, z);
+  },
+  // --- pressure ---
+  // white skin of the blast wave: small and yellow-white at first, then thin and wide, with a ring of dust that runs along the ground
+  dome(f, p) {
+    const { x, z, k } = p, y = p.gy; f.shells.add({ x, y, z, r: [4 * k, 27 * k], h: .62, tall: .72, life: .42, a: .95, c: [.98, .97, .95], rim: [5.2, 3.6, 1.2], sharp: 1.25, glow: .55, ease: 2.2, wall: 1 }); f.shells.add({ x, y, z, r: [8 * k, 62 * k], h: .55, life: 1.05, a: .62, c: [.92, .93, .97], rim: [1.7, 1.0, .35], sharp: 2.3, glow: .04, ease: 1.7, delay: .06, wall: 1 });
+    f.light(x, y + 8 * k, z, 80 * k, [44, 34, 20], .32, { pow: 1.5, c2: [30, 12, 3], smoke: [.4, 22 * k] }); ring(f, x, z, k, { n: 34, v: 68, r: 9, s: [.9, 3.4], life: [1.5, 2.6], a: .7, drag: 1.7 });
+  },
+  // --- fire from the sky ---
+  // one piece of the strip: a wave of burning fuel that leaps forward, rolls up and turns into black smoke
+  napalm(f, p) {
+    const { x, z, k } = p, y = p.gy, d = yard(f, p) || [1, 0, 0], s = [-d[2], 0, d[0]]; flash(f, x, y + 1.6 * k, z, 1.7 * k, { life: .09, reach: 7, late: 1.2, lit: .45 });
+    for (let i = 0; i < 3; i++) { const o = (i - 1) * 4 * k + f.rr(-.8, .8), v = f.rr(8, 14); burst(f, { ...p, y: undefined }, { s: f.rr(.62, .9) * k, life: 3.4, v: [d[0] * v, 0, d[2] * v], drag: 2, dx: s[0] * o, dz: s[2] * o, delay: i ? f.rr(.02, .14) : 0, bias: 2 * k }); }
+    for (let i = 0; i < 9 * f.q.rate; i++) { const q = unit([d[0] + s[0] * f.rr(-.7, .7), f.rr(.18, .8), d[2] + s[2] * f.rr(-.7, .7)]), v = f.rr(9, 20), g = f.trail({ w: [.26 * k, .5 * k], life: f.rr(.5, .9), c: DARK, a: .9, gap: .7, tex: 4, heat: 1.1, heatLife: .5, wob: .6, row: 3 }); lob(f, x + s[0] * f.rr(-4, 4) * k, y + .6, z + s[2] * f.rr(-4, 4) * k, q.map(e => e * v), f.rr(.7, 1.3), { grav: 13, size: 0, glow: .5 * k, trail: null, land: (X, Y, Z) => { g.end(); f.p({ set: 'fire', x: X, y: f.ground(X, Z), z: Z, s: f.rr(.5, .9) * k, life: f.rr(2, 5), h: 1, c: DARK, fin: .1, fout: .5, dens: 0 }); }, step: b => g.add(b.x, b.y, b.z) }); }
+    // the fire rolls up into one wall of black smoke
+    for (let i = 0; i < 15 * f.q.rate; i++) { const u = f.rr(.8, 1.25) * k, e = f.r(), o = f.rr(-4.6, 4.6) * k, q = f.rr(1.5, 6.5) * k; puff(f, { x: x + s[0] * o + d[0] * q, y: y + (.8 + 4.6 * e) * k, z: z + s[2] * o + d[2] * q, v: [d[0] * 1.2, f.rr(2.2, 3.8) * (.6 + .6 * e), d[2] * 1.2], drag: .2, s: [1.3 * u, 3.4 * u], st: .5, life: f.rr(5, 9), hard: i % 2 === 0, delay: .55 + 1.1 * (1 - e) * f.r() + .35 * e, c: [BLACK, [.12, .115, .11]], a: .95, h: [.5, 0], fin: -.12, fout: .35, from: .05, wind: .7, turb: .3, vr: f.rr(-.06, .06), wear: .3, dens: 1 }); }
+    const dur = Math.min(p.dur || 12, 30), low = every(4.5, () => { const o = f.rr(-5.5, 5.5) * k, q = f.rr(-3.5, 3.5) * k, X = x + s[0] * o + d[0] * q, Z = z + s[2] * o + d[2] * q, e = f.rr(.7, 1.35) * k; f.p({ set: f.r() < .3 ? 'torch' : 'fire', x: X, y: f.ground(X, Z) - .05, z: Z, s: [.4 * e, e], st: .2, life: f.rr(1.4, 2.6), h: [1, .94], c: SOOT, fin: .05, fout: .8, wear: .9, dens: 0 }); }); let nth = 0; const go = every(5.5, () => { const hard = ++nth % 2 === 0, o = f.rr(-5, 5) * k, q = f.rr(-3.5, 3.5) * k, u = f.rr(.8, 1.25) * k; puff(f, { x: x + s[0] * o + d[0] * (q + 3 * k), y: y + 2.4 * k, z: z + s[2] * o + d[2] * (q + 3 * k), v: [d[0] * 1.5, 4.4 * f.rr(.8, 1.2), d[2] * 1.5], drag: .14, s: [1.2 * u, (hard ? 3.6 : 5) * u], st: .8, life: f.rr(6, 9.5) * (hard ? .75 : 1), hard, c: [BLACK, [.12, .115, .11]], a: .95, fin: -.08, fout: hard ? .25 : .35, wind: .7, turb: .3, vr: f.rr(-.1, .1), dens: 1 }); });
+    f.light(x, y + 4.5 * k, z, 20 * k, [7, 2.8, .6], 2.6, { flick: .3, pow: .9 }); return f.run(dur * .8, (dt, t) => { if (t > 1.2) go(dt, (t < 4 ? .8 : .55) * f.q.rate * (1 - t / dur * .6)); if (t > .7) low(dt, f.q.rate * (1 - t / dur * .7)); }, x, z);
+  },
+  // The one that ends the match: white flash, a dome, a wall of dust over the map, a fireball that rises on a stem and glows for a long time.
+  nuke(f, p) {
+    const { x, z, k } = p, y = p.gy, H = 74 * k; f.light(x, y + 60 * k, z, 620 * k, [420, 380, 320], 1.7, { pow: 2.2, smoke: [.2, 160 * k] }); f.light(x, y + 70 * k, z, 300 * k, [15, 6, 1.6], 26, { flick: .08, pow: 1.1, smoke: [.5, 70 * k] });
+    f.p({ cell: 'glow', x, y: y + 14 * k, z, s: [150 * k, 210 * k], life: 1.25, g: [26, 23, 19], add: 1, fout: .1, rot: 0, bias: 90, soft: 40 }); f.p({ cell: 'glow', x, y: y + 24 * k, z, s: [66 * k, 90 * k], life: 3, g: [4.2, 2.3, .8], add: 1, fout: .1, rot: 0, bias: 80, soft: 30 }); f.p({ cell: 'glow', x, y: y + 60 * k, z, s: [90 * k, 120 * k], life: 24, g: [.34, .13, .03], add: 1, fin: .05, fout: .2, rot: 0, bias: 70, soft: 40 });
+    f.shells.add({ x, y, z, r: [10 * k, 90 * k], h: .85, life: .9, a: 1, c: [1, 1, 1], rim: [30, 25, 17], sharp: .8, glow: 1, ease: 1.6 }); f.shells.add({ x, y, z, r: [30 * k, 330 * k], h: .5, life: 3.2, a: .62, c: [.95, .96, 1], rim: [3, 2.2, 1.2], sharp: 2.6, glow: .04, ease: .9, delay: .25 });
+    f.p({ set: 'fireball', x, y, z, s: 11 * k, life: 30, from: .05, c: [[.075, .06, .052], [.22, .195, .175]], h: [.9, 1.05], cool: 6, fout: .8, wear: 1, dens: 1.6, bias: 30 });
+    const D = f.snowy ? [.70, .68, .68] : mix(dust(f), [.5, .42, .34], .4); for (const [v, s, delay] of [[104, 11, .3], [74, 15, .65]]) ring(f, x, z, k, { n: 90, v, r: 26, s: [3.5, s], life: [6, 11], c: D, a: .92, drag: .42, fout: .35, delay });
+    for (let i = 0; i < 5; i++) f.at(1.5 + i * 1.7, () => { const a = f.r() * 6.283, r = f.rr(20, 60) * k; burst(f, { ...p, y: undefined }, { s: 1.3 * k, life: 5, dx: Math.cos(a) * r, dz: Math.sin(a) * r }); });
+    // stem: dust and smoke drawn in from all sides
+    const go = every(7, () => { const a = f.r() * 6.283, r = Math.sqrt(f.r()) * 34 * k, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, u = f.rr(.8, 1.3) * k; puff(f, { x: X, y: f.ground(X, Z) + 4 * k, z: Z, v: [-Math.cos(a) * r * .10, f.rr(6, 11) * k, -Math.sin(a) * r * .10], drag: .1, s: [6 * u, 15 * u], st: .8, life: f.rr(9, 14), c: [[.16, .135, .12], [.34, .31, .29]], a: .92, fin: .14, fout: .4, wind: .3, turb: .3, dens: 1.2, h: [age < 9 ? .28 * (1 - age / 9) : 0, 0] }); }); let age = 0;
+    return f.run(34, (dt, t) => { age = t; go(dt, (t < 14 ? 1 : .4) * f.q.rate); if (t < 20 && f.r() < dt * 26) { const a = f.r() * 6.283, r = f.rr(5, 60) * k; f.p({ cell: 'ember', x: x + Math.cos(a) * r, y: y + f.rr(4, H), z: z + Math.sin(a) * r, v: [f.rr(-3, 3), f.rr(2, 9), f.rr(-3, 3)], s: f.rr(.15, .4), life: f.rr(2, 5), h: [1, .4], add: 1, wind: 1, turb: 2 }); } }, x, z);
+  },
+  // --- water ---
+  waterburst: (f, p) => f.emit('expl_water', { x: p.x, y: p.y, z: p.z, scale: p.k, dir: p.d }),
+  splash(f, p) { const { x, y, z, k } = p, c = [.78, .84, .87]; f.p({ cell: n4(f, 'drops'), x, y, z, s: [.22 * k, .85 * k], st: .3, life: .5, c, a: .95, up: 1, rot: f.rr(-.3, .3) }); for (let i = 0; i < 5; i++) { const a = f.r() * 6.283; f.p({ cell: n4(f, 'clump'), x, y: y + .05, z, v: [Math.cos(a) * f.rr(.6, 1.7), f.rr(1.6, 3.2), Math.sin(a) * f.rr(.6, 1.7)], grav: 9.8, s: f.rr(.02, .045) * k, life: .6, c, floor: y }); } puff(f, { x, y: y + .08, z, s: [.08 * k, .36 * k], life: .7, c, a: .4, dens: 0 }); },
+  // --- things falling in ---
+  // dust shot out of a hole, the ground sinks, a flat ring of dust creeps away
+  cavein(f, p) {
+    const { x, y, z, k } = p, c = p.color || mix(SOIL(f), dust(f), f.snowy ? .25 : .5), c2 = mul(c, 1.12), q = Math.sqrt(k); for (let i = 0; i < 12 * f.q.rate; i++) puff(f, { x: x + f.rr(-.6, .6) * k, y: y + .1, z: z + f.rr(-.6, .6) * k, v: [f.rr(-.8, .8), f.rr(3, 11) * q, f.rr(-.8, .8)], drag: 1.7, s: [.35 * k, 1.7 * k * f.rr(.75, 1.3)], st: .4, life: f.rr(2.6, 5), delay: f.rr(0, .35), c: [c, c2], a: .93, fin: .03, fout: .3, wind: .5, turb: .2 });
+    skirt(f, p, { s: .95 * k, n: 15, c, c2, r: [.3, 1.7], v: [2, 5], life: [3, 6], from: [0, .3] }); clods(f, Math.round(16 * f.q.rate), { x, y, z, v: [2, 7], size: [.08, .30 * q], c: SOIL(f), low: .4, spread: 2 * k }); pieces(f, 5, { x, y, z, v: [2, 6], kinds: ['plank'], size: [.4, 1.2], c: [.30, .22, .14], metal: false });
+    const go = every(6, () => { const a = f.r() * 6.283, r = Math.sqrt(f.r()) * 1.8 * k; puff(f, { x: x + Math.cos(a) * r, y: y + .2, z: z + Math.sin(a) * r, v: [f.rr(-.4, .4), f.rr(.8, 2), f.rr(-.4, .4)], drag: .5, s: [.6 * k, 2.2 * k], life: f.rr(3, 6), c: [c, c2], a: .6, fin: .15, fout: .3, wind: .7, turb: .3, dens: .5 }); }); return f.run(2.4, dt => go(dt, f.q.rate), x, z);
+  },
+  // one storey gives way: dust is blown out of all sides at once, rubble follows. size: [width, length] or one number
+  floor(f, p) {
+    const { x, y, z, k } = p, S = p.size || 8, w = (Array.isArray(S) ? S[0] : S) * k / 2, l = (Array.isArray(S) ? S[1] : S) * k / 2, yaw = p.yaw || 0, cy = Math.cos(yaw), sy = Math.sin(yaw), c = p.color || [.50, .47, .43], n = Math.round(28 * f.q.rate); for (let i = 0; i < n; i++) { const q = i % 4, u = f.rr(-1, 1), X0 = q === 0 ? w : q === 1 ? -w : u * w, Z0 = q === 2 ? l : q === 3 ? -l : u * l, nx = q === 0 ? 1 : q === 1 ? -1 : 0, nz = q === 2 ? 1 : q === 3 ? -1 : 0, v = f.rr(7, 14), NX = nx * cy - nz * sy, NZ = nx * sy + nz * cy; puff(f, { x: x + X0 * cy - Z0 * sy, y: y + f.rr(0, 1.4), z: z + X0 * sy + Z0 * cy, v: [NX * v, f.rr(-.4, .8), NZ * v], drag: 2.3, s: [.5, 2.4 * f.rr(.75, 1.25)], st: .4, life: f.rr(3, 6), delay: f.rr(0, .12), c: [c, mul(c, 1.1)], a: .92, fin: .03, fout: .3, wind: .5, turb: .2, dens: .8 }); }
+    pieces(f, Math.round(12 * f.q.rate), { x, y, z, v: [4, 11], kinds: ['box', 'plank'], size: [.2, .9], c: mul(c, .8), metal: false, low: -.1 }); clods(f, Math.round(22 * f.q.rate), { x, y, z, v: [3, 10], size: [.08, .34], c, low: -.1, spread: w }); return null;
+  },
+  // thick marker smoke of the target, red and slow
+  siren_smoke: (f, p) => column(f, p, p.color || RED, p.dur || 20, redSmoke),
+};
+
+export const WAR_ATTACHED = {
+  // aircraft that falls burning: fire at the hull, a thick black rope of smoke behind it
+  burn_trail(f, o) {
+    const S = o.scale || 1, t = f.trail({ w: [.55 * S, 2.6 * S], life: 6.5, c: BLACK, a: .97, gap: 1.6 * S, tex: 9 * S, wob: 1.1, row: 3, heat: 1.0, heatLife: .32, grow: .6, rise: .35 }); let L = null, cur = null; const fl = every(26, () => { const p = cur; f.p({ cell: n4(f, 'ball'), x: p.x + f.rr(-.5, .5) * S, y: p.y + f.rr(-.3, .5) * S, z: p.z + f.rr(-.5, .5) * S, v: [f.rr(-1, 1), f.rr(0, 2), f.rr(-1, 1)], s: [.75 * S, 1.5 * S], life: f.rr(.16, .32), h: [1.1, .62], add: .55, fout: .3 }); if (f.r() < .5) puff(f, { x: p.x, y: p.y, z: p.z, v: [f.rr(-1, 1), f.rr(-.5, 1.5), f.rr(-1, 1)], s: [.6 * S, 2.3 * S], life: f.rr(2.6, 5), c: [BLACK, [.15, .145, .14]], a: .92, fin: .04, fout: .3, wind: .6, h: [1, 0] }); });
+    return { step(p, dt) { cur = p; if (p.y < -500) return; t.add(p.x, p.y, p.z); fl(dt, .5 + .5 * f.q.rate); if (f.r() < dt * 14) f.p({ cell: 'ember', x: p.x, y: p.y, z: p.z, v: [f.rr(-4, 4), f.rr(-2, 3), f.rr(-4, 4)], s: f.rr(.05, .1) * S, life: f.rr(.5, 1.4), h: [1, .4], add: 1, grav: 5 }); L ||= f.light(p.x, p.y, p.z, 12 * S, [9, 3.7, .9], 1e9, { flick: .35, pow: 0 }); L.x = p.x; L.y = p.y; L.z = p.z; }, end() { t.end(); if (L) L.life = 0; } };
+  },
+  siren_smoke(f, o) { let run = null, q = null; return { step(p) { q ||= { ...p, k: o.scale || 1 }; q.x = p.x; q.y = p.y; q.z = p.z; run ||= column(f, q, o.color || RED, 1e9, redSmoke); }, end() { run?.stop(); } }; },
+};
+
+// Sandstorm: a boiling wall of dust that rolls over the map. fx.storm({ x, y, dir, front, depth, h, a }) once per frame while it lasts, fx.storm(null) when it is over.
+// x, y: middle of its leading edge on the map (m). dir: where it goes (radians, map axes). front: width of the wall. depth: how deep it is. h: height. a: 0..1 how strong.
+export class Storm {
+  constructor(fx) { this.f = fx; this.o = null; this.e = this.e2 = this.e3 = 0; this.v = [0, 0]; }
+  set(o) { if (!o || !this.o) { this.o = o ? { ...o } : null; this.v = [0, 0]; this.t = this.f.time; return; } const dt = this.f.time - this.t; if (dt > 1e-4) { const k = Math.min(1, dt * 3), vx = (o.x - this.o.x) / dt, vz = (o.y - this.o.y) / dt; if (Math.hypot(vx, vz) < 90) { this.v[0] += (vx - this.v[0]) * k; this.v[1] += (vz - this.v[1]) * k; } this.t = this.f.time; } Object.assign(this.o, o); }
+  update(dt) {
+    const o = this.o, f = this.f; if (!o) return; const A = o.a ?? 1, d = [Math.cos(o.dir), Math.sin(o.dir)], s = [-d[1], d[0]], F = o.front || 200, D = o.depth || 60, H = o.h || 30, v = f.g.view, px = f.g.fpv ? 20 : f.g.h / v.span, c = o.color || mul(f.dustColor(1), 1), lit = [Math.max(c[0], .40), Math.max(c[1], .27), Math.max(c[2], .155)], vx = this.v[0], vz = this.v[1];
+    // only near the picture: where the line of the front crosses it
+    const rx = v.x - o.x, rz = v.z - o.y, along = rx * s[0] + rz * s[1], back = -(rx * d[0] + rz * d[1]), R = (f.g.fpv ? 160 : v.span * 1.25) + H, lo = Math.max(-F / 2, along - R), hi = Math.min(F / 2, along + R); if (lo >= hi || back < -R - H || back > D + R) return; const W = hi - lo, size = Math.min(H * .46, Math.max(5, v.span * .20)), rate = Math.min(70, W / size * 5.2) * (.45 + .55 * f.q.rate) * A;
+    if (back < R + H * 1.2) { this.e += rate * dt; while (this.e > 1) { this.e--; const u = f.rr(lo, hi), h = f.r(), n = f.rr(-.4, 1) * (1 - h * .5), q = u, X = o.x + s[0] * q - d[0] * (6 + h * 12 - n * 7), Z = o.y + s[1] * q - d[1] * (6 + h * 12 - n * 7), k = f.rr(.75, 1.25) * (1.1 - .35 * h), tone = f.rr(.86, 1.08) * (.8 + .25 * h), g = f.ground(X, Z); puff(f, { x: X, y: g + size * .35 + h * (H - size * 1.1), z: Z, v: [vx + d[0] * f.rr(-3, 6) * (1 - h), f.rr(1.2, 4.2) * (1 - h * .8), vz + d[1] * f.rr(-3, 6) * (1 - h)], s: [size * .55 * k, size * 1.25 * k], st: .5, life: f.rr(3, 5.5), c: [mul(lit, tone), mul(lit, tone * .95)], a: .97 * A, fin: .16, fout: .55, wind: 0, turb: 1.2, vr: f.rr(-.16, .16), wear: .6, dens: 1.1 }); } }
+    // inside: thin streaming veils and streaks of sand close to the ground
+    if (back > -4) { const X0 = Math.min(back, D), veil = Math.min(26, 6 + v.span * .10) * A * f.q.rate; this.e2 += veil * dt; while (this.e2 > 1) { this.e2--; const a = f.r() * 6.283, r = Math.sqrt(f.r()) * v.span * .8, X = v.x + Math.cos(a) * r, Z = v.z + Math.sin(a) * r, b = -((X - o.x) * d[0] + (Z - o.y) * d[1]); if (b < 0 || b > D || X0 < 0) continue; const u = Math.max(3, v.span * .16) * f.rr(.8, 1.4); puff(f, { x: X - d[0] * u, y: f.ground(X, Z) + f.rr(1, 5), z: Z - d[1] * u, v: [vx + d[0] * f.rr(4, 9), f.rr(-.2, .5), vz + d[1] * f.rr(4, 9)], s: [u * .7, u * 1.3], life: f.rr(1.6, 2.8), c: mul(lit, .92), a: .34 * A, fin: .3, fout: .4, turb: .6, wear: .3, dens: 0, bias: 6 }); }
+      this.e3 += 90 * dt * A * f.q.rate; while (this.e3 > 1) { this.e3--; const X = v.x + f.rr(-.8, .8) * v.span, Z = v.z + f.rr(-.8, .8) * v.span, b = -((X - o.x) * d[0] + (Z - o.y) * d[1]); if (b < 0 || b > D) continue; const w = f.rr(16, 30); f.p({ cell: 'streak', x: X, y: f.ground(X, Z) + f.rr(.1, 2.4), z: Z, v: [vx + d[0] * w, f.rr(-.4, .4), vz + d[1] * w], s: Math.max(.03, 1.2 / px), len: f.rr(1.6, 4), life: f.rr(.3, .7), g: mul(lit, 1.6), a: .5, fin: .2, fout: .5, add: .6 }); } }
+  }
+}

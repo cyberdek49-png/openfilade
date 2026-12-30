@@ -1,0 +1,5462 @@
+[
+ {
+  "id": "rifle_west",
+  "file": "rifle_west.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 12.511,
+  "takes": 8,
+  "lufs": -18.9,
+  "peak": -1.7,
+  "bytes": 301824,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Crackle",
+   "Bang",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "rifle_east",
+  "file": "rifle_east.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 12.511,
+  "takes": 8,
+  "lufs": -18.6,
+  "peak": -1.5,
+  "bytes": 301824,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Burst, pop",
+   "Gunshot, gunfire",
+   "Music",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "rifle_rebel",
+  "file": "rifle_rebel.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 12.511,
+  "takes": 8,
+  "lufs": -18.0,
+  "peak": -1.7,
+  "bytes": 301824,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Bang",
+   "Gunshot, gunfire",
+   "Bang"
+  ]
+ },
+ {
+  "id": "carbine",
+  "file": "carbine.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 12.111,
+  "takes": 8,
+  "lufs": -19.6,
+  "peak": -1.2,
+  "bytes": 292032,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Knock",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "mg_shot",
+  "file": "mg_shot.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 12.511,
+  "takes": 8,
+  "lufs": -17.5,
+  "peak": -1.2,
+  "bytes": 301824,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Flap",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Bang",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "hmg_shot",
+  "file": "hmg_shot.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 14.111,
+  "takes": 8,
+  "lufs": -15.9,
+  "peak": -1.4,
+  "bytes": 339840,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Thump, thud",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "marksman",
+  "file": "marksman.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 17.311,
+  "takes": 8,
+  "lufs": -16.5,
+  "peak": -2.6,
+  "bytes": 417024,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Explosion",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "sniper",
+  "file": "sniper.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 17.209,
+  "takes": 7,
+  "lufs": -16.2,
+  "peak": -1.1,
+  "bytes": 414720,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Bang",
+   "Burst, pop",
+   "Explosion",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "pistol",
+  "file": "pistol.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 11.711,
+  "takes": 8,
+  "lufs": -20.6,
+  "peak": -1.3,
+  "bytes": 282240,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Music",
+   "Gunshot, gunfire",
+   "Flap",
+   "Gunshot, gunfire",
+   "Flap",
+   "Slap, smack",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "autocannon25",
+  "file": "autocannon25.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 8.408,
+  "takes": 6,
+  "lufs": -14.5,
+  "peak": -2.0,
+  "bytes": 203328,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Machine gun",
+   "Explosion",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "autocannon35",
+  "file": "autocannon35.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 14.708,
+  "takes": 6,
+  "lufs": -13.8,
+  "peak": -1.7,
+  "bytes": 354240,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "50 cal shot <https://freesound.org/s/668071/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "ajhartman42295",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Explosion",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "heli_gun30",
+  "file": "heli_gun30.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 13.508,
+  "takes": 6,
+  "lufs": -14.0,
+  "peak": -2.5,
+  "bytes": 325440,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "50 cal shot <https://freesound.org/s/668071/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "ajhartman42295",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Gunshot, gunfire",
+   "Explosion",
+   "Bang",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "gatling_brrt",
+  "file": "gatling_brrt.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 11.554,
+  "takes": 3,
+  "lufs": -13.3,
+  "peak": -3.6,
+  "bytes": 278784,
+  "source": [
+   "FlightGear aircraft A-10 <https://github.com/FGMEMBERS/A-10>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "the authors of the FlightGear A-10"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Machine gun",
+  "tags": [
+   "Machine gun",
+   "Flap",
+   "Engine"
+  ]
+ },
+ {
+  "id": "rpg_launch",
+  "file": "rpg_launch.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 10.707,
+  "takes": 5,
+  "lufs": -14.8,
+  "peak": -3.4,
+  "bytes": 258624,
+  "source": [
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "CDDA sound pack: rocket_1.ogg <https://freesound.org/s/391847/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Rocket launch <https://opengameart.org/content/rocket-launch>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "morganpurkis",
+   "qubodup",
+   "the authors of the FlightGear MiG-21bis"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Fireworks",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "atgm_launch",
+  "file": "atgm_launch.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 12.505,
+  "takes": 4,
+  "lufs": -15.0,
+  "peak": -1.9,
+  "bytes": 301824,
+  "source": [
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Rocket Launch <https://freesound.org/s/182794/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "qubodup",
+   "the authors of the FlightGear MiG-21bis"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Fireworks",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "manpads_launch",
+  "file": "manpads_launch.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 10.204,
+  "takes": 3,
+  "lufs": -15.1,
+  "peak": -2.4,
+  "bytes": 246528,
+  "source": [
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "CDDA sound pack: rocket_1.ogg <https://freesound.org/s/391847/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Steam release sounds <https://opengameart.org/content/steam-release-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "bart",
+   "morganpurkis",
+   "the authors of the FlightGear MiG-21bis"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "mortar_fire",
+  "file": "mortar_fire.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 9.707,
+  "takes": 5,
+  "lufs": -15.1,
+  "peak": -5.0,
+  "bytes": 234432,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "M203 Grenade Launcher 1 <https://freesound.org/s/162402/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "qubodup"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Explosion",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "tank_cannon",
+  "file": "tank_cannon.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 18.908,
+  "takes": 6,
+  "lufs": -12.6,
+  "peak": -2.2,
+  "bytes": 455040,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "25 CC0 bang / firework SFX <https://opengameart.org/users/rubberduck>",
+   "rpg launcher three shots <https://freesound.org/s/249298/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "klangfabrik",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": {
+   "CC0-1.0": [
+    4,
+    6
+   ],
+   "GPL-2.0-or-later": [
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Gunshot, gunfire",
+   "Explosion",
+   "Gunshot, gunfire",
+   "Explosion",
+   "Explosion",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "howitzer_fire",
+  "file": "howitzer_fire.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 24.207,
+  "takes": 5,
+  "lufs": -12.2,
+  "peak": -2.6,
+  "bytes": 582336,
+  "source": [
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "rpg launcher three shots <https://freesound.org/s/249298/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "klangfabrik",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "rocket_salvo",
+  "file": "rocket_salvo.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 15.207,
+  "takes": 5,
+  "lufs": -13.1,
+  "peak": -2.7,
+  "bytes": 366336,
+  "source": [
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "CDDA sound pack: rocket_1.ogg <https://freesound.org/s/391847/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "morganpurkis",
+   "the authors of the FlightGear MiG-21bis"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "scud_launch",
+  "file": "scud_launch.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 19.204,
+  "takes": 2,
+  "lufs": -12.5,
+  "peak": -3.6,
+  "bytes": 462528,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "Gavin Camp",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "smoke_launcher",
+  "file": "smoke_launcher.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 5.103,
+  "takes": 2,
+  "lufs": -14.6,
+  "peak": -6.5,
+  "bytes": 123840,
+  "source": [
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Steam release sounds <https://opengameart.org/content/steam-release-sounds>",
+   "M203 Grenade Launcher 1 <https://freesound.org/s/162402/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "bart",
+   "qubodup",
+   "the authors of the FlightGear MiG-21bis"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Machine gun",
+  "tags": [
+   "Machine gun",
+   "Machine gun"
+  ]
+ },
+ {
+  "id": "smoke_pop",
+  "file": "smoke_pop.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 12.705,
+  "takes": 4,
+  "lufs": -18.0,
+  "peak": -8.4,
+  "bytes": 255360,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "Steam release sounds <https://opengameart.org/content/steam-release-sounds>",
+   "M203 Grenade Launcher 1 <https://freesound.org/s/162402/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "bart",
+   "qubodup",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Burst, pop",
+  "tags": [
+   "Burst, pop",
+   "Hiss",
+   "Burst, pop",
+   "Hiss"
+  ]
+ },
+ {
+  "id": "grenade_throw",
+  "file": "grenade_throw.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 3.604,
+  "takes": 3,
+  "lufs": -24.3,
+  "peak": -8.8,
+  "bytes": 73440,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Flap",
+  "tags": [
+   "Flap",
+   "Clatter",
+   "Whoosh, swoosh, swish"
+  ]
+ },
+ {
+  "id": "flare_pop",
+  "file": "flare_pop.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 5.503,
+  "takes": 2,
+  "lufs": -19.1,
+  "peak": -4.8,
+  "bytes": 111360,
+  "source": [
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Fire staff sound effects <https://opengameart.org/content/fire-staff-sound-effects>",
+   "Steam release sounds <https://opengameart.org/content/steam-release-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "LEGIT Audio",
+   "bart"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Burst, pop",
+  "tags": [
+   "Burst, pop",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "far_rifle",
+  "file": "far_rifle.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 7.705,
+  "takes": 4,
+  "lufs": -20.0,
+  "peak": -5.0,
+  "bytes": 186624,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "far_mg",
+  "file": "far_mg.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 15.71,
+  "takes": 8,
+  "lufs": -19.0,
+  "peak": -3.4,
+  "bytes": 378432,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Fireworks",
+  "tags": [
+   "Fireworks",
+   "Music",
+   "Explosion",
+   "Explosion",
+   "Gunshot, gunfire",
+   "Cacophony",
+   "Gunshot, gunfire",
+   "Fireworks"
+  ]
+ },
+ {
+  "id": "far_sniper",
+  "file": "far_sniper.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 4.503,
+  "takes": 2,
+  "lufs": -18.0,
+  "peak": -2.8,
+  "bytes": 109440,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "far_cannon",
+  "file": "far_cannon.mp3",
+  "kind": "shot",
+  "loop": false,
+  "dur": 14.404,
+  "takes": 3,
+  "lufs": -19.0,
+  "peak": -7.6,
+  "bytes": 289440,
+  "source": [
+   "netPanzer <https://www.netpanzer.info>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "rpg launcher three shots <https://freesound.org/s/249298/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "klangfabrik"
+  ],
+  "license": {
+   "CC0-1.0": [
+    1
+   ],
+   "GPL-2.0-or-later": [
+    2,
+    3
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "bullet_dirt",
+  "file": "bullet_dirt.mp3",
+  "kind": "impact",
+  "loop": false,
+  "dur": 8.111,
+  "takes": 8,
+  "lufs": -20.0,
+  "peak": -5.2,
+  "bytes": 163200,
+  "source": [
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY"
+  ],
+  "method": "recorded",
+  "tag": "Bang",
+  "tags": [
+   "Bang",
+   "Whack, thwack",
+   "Slap, smack",
+   "Slap, smack",
+   "Burst, pop",
+   "Crackle",
+   "Whack, thwack",
+   "Bang"
+  ]
+ },
+ {
+  "id": "bullet_wall",
+  "file": "bullet_wall.mp3",
+  "kind": "impact",
+  "loop": false,
+  "dur": 8.911,
+  "takes": 8,
+  "lufs": -19.0,
+  "peak": -2.3,
+  "bytes": 179520,
+  "source": [
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "ali-6868",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Breaking",
+  "tags": [
+   "Glass",
+   "Fart",
+   "Breaking",
+   "Smash, crash",
+   "Tap",
+   "Breaking",
+   "Bang",
+   "Bang"
+  ]
+ },
+ {
+  "id": "bullet_metal",
+  "file": "bullet_metal.mp3",
+  "kind": "impact",
+  "loop": false,
+  "dur": 8.111,
+  "takes": 8,
+  "lufs": -18.7,
+  "peak": -1.6,
+  "bytes": 163200,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": {
+   "CC0-1.0": [
+    2,
+    4,
+    7
+   ],
+   "CC-BY-4.0": [
+    1,
+    3,
+    5,
+    6,
+    8
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Music",
+  "tags": [
+   "Hammer",
+   "Gunshot, gunfire",
+   "Music",
+   "Music",
+   "Music",
+   "Gunshot, gunfire",
+   "Hammer",
+   "Music"
+  ]
+ },
+ {
+  "id": "bullet_wood",
+  "file": "bullet_wood.mp3",
+  "kind": "impact",
+  "loop": false,
+  "dur": 5.708,
+  "takes": 6,
+  "lufs": -20.1,
+  "peak": -1.7,
+  "bytes": 115200,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Hammer",
+  "tags": [
+   "Hammer",
+   "Rattle",
+   "Rattle",
+   "Whack, thwack",
+   "Gunshot, gunfire",
+   "Hammer"
+  ]
+ },
+ {
+  "id": "bullet_water",
+  "file": "bullet_water.mp3",
+  "kind": "impact",
+  "loop": false,
+  "dur": 6.457,
+  "takes": 5,
+  "lufs": -20.0,
+  "peak": -5.5,
+  "bytes": 130560,
+  "source": [
+   "big water splash <https://freesound.org/s/98335/>",
+   "40 CC0 water / splash / slime SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "CGEffex",
+   "Kenney (kenney.nl)",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Slosh",
+  "tags": [
+   "Breaking",
+   "Slosh",
+   "Water",
+   "Slosh",
+   "Slosh"
+  ]
+ },
+ {
+  "id": "bullet_snap",
+  "file": "bullet_snap.mp3",
+  "kind": "impact",
+  "loop": false,
+  "dur": 6.511,
+  "takes": 8,
+  "lufs": -22.3,
+  "peak": -1.3,
+  "bytes": 131520,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Gunshot, gunfire",
+  "tags": [
+   "Bang",
+   "Gunshot, gunfire",
+   "Bang",
+   "Slap, smack",
+   "Gunshot, gunfire",
+   "Gunshot, gunfire",
+   "Slap, smack",
+   "Slap, smack"
+  ]
+ },
+ {
+  "id": "ricochet",
+  "file": "ricochet.mp3",
+  "kind": "impact",
+  "loop": false,
+  "dur": 10.911,
+  "takes": 8,
+  "lufs": -20.0,
+  "peak": -1.9,
+  "bytes": 263232,
+  "source": [
+   "ricochet <https://freesound.org/s/109957/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "rakurka",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Machine gun",
+  "tags": [
+   "Bang",
+   "Machine gun",
+   "Music",
+   "Gunshot, gunfire",
+   "Machine gun",
+   "Machine gun",
+   "Music",
+   "Whoosh, swoosh, swish"
+  ]
+ },
+ {
+  "id": "shell_incoming",
+  "file": "shell_incoming.mp3",
+  "kind": "impact",
+  "loop": false,
+  "dur": 9.652,
+  "takes": 5,
+  "lufs": -18.0,
+  "peak": -11.0,
+  "bytes": 233280,
+  "source": [
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Fireplace <https://soundbible.com/1543-Fireplace.html>",
+   "Passenger jet departs 2 (OpenSFX, edited by Wuzzy) <https://freesound.org/s/54965/>",
+   "Landing Jet 5 (Close) (OpenSFX, edited by Wuzzy) <https://freesound.org/s/219469/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "bigpickle51",
+   "digifishmusic",
+   "ezwa"
+  ],
+  "license": {
+   "CC-BY-3.0": [
+    1,
+    2,
+    4
+   ],
+   "GPL-2.0-or-later": [
+    3,
+    5
+   ]
+  },
+  "inputs": [
+   "Public domain",
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Aircraft",
+   "Vehicle",
+   "Vehicle",
+   "Aircraft",
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "armor_clang",
+  "file": "armor_clang.mp3",
+  "kind": "impact",
+  "loop": false,
+  "dur": 9.707,
+  "takes": 5,
+  "lufs": -14.7,
+  "peak": -1.5,
+  "bytes": 234432,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Ding",
+  "tags": [
+   "Ding",
+   "Clang",
+   "Ding",
+   "Hammer",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "tracer_burn",
+  "file": "tracer_burn.mp3",
+  "kind": "impact",
+  "loop": false,
+  "dur": 8.104,
+  "takes": 4,
+  "lufs": -25.0,
+  "peak": -12.6,
+  "bytes": 163200,
+  "source": [
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "CDDA sound pack: oxytorch_1.ogg <https://freesound.org/s/197800/>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Fireplace <https://soundbible.com/1543-Fireplace.html>",
+   "Steam release sounds <https://opengameart.org/content/steam-release-sounds>"
+  ],
+  "author": [
+   "ali-6868",
+   "bart",
+   "ezwa",
+   "nuFF3",
+   "rombart",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": {
+   "CC0-1.0": [
+    4
+   ],
+   "CC-BY": [
+    1,
+    2,
+    3
+   ]
+  },
+  "inputs": [
+   "Public domain",
+   "CC0-1.0",
+   "CC-BY"
+  ],
+  "method": "recorded",
+  "tag": "Crackle",
+  "tags": [
+   "Crackle",
+   "Crackle",
+   "Crackle",
+   "Crackle"
+  ]
+ },
+ {
+  "id": "expl_grenade",
+  "file": "expl_grenade.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 14.108,
+  "takes": 6,
+  "lufs": -14.0,
+  "peak": -2.4,
+  "bytes": 339840,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Warfork sound assets <https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds>",
+   "Warzone 2100 <https://wz2100.net/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Pumpkin Studios, the Warzone 2100 Project",
+   "Team Forbidden",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_mortar",
+  "file": "expl_mortar.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 18.908,
+  "takes": 6,
+  "lufs": -13.3,
+  "peak": -2.1,
+  "bytes": 455040,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Warzone 2100 <https://wz2100.net/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Pumpkin Studios, the Warzone 2100 Project",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)",
+   "the authors of the FlightGear MiG-21bis"
+  ],
+  "license": {
+   "GPL-2.0-or-later": [
+    1,
+    2,
+    4,
+    5,
+    6
+   ],
+   "GPL-3.0-or-later": [
+    3
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_rocket",
+  "file": "expl_rocket.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 16.207,
+  "takes": 5,
+  "lufs": -13.0,
+  "peak": -1.8,
+  "bytes": 390528,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "Search and Rescue <http://wolfpack.twu.net/>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Warfork sound assets <https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds>",
+   "Warzone 2100 <https://wz2100.net/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Pumpkin Studios, the Warzone 2100 Project",
+   "Team Forbidden",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "WolfPack Entertainment",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_tank_he",
+  "file": "expl_tank_he.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 21.308,
+  "takes": 6,
+  "lufs": -12.5,
+  "peak": -1.8,
+  "bytes": 512640,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_howitzer",
+  "file": "expl_howitzer.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 35.108,
+  "takes": 6,
+  "lufs": -12.0,
+  "peak": -1.6,
+  "bytes": 843840,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": {
+   "GPL-2.0-or-later": [
+    2,
+    5,
+    6
+   ],
+   "GPL-3.0-or-later": [
+    1,
+    3,
+    4
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_airburst",
+  "file": "expl_airburst.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 13.305,
+  "takes": 4,
+  "lufs": -13.5,
+  "peak": -5.1,
+  "bytes": 320832,
+  "source": [
+   "netPanzer <https://www.netpanzer.info>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Warfork sound assets <https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds>",
+   "Warzone 2100 <https://wz2100.net/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Pumpkin Studios, the Warzone 2100 Project",
+   "Team Forbidden",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Gunshot, gunfire"
+  ]
+ },
+ {
+  "id": "expl_mine",
+  "file": "expl_mine.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 12.105,
+  "takes": 4,
+  "lufs": -13.0,
+  "peak": -2.5,
+  "bytes": 292032,
+  "source": [
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)",
+   "the authors of the FlightGear MiG-21bis"
+  ],
+  "license": {
+   "GPL-2.0-or-later": [
+    1,
+    3
+   ],
+   "GPL-3.0-or-later": [
+    2,
+    4
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Boom",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_drone",
+  "file": "expl_drone.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 13.707,
+  "takes": 5,
+  "lufs": -13.8,
+  "peak": -1.7,
+  "bytes": 330624,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Warfork sound assets <https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds>",
+   "Warzone 2100 <https://wz2100.net/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Oculus VR, LLC",
+   "Pumpkin Studios, the Warzone 2100 Project",
+   "Team Forbidden",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Gunshot, gunfire",
+   "Explosion",
+   "Explosion",
+   "Gunshot, gunfire",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_vehicle",
+  "file": "expl_vehicle.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 26.207,
+  "takes": 5,
+  "lufs": -12.2,
+  "peak": -2.2,
+  "bytes": 630144,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Fireplace <https://soundbible.com/1543-Fireplace.html>",
+   "Fire staff sound effects <https://opengameart.org/content/fire-staff-sound-effects>",
+   "Warzone 2100 <https://wz2100.net/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "Gavin Camp",
+   "LEGIT Audio",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Pumpkin Studios, the Warzone 2100 Project",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "ali-6868",
+   "ezwa",
+   "nuFF3",
+   "rubberduck (OpenGameArt)",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "Public domain",
+   "CC0-1.0",
+   "CC-BY",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_cookoff",
+  "file": "expl_cookoff.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 16.504,
+  "takes": 3,
+  "lufs": -13.2,
+  "peak": -4.3,
+  "bytes": 397440,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "flame <https://freesound.org/s/614724/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Warfork sound assets <https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds>",
+   "Fireplace <https://soundbible.com/1543-Fireplace.html>",
+   "Fire staff sound effects <https://opengameart.org/content/fire-staff-sound-effects>",
+   "Warzone 2100 <https://wz2100.net/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "Gavin Camp",
+   "LEGIT Audio",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Pumpkin Studios, the Warzone 2100 Project",
+   "Team Forbidden",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "ezwa",
+   "newlocknew",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "Public domain",
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_bomb",
+  "file": "expl_bomb.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 24.105,
+  "takes": 4,
+  "lufs": -11.3,
+  "peak": -2.2,
+  "bytes": 580032,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": {
+   "GPL-2.0-or-later": [
+    2,
+    4
+   ],
+   "GPL-3.0-or-later": [
+    1,
+    3
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_thermobaric",
+  "file": "expl_thermobaric.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 18.003,
+  "takes": 3,
+  "lufs": -11.3,
+  "peak": -1.9,
+  "bytes": 433728,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "Gavin Camp",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_scud",
+  "file": "expl_scud.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 15.503,
+  "takes": 2,
+  "lufs": -10.8,
+  "peak": -1.9,
+  "bytes": 373248,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": {
+   "GPL-2.0-or-later": [
+    2
+   ],
+   "GPL-3.0-or-later": [
+    1
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_far",
+  "file": "expl_far.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 41.103,
+  "takes": 6,
+  "lufs": -18.0,
+  "peak": -5.6,
+  "bytes": 823200,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "rpg launcher three shots <https://freesound.org/s/249298/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "klangfabrik",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": {
+   "GPL-2.0-or-later": [
+    1,
+    2,
+    4,
+    5,
+    6
+   ],
+   "GPL-3.0-or-later": [
+    3
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_water",
+  "file": "expl_water.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 10.804,
+  "takes": 3,
+  "lufs": -13.3,
+  "peak": -3.1,
+  "bytes": 260928,
+  "source": [
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "Search and Rescue <http://wolfpack.twu.net/>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "40 CC0 water / splash / slime SFX <https://opengameart.org/users/rubberduck>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Oculus VR, LLC",
+   "WolfPack Entertainment",
+   "rubberduck (OpenGameArt)",
+   "the authors of the FlightGear MiG-21bis"
+  ],
+  "license": {
+   "GPL-2.0-or-later": [
+    1,
+    3
+   ],
+   "GPL-3.0-or-later": [
+    2
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "napalm",
+  "file": "napalm.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 14.501,
+  "takes": 3,
+  "lufs": -13.5,
+  "peak": -5.4,
+  "bytes": 349632,
+  "source": [
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "FlightGear aircraft F-16 <https://github.com/NikolaiVChr/f16>",
+   "flame <https://freesound.org/s/614724/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Fireplace <https://soundbible.com/1543-Fireplace.html>",
+   "Fire staff sound effects <https://opengameart.org/content/fire-staff-sound-effects>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Erik Hofman, Nikolai V. Chr., J Maverick 16, Carsten Brueggmann (GEED) and the other authors",
+   "LEGIT Audio",
+   "ezwa",
+   "newlocknew",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "Public domain",
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "expl_nuke",
+  "file": "expl_nuke.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 16.001,
+  "takes": 1,
+  "lufs": -10.5,
+  "peak": -1.8,
+  "bytes": 385344,
+  "source": [
+   "CDDA sound pack: thunder_far.ogg <https://freesound.org/s/398287/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Explosion Ultra Bass <https://soundbible.com/1807-Explosion-Ultra-Bass.html>",
+   "rpg launcher three shots <https://freesound.org/s/249298/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Mark DiAngelo",
+   "Oculus VR, LLC",
+   "chromakei",
+   "klangfabrik"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion"
+  ]
+ },
+ {
+  "id": "nuke_shock",
+  "file": "nuke_shock.mp3",
+  "kind": "explosion",
+  "loop": false,
+  "dur": 12.303,
+  "takes": 2,
+  "lufs": -12.5,
+  "peak": -4.6,
+  "bytes": 296640,
+  "source": [
+   "CDDA sound pack: WEATHER_SNOWSTORM.ogg <https://freesound.org/s/473815/>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "ali-6868",
+   "guyburns",
+   "nuFF3",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "collapse_big",
+  "file": "collapse_big.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 23.905,
+  "takes": 4,
+  "lufs": -12.7,
+  "peak": -4.3,
+  "bytes": 575424,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "Warzone 2100 <https://wz2100.net/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "Pumpkin Studios, the Warzone 2100 Project",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "collapse_small",
+  "file": "collapse_small.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 13.605,
+  "takes": 4,
+  "lufs": -14.8,
+  "peak": -5.6,
+  "bytes": 327744,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "Search and Rescue <http://wolfpack.twu.net/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "Warzone 2100 <https://wz2100.net/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "Pumpkin Studios, the Warzone 2100 Project",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "WolfPack Entertainment",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion",
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "collapse_floor",
+  "file": "collapse_floor.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 6.903,
+  "takes": 3,
+  "lufs": -13.3,
+  "peak": -2.1,
+  "bytes": 167040,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Breaking",
+  "tags": [
+   "Breaking",
+   "Fusillade",
+   "Breaking"
+  ]
+ },
+ {
+  "id": "collapse_tower",
+  "file": "collapse_tower.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 23.263,
+  "takes": 2,
+  "lufs": -13.3,
+  "peak": -2.8,
+  "bytes": 559872,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "Warzone 2100 <https://wz2100.net/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "Pumpkin Studios, the Warzone 2100 Project",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Explosion",
+  "tags": [
+   "Explosion",
+   "Explosion"
+  ]
+ },
+ {
+  "id": "wall_break",
+  "file": "wall_break.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 9.957,
+  "takes": 5,
+  "lufs": -16.9,
+  "peak": -1.9,
+  "bytes": 200160,
+  "source": [
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "ali-6868",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Breaking",
+  "tags": [
+   "Breaking",
+   "Breaking",
+   "Flap",
+   "Flap",
+   "Breaking"
+  ]
+ },
+ {
+  "id": "glass_break",
+  "file": "glass_break.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 11.207,
+  "takes": 5,
+  "lufs": -18.3,
+  "peak": -8.6,
+  "bytes": 225120,
+  "source": [
+   "CDDA sound pack: smash_success_glass_1.ogg <https://freesound.org/s/244238/>",
+   "CDDA sound pack: smash_success_glass_reinforced.ogg <https://freesound.org/s/531733/>",
+   "CDDA sound pack: smash_success_glass_reinforced_1.ogg <https://freesound.org/s/677734/>",
+   "CDDA sound pack: window_smash_success.ogg <https://freesound.org/s/84708/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "chewiesmissus",
+   "cmusounddesign",
+   "logant547",
+   "magnuswaker",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": {
+   "CC-BY": [
+    1,
+    4
+   ],
+   "CC-BY-4.0": [
+    2,
+    3,
+    5
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Glass",
+  "tags": [
+   "Glass",
+   "Breaking",
+   "Glass",
+   "Glass",
+   "Breaking"
+  ]
+ },
+ {
+  "id": "wood_break",
+  "file": "wood_break.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 9.207,
+  "takes": 5,
+  "lufs": -18.3,
+  "peak": -3.6,
+  "bytes": 185280,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "UFO: Alien Invasion (from Independent.nu and Golgotha) <https://ufoai.org/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Independent.nu, Golgotha",
+   "Kenney (kenney.nl)",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "Public domain",
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Breaking",
+  "tags": [
+   "Breaking",
+   "Breaking",
+   "Breaking",
+   "Explosion",
+   "Breaking"
+  ]
+ },
+ {
+  "id": "tree_fall",
+  "file": "tree_fall.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 13.003,
+  "takes": 3,
+  "lufs": -16.8,
+  "peak": -2.0,
+  "bytes": 261120,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "0 A.D. <https://play0ad.com/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "Wildfire Games (http://www.wildfiregames.com/)",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-SA-3.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "CC-BY-SA-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Crack",
+  "tags": [
+   "Crack",
+   "Crushing",
+   "Breaking"
+  ]
+ },
+ {
+  "id": "debris_rain",
+  "file": "debris_rain.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 13.965,
+  "takes": 4,
+  "lufs": -19.5,
+  "peak": -9.2,
+  "bytes": 280320,
+  "source": [
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY"
+  ],
+  "method": "recorded",
+  "tag": "Breaking",
+  "tags": [
+   "Breaking",
+   "Breaking",
+   "Machine gun",
+   "Breaking"
+  ]
+ },
+ {
+  "id": "engine_tank_idle",
+  "file": "engine_tank_idle.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 8.188,
+  "takes": 1,
+  "lufs": -24.0,
+  "peak": -16.3,
+  "bytes": 165120,
+  "source": [
+   "netPanzer <https://www.netpanzer.info>",
+   "Rigs of Rods <https://github.com/RigsOfRods/rigs-of-rods>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Oculus VR, LLC",
+   "the Rigs of Rods developers and contributors"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Engine",
+  "tags": [
+   "Engine"
+  ]
+ },
+ {
+  "id": "engine_tank_move",
+  "file": "engine_tank_move.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 7.66,
+  "takes": 1,
+  "lufs": -20.5,
+  "peak": -14.3,
+  "bytes": 154560,
+  "source": [
+   "netPanzer <https://www.netpanzer.info>",
+   "Rigs of Rods <https://github.com/RigsOfRods/rigs-of-rods>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Oculus VR, LLC",
+   "the Rigs of Rods developers and contributors"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "engine_ifv_move",
+  "file": "engine_ifv_move.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 7.249,
+  "takes": 1,
+  "lufs": -21.5,
+  "peak": -14.9,
+  "bytes": 146400,
+  "source": [
+   "netPanzer <https://www.netpanzer.info>",
+   "Rigs of Rods <https://github.com/RigsOfRods/rigs-of-rods>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Oculus VR, LLC",
+   "the Rigs of Rods developers and contributors"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "tracks",
+  "file": "tracks.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 6.822,
+  "takes": 1,
+  "lufs": -22.5,
+  "peak": -14.2,
+  "bytes": 137760,
+  "source": [
+   "FlightGear aircraft UH-60 <https://github.com/FGMEMBERS/UH-60>",
+   "Rigs of Rods <https://github.com/RigsOfRods/rigs-of-rods>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "ali-6868",
+   "nuFF3",
+   "the Rigs of Rods developers and contributors",
+   "the authors of the FlightGear UH-60"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Train",
+  "tags": [
+   "Train"
+  ]
+ },
+ {
+  "id": "engine_truck",
+  "file": "engine_truck.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 7.229,
+  "takes": 1,
+  "lufs": -23.0,
+  "peak": -16.3,
+  "bytes": 145920,
+  "source": [
+   "netPanzer <https://www.netpanzer.info>",
+   "Rigs of Rods <https://github.com/RigsOfRods/rigs-of-rods>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Oculus VR, LLC",
+   "the Rigs of Rods developers and contributors"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "engine_light",
+  "file": "engine_light.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 6.775,
+  "takes": 1,
+  "lufs": -24.0,
+  "peak": -17.7,
+  "bytes": 136800,
+  "source": [
+   "Rigs of Rods <https://github.com/RigsOfRods/rigs-of-rods>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Oculus VR, LLC",
+   "the Rigs of Rods developers and contributors"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "engine_digger",
+  "file": "engine_digger.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 7.225,
+  "takes": 1,
+  "lufs": -22.5,
+  "peak": -16.6,
+  "bytes": 145920,
+  "source": [
+   "FlightGear base package, Cessna 172P sounds <https://www.flightgear.org/>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Rigs of Rods <https://github.com/RigsOfRods/rigs-of-rods>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Oculus VR, LLC",
+   "the FlightGear developers and contributors",
+   "the Rigs of Rods developers and contributors"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "hydraulics",
+  "file": "hydraulics.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 6.234,
+  "takes": 1,
+  "lufs": -26.0,
+  "peak": -18.8,
+  "bytes": 125760,
+  "source": [
+   "FlightGear base package, Cessna 172P sounds <https://www.flightgear.org/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Oculus VR, LLC",
+   "the FlightGear developers and contributors"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "turret_loop",
+  "file": "turret_loop.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 4.87,
+  "takes": 1,
+  "lufs": -26.0,
+  "peak": -19.2,
+  "bytes": 98400,
+  "source": [
+   "FlightGear base package, Cessna 172P sounds <https://www.flightgear.org/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "the FlightGear developers and contributors"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "heli_loop",
+  "file": "heli_loop.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 8.262,
+  "takes": 1,
+  "lufs": -19.5,
+  "peak": -11.9,
+  "bytes": 166560,
+  "source": [
+   "FlightGear aircraft UH-60 <https://github.com/FGMEMBERS/UH-60>",
+   "FlightGear aircraft EC135 <https://github.com/FGMEMBERS/ec135>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "the authors of the FlightGear EC135",
+   "the authors of the FlightGear UH-60"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "heli_heavy_loop",
+  "file": "heli_heavy_loop.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 9.181,
+  "takes": 1,
+  "lufs": -18.5,
+  "peak": -10.2,
+  "bytes": 184800,
+  "source": [
+   "FlightGear aircraft Ka-50 <https://github.com/FGMEMBERS/Ka-50>",
+   "FlightGear aircraft UH-60 <https://github.com/FGMEMBERS/UH-60>",
+   "FlightGear aircraft EC135 <https://github.com/FGMEMBERS/ec135>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "the authors of the FlightGear EC135",
+   "the authors of the FlightGear Ka-50",
+   "the authors of the FlightGear UH-60"
+  ],
+  "license": "GPL-2.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Helicopter",
+  "tags": [
+   "Helicopter"
+  ]
+ },
+ {
+  "id": "jet_loop",
+  "file": "jet_loop.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 7.215,
+  "takes": 1,
+  "lufs": -18.0,
+  "peak": -12.2,
+  "bytes": 145440,
+  "source": [
+   "Berlin TXL Airplane Flyover plus Wingtip Vortex <https://commons.wikimedia.org/wiki/File:2011-06-05_19-32_Berlin_TXL_Airplane_Flyover_plus_Wingtip_Vortex.ogg>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Passenger jet departs 2 (OpenSFX, edited by Wuzzy) <https://freesound.org/s/54965/>",
+   "Landing Jet 5 (Close) (OpenSFX, edited by Wuzzy) <https://freesound.org/s/219469/>",
+   "Navy Blue Angels jets (OpenSFX, edited by Wuzzy) <https://freesound.org/s/328446/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Fritz Schlüter",
+   "bigpickle51",
+   "digifishmusic",
+   "ibisradio"
+  ],
+  "license": "CC-BY-SA-3.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "CC-BY-SA-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "drone_buzz",
+  "file": "drone_buzz.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 8.164,
+  "takes": 1,
+  "lufs": -23.0,
+  "peak": -14.4,
+  "bytes": 164640,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "FPV drone audio classification dataset <https://github.com/saarmets/fpv-drone-audio-classification-dataset>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Ralf Saarmets"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "oneway_loop",
+  "file": "oneway_loop.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 8.189,
+  "takes": 1,
+  "lufs": -20.5,
+  "peak": -13.6,
+  "bytes": 165120,
+  "source": [
+   "Chainsaw of Cube 2: Sauerbraten <http://sauerbraten.org/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "FPV drone audio classification dataset <https://github.com/saarmets/fpv-drone-audio-classification-dataset>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Johannes \"Hanni\" Schneider",
+   "Ralf Saarmets"
+  ],
+  "license": "CC-BY-SA-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "CC-BY-SA-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Lawn mower",
+  "tags": [
+   "Lawn mower"
+  ]
+ },
+ {
+  "id": "fire_loop",
+  "file": "fire_loop.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 12.205,
+  "takes": 1,
+  "lufs": -25.5,
+  "peak": -2.1,
+  "bytes": 245280,
+  "source": [
+   "Fire (Minetest Game) <https://freesound.org/s/4211/>",
+   "Fireplace <https://soundbible.com/1543-Fireplace.html>"
+  ],
+  "author": [
+   "dobroide",
+   "ezwa"
+  ],
+  "license": "CC-BY-3.0",
+  "inputs": [
+   "Public domain",
+   "CC-BY-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Fire",
+  "tags": [
+   "Fire"
+  ]
+ },
+ {
+  "id": "fire_big_loop",
+  "file": "fire_big_loop.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 12.225,
+  "takes": 1,
+  "lufs": -21.1,
+  "peak": -1.9,
+  "bytes": 245760,
+  "source": [
+   "Fire (Minetest Game) <https://freesound.org/s/17548/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Fireplace <https://soundbible.com/1543-Fireplace.html>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Dynamicell",
+   "ezwa"
+  ],
+  "license": "CC-BY-3.0",
+  "inputs": [
+   "Public domain",
+   "CC0-1.0",
+   "CC-BY-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Fire",
+  "tags": [
+   "Fire"
+  ]
+ },
+ {
+  "id": "march_grass",
+  "file": "march_grass.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 9.806,
+  "takes": 1,
+  "lufs": -26.0,
+  "peak": -12.0,
+  "bytes": 197280,
+  "source": [
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_grass_1.ogg <https://freesound.org/s/613205/>",
+   "CDDA sound pack: walk_grass_3.ogg <https://freesound.org/s/151229/>",
+   "CDDA sound pack: walk_grass_4.ogg <https://freesound.org/s/151230/>",
+   "CDDA sound pack: walk_grass_5.ogg <https://freesound.org/s/151228/>",
+   "CDDA sound pack: walk_grass_6.ogg <https://freesound.org/s/151235/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ashe Kirk",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Flammos",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "nuFF3"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "CC-BY",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Thump, thud",
+  "tags": [
+   "Thump, thud"
+  ]
+ },
+ {
+  "id": "march_road",
+  "file": "march_road.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 9.814,
+  "takes": 1,
+  "lufs": -25.0,
+  "peak": -10.3,
+  "bytes": 197280,
+  "source": [
+   "CDDA sound pack: walk_t_concrete_2.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_concrete_3.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_concrete_4.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_concrete_5.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_concrete_6.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_concrete_8.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "InspectorJ",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "ali-6868"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Walk, footsteps",
+  "tags": [
+   "Walk, footsteps"
+  ]
+ },
+ {
+  "id": "nuke_siren",
+  "file": "nuke_siren.mp3",
+  "kind": "loop",
+  "loop": true,
+  "dur": 11.265,
+  "takes": 1,
+  "lufs": -20.0,
+  "peak": -13.5,
+  "bytes": 226560,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Tornado Siren II <https://soundbible.com/1937-Tornado-Siren-II.html>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Delilah"
+  ],
+  "license": "CC-BY-3.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Siren",
+  "tags": [
+   "Siren"
+  ]
+ },
+ {
+  "id": "jet_flyby",
+  "file": "jet_flyby.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 24.955,
+  "takes": 3,
+  "lufs": -14.5,
+  "peak": -5.8,
+  "bytes": 600192,
+  "source": [
+   "Berlin TXL Airplane Flyover plus Wingtip Vortex <https://commons.wikimedia.org/wiki/File:2011-06-05_19-32_Berlin_TXL_Airplane_Flyover_plus_Wingtip_Vortex.ogg>",
+   "Aircraft recordings of Beeld en Geluid (via cl1201-sounds) <https://github.com/ItsnotEdreal/cl1201-sounds>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Fireplace <https://soundbible.com/1543-Fireplace.html>",
+   "Passenger jet departs 2 (OpenSFX, edited by Wuzzy) <https://freesound.org/s/54965/>",
+   "Landing Jet 5 (Close) (OpenSFX, edited by Wuzzy) <https://freesound.org/s/219469/>",
+   "Navy Blue Angels jets (OpenSFX, edited by Wuzzy) <https://freesound.org/s/328446/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Fritz Schlüter",
+   "Nederlands Instituut voor Beeld en Geluid, ItsnotEdreal",
+   "bigpickle51",
+   "digifishmusic",
+   "ezwa",
+   "ibisradio"
+  ],
+  "license": "CC-BY-SA-3.0",
+  "inputs": [
+   "Public domain",
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "CC-BY-SA-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Aircraft",
+  "tags": [
+   "Vehicle",
+   "Aircraft",
+   "Aircraft"
+  ]
+ },
+ {
+  "id": "truck_brake",
+  "file": "truck_brake.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 8.804,
+  "takes": 3,
+  "lufs": -20.0,
+  "peak": -13.2,
+  "bytes": 177120,
+  "source": [
+   "FlightGear base package, Cessna 172P sounds <https://www.flightgear.org/>",
+   "Rigs of Rods <https://github.com/RigsOfRods/rigs-of-rods>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>",
+   "Steam release sounds <https://opengameart.org/content/steam-release-sounds>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "bart",
+   "rubberduck (OpenGameArt)",
+   "the FlightGear developers and contributors",
+   "the Rigs of Rods developers and contributors"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle",
+   "Vehicle",
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "hatch",
+  "file": "hatch.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 7.605,
+  "takes": 4,
+  "lufs": -19.0,
+  "peak": -8.7,
+  "bytes": 153120,
+  "source": [
+   "CDDA sound pack: close_safe.ogg <https://github.com/Fris0uman/CDDA-Soundpacks>",
+   "CDDA sound pack: open_safe.ogg <https://github.com/Fris0uman/CDDA-Soundpacks>",
+   "CDDA sound pack: smash_success_metal.ogg <https://freesound.org/s/135453/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 SFX <https://opengameart.org/users/rubberduck>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "DoctorBoomstick",
+   "JoelAudio",
+   "Oculus VR, LLC",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Door",
+  "tags": [
+   "Door",
+   "Door",
+   "Door",
+   "Door"
+  ]
+ },
+ {
+  "id": "dig",
+  "file": "dig.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 10.806,
+  "takes": 6,
+  "lufs": -23.0,
+  "peak": -11.0,
+  "bytes": 217440,
+  "source": [
+   "CDDA sound pack: shovel_1.ogg <https://freesound.org/s/651294/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "0 A.D. <https://play0ad.com/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Oculus VR, LLC",
+   "Wildfire Games (http://www.wildfiregames.com/)",
+   "f3bbbo"
+  ],
+  "license": {
+   "CC-BY-4.0": [
+    1,
+    2,
+    4,
+    6
+   ],
+   "CC-BY-SA-3.0": [
+    3,
+    5
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "CC-BY-SA-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Walk, footsteps",
+  "tags": [
+   "Walk, footsteps",
+   "Flap",
+   "Flap",
+   "Walk, footsteps",
+   "Flap",
+   "Walk, footsteps"
+  ]
+ },
+ {
+  "id": "build_hammer",
+  "file": "build_hammer.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 6.007,
+  "takes": 6,
+  "lufs": -23.0,
+  "peak": -5.0,
+  "bytes": 121440,
+  "source": [
+   "CDDA sound pack: smash_fail_brick_1.ogg <https://freesound.org/s/354111/>",
+   "CDDA sound pack: smash_fail_ceramic.ogg <https://freesound.org/s/632337/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "MordinSolus",
+   "Oculus VR, LLC",
+   "This_Is_A_Hoax",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": {
+   "CC0-1.0": [
+    1,
+    3,
+    4,
+    5
+   ],
+   "CC-BY-4.0": [
+    2,
+    6
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Hammer",
+  "tags": [
+   "Hammer",
+   "Hammer",
+   "Hammer",
+   "Hammer",
+   "Bang",
+   "Hammer"
+  ]
+ },
+ {
+  "id": "build_complete",
+  "file": "build_complete.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 3.301,
+  "takes": 2,
+  "lufs": -21.0,
+  "peak": -6.2,
+  "bytes": 67200,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Machine gun",
+  "tags": [
+   "Machine gun",
+   "Knock"
+  ]
+ },
+ {
+  "id": "crate_drop",
+  "file": "crate_drop.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 6.305,
+  "takes": 4,
+  "lufs": -18.5,
+  "peak": -3.5,
+  "bytes": 127200,
+  "source": [
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "ali-6868",
+   "nuFF3",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Knock",
+  "tags": [
+   "Knock",
+   "Bang",
+   "Door",
+   "Breaking"
+  ]
+ },
+ {
+  "id": "parachute",
+  "file": "parachute.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 5.826,
+  "takes": 2,
+  "lufs": -20.0,
+  "peak": -9.2,
+  "bytes": 117600,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Whoosh, swoosh, swish",
+  "tags": [
+   "Whoosh, swoosh, swish",
+   "Whoosh, swoosh, swish"
+  ]
+ },
+ {
+  "id": "rope_throw",
+  "file": "rope_throw.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 5.403,
+  "takes": 3,
+  "lufs": -24.0,
+  "peak": -15.5,
+  "bytes": 109440,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Whoosh, swoosh, swish",
+  "tags": [
+   "White noise",
+   "Whoosh, swoosh, swish",
+   "Whoosh, swoosh, swish"
+  ]
+ },
+ {
+  "id": "bandage",
+  "file": "bandage.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 7.998,
+  "takes": 4,
+  "lufs": -25.0,
+  "peak": -15.1,
+  "bytes": 161280,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Zipper (clothing)",
+  "tags": [
+   "Music",
+   "Zipper (clothing)",
+   "Whoosh, swoosh, swish",
+   "Zipper (clothing)"
+  ]
+ },
+ {
+  "id": "reload",
+  "file": "reload.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 12.659,
+  "takes": 6,
+  "lufs": -24.0,
+  "peak": -3.4,
+  "bytes": 254400,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Cap gun",
+  "tags": [
+   "Cap gun",
+   "Gears",
+   "Tap",
+   "Gears",
+   "Rattle",
+   "Cap gun"
+  ]
+ },
+ {
+  "id": "bolt",
+  "file": "bolt.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 7.542,
+  "takes": 4,
+  "lufs": -24.0,
+  "peak": -3.9,
+  "bytes": 152160,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC"
+  ],
+  "license": {
+   "CC0-1.0": [
+    2
+   ],
+   "CC-BY-4.0": [
+    1,
+    3,
+    4
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Clatter",
+  "tags": [
+   "Clatter",
+   "Typewriter",
+   "Clatter",
+   "Clatter"
+  ]
+ },
+ {
+  "id": "step_grass",
+  "file": "step_grass.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 6.104,
+  "takes": 8,
+  "lufs": -28.0,
+  "peak": -13.0,
+  "bytes": 123360,
+  "source": [
+   "CDDA sound pack: walk_grass_1.ogg <https://freesound.org/s/613205/>",
+   "CDDA sound pack: walk_grass_3.ogg <https://freesound.org/s/151229/>",
+   "CDDA sound pack: walk_grass_4.ogg <https://freesound.org/s/151230/>",
+   "CDDA sound pack: walk_grass_5.ogg <https://freesound.org/s/151228/>",
+   "CDDA sound pack: walk_grass_6.ogg <https://freesound.org/s/151235/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "0 A.D. <https://play0ad.com/>"
+  ],
+  "author": [
+   "Ashe Kirk",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Flammos",
+   "Oculus VR, LLC",
+   "Wildfire Games (http://www.wildfiregames.com/)"
+  ],
+  "license": "CC-BY-SA-3.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "CC-BY-4.0",
+   "CC-BY-SA-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Flap",
+  "tags": [
+   "Clatter",
+   "Flap",
+   "Flap",
+   "Music",
+   "Flap",
+   "Static",
+   "Flap",
+   "Flap"
+  ]
+ },
+ {
+  "id": "step_hard",
+  "file": "step_hard.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 6.098,
+  "takes": 8,
+  "lufs": -27.0,
+  "peak": -9.7,
+  "bytes": 123360,
+  "source": [
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_concrete_10.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_concrete_2.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_concrete_3.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_concrete_4.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_concrete_5.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_concrete_8.ogg <https://freesound.org/s/336598/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Warfork sound assets <https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "InspectorJ",
+   "Team Forbidden",
+   "ali-6868",
+   "nuFF3"
+  ],
+  "license": "CC-BY",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY"
+  ],
+  "method": "recorded",
+  "tag": "Flap",
+  "tags": [
+   "Bang",
+   "Music",
+   "Walk, footsteps",
+   "Flap",
+   "Flap",
+   "Whack, thwack",
+   "Whack, thwack",
+   "Bouncing"
+  ]
+ },
+ {
+  "id": "body_fall",
+  "file": "body_fall.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 8.988,
+  "takes": 6,
+  "lufs": -22.0,
+  "peak": -8.7,
+  "bytes": 180960,
+  "source": [
+   "Lugaru <https://gitlab.com/osslugaru/lugaru>",
+   "CDDA sound pack: big_bash_flesh_1.ogg <https://freesound.org/s/470587/>",
+   "CDDA sound pack: big_bash_flesh_2.ogg <https://freesound.org/s/376818/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Oculus VR, LLC",
+   "SilverIllusionist",
+   "Wolfire Games (http://www.wolfire.com)",
+   "original_sound"
+  ],
+  "license": {
+   "CC-BY-4.0": [
+    2,
+    3,
+    5,
+    6
+   ],
+   "CC-BY-SA-3.0": [
+    1,
+    4
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "CC-BY-4.0",
+   "CC-BY-SA-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Breaking",
+  "tags": [
+   "Breaking",
+   "Breaking",
+   "Thunk",
+   "Breaking",
+   "Breaking",
+   "Thump, thud"
+  ]
+ },
+ {
+  "id": "pain",
+  "file": "pain.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 14.2,
+  "takes": 10,
+  "lufs": -21.0,
+  "peak": -13.0,
+  "bytes": 285120,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>",
+   "Gasp Male <https://freesound.org/s/271245/>",
+   "Sigh, man, breath in and out <https://freesound.org/s/569568/>",
+   "0 A.D. <https://play0ad.com/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "ValentinPetiteau",
+   "Wildfire Games (http://www.wildfiregames.com/)",
+   "bertiehs"
+  ],
+  "license": {
+   "CC-BY-4.0": [
+    3,
+    7,
+    10
+   ],
+   "CC-BY-SA-3.0": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    8,
+    9
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "CC-BY-SA-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Groan",
+  "tags": [
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan"
+  ]
+ },
+ {
+  "id": "death",
+  "file": "death.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 20.257,
+  "takes": 10,
+  "lufs": -20.0,
+  "peak": -13.5,
+  "bytes": 406560,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>",
+   "Sigh, man, breath in and out <https://freesound.org/s/569568/>",
+   "0 A.D. <https://play0ad.com/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "ValentinPetiteau",
+   "Wildfire Games (http://www.wildfiregames.com/)"
+  ],
+  "license": {
+   "CC-BY-4.0": [
+    3,
+    7
+   ],
+   "CC-BY-SA-3.0": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "CC-BY-SA-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Groan",
+  "tags": [
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Screaming",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan"
+  ]
+ },
+ {
+  "id": "wounded_cry",
+  "file": "wounded_cry.mp3",
+  "kind": "oneshot",
+  "loop": false,
+  "dur": 32.798,
+  "takes": 8,
+  "lufs": -22.0,
+  "peak": -15.1,
+  "bytes": 657120,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>",
+   "Gasp Male <https://freesound.org/s/271245/>",
+   "Sigh, man, breath in and out <https://freesound.org/s/569568/>",
+   "0 A.D. <https://play0ad.com/>",
+   "UFO: Alien Invasion <https://ufoai.org/>"
+  ],
+  "author": [
+   "\"Marine\" Baklund Gren, Christian Hoffmann, Slippycurb, alchemist",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "ValentinPetiteau",
+   "Wildfire Games (http://www.wildfiregames.com/)",
+   "bertiehs"
+  ],
+  "license": {
+   "CC-BY-4.0": [
+    2,
+    6
+   ],
+   "CC-BY-SA-3.0": [
+    1,
+    3,
+    4,
+    5,
+    7,
+    8
+   ]
+  },
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "CC-BY-SA-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Groan",
+  "tags": [
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan",
+   "Groan"
+  ]
+ },
+ {
+  "id": "ui_hover",
+  "file": "ui_hover.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.091,
+  "takes": 1,
+  "lufs": -38.0,
+  "peak": -17.8,
+  "bytes": 2880,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Knock",
+  "tags": [
+   "Knock"
+  ]
+ },
+ {
+  "id": "ui_click",
+  "file": "ui_click.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.171,
+  "takes": 1,
+  "lufs": -31.0,
+  "peak": -11.6,
+  "bytes": 4800,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>",
+   "UI Audio <https://kenney.nl/assets/ui-audio>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Knock",
+  "tags": [
+   "Knock"
+  ]
+ },
+ {
+  "id": "ui_tab",
+  "file": "ui_tab.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.261,
+  "takes": 1,
+  "lufs": -32.0,
+  "peak": -15.9,
+  "bytes": 6240,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Clatter",
+  "tags": [
+   "Clatter"
+  ]
+ },
+ {
+  "id": "ui_confirm",
+  "file": "ui_confirm.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.34,
+  "takes": 1,
+  "lufs": -29.0,
+  "peak": -11.8,
+  "bytes": 8160,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Clatter",
+  "tags": [
+   "Clatter"
+  ]
+ },
+ {
+  "id": "ui_deny",
+  "file": "ui_deny.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.401,
+  "takes": 1,
+  "lufs": -28.0,
+  "peak": -12.0,
+  "bytes": 9120,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Music",
+  "tags": [
+   "Music"
+  ]
+ },
+ {
+  "id": "ui_place",
+  "file": "ui_place.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.501,
+  "takes": 1,
+  "lufs": -27.0,
+  "peak": -11.3,
+  "bytes": 11040,
+  "source": [
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "ali-6868",
+   "nuFF3"
+  ],
+  "license": "CC-BY",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY"
+  ],
+  "method": "recorded",
+  "tag": "Knock",
+  "tags": [
+   "Knock"
+  ]
+ },
+ {
+  "id": "ui_sell",
+  "file": "ui_sell.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.751,
+  "takes": 1,
+  "lufs": -28.0,
+  "peak": -12.5,
+  "bytes": 16320,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Knock",
+  "tags": [
+   "Knock"
+  ]
+ },
+ {
+  "id": "ui_ready",
+  "file": "ui_ready.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.601,
+  "takes": 1,
+  "lufs": -26.0,
+  "peak": -7.8,
+  "bytes": 13440,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Slap, smack",
+  "tags": [
+   "Slap, smack"
+  ]
+ },
+ {
+  "id": "ui_alert",
+  "file": "ui_alert.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.801,
+  "takes": 1,
+  "lufs": -23.0,
+  "peak": -13.9,
+  "bytes": 17280,
+  "source": [
+   "Radio static <https://freesound.org/people/nicStage/sounds/1906/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "VSCO 2 Community Edition <https://github.com/sgossner/VSCO-2-CE>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Oculus VR, LLC",
+   "Versilian Studios, Sam Gossner, Simon Dalzell",
+   "nicStage, samuncle"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Hammer",
+  "tags": [
+   "Hammer"
+  ]
+ },
+ {
+  "id": "ui_ping",
+  "file": "ui_ping.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.551,
+  "takes": 1,
+  "lufs": -24.0,
+  "peak": -9.7,
+  "bytes": 12000,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Music",
+  "tags": [
+   "Music"
+  ]
+ },
+ {
+  "id": "ui_radio_on",
+  "file": "ui_radio_on.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.341,
+  "takes": 1,
+  "lufs": -30.0,
+  "peak": -20.1,
+  "bytes": 8160,
+  "source": [
+   "Radio static <https://freesound.org/people/nicStage/sounds/1906/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "nicStage, samuncle"
+  ],
+  "license": "CC-BY-3.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Scratch",
+  "tags": [
+   "Scratch"
+  ]
+ },
+ {
+  "id": "ui_radio_off",
+  "file": "ui_radio_off.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.341,
+  "takes": 1,
+  "lufs": -30.0,
+  "peak": -17.8,
+  "bytes": 8160,
+  "source": [
+   "Radio static <https://freesound.org/people/nicStage/sounds/1906/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "nicStage, samuncle"
+  ],
+  "license": "CC-BY-3.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Music",
+  "tags": [
+   "Music"
+  ]
+ },
+ {
+  "id": "ui_pause",
+  "file": "ui_pause.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.551,
+  "takes": 1,
+  "lufs": -28.0,
+  "peak": -12.5,
+  "bytes": 12000,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Knock",
+  "tags": [
+   "Knock"
+  ]
+ },
+ {
+  "id": "ui_resume",
+  "file": "ui_resume.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.5,
+  "takes": 1,
+  "lufs": -28.0,
+  "peak": -12.6,
+  "bytes": 11040,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Knock",
+  "tags": [
+   "Knock"
+  ]
+ },
+ {
+  "id": "flag_taken",
+  "file": "flag_taken.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 2.301,
+  "takes": 1,
+  "lufs": -19.5,
+  "peak": -8.1,
+  "bytes": 56448,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>",
+   "VSCO 2 Community Edition <https://github.com/sgossner/VSCO-2-CE>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "Versilian Studios, Sam Gossner, Simon Dalzell"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Flap",
+  "tags": [
+   "Flap"
+  ]
+ },
+ {
+  "id": "flag_lost",
+  "file": "flag_lost.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 2.601,
+  "takes": 1,
+  "lufs": -19.5,
+  "peak": -8.8,
+  "bytes": 63936,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>",
+   "VSCO 2 Community Edition <https://github.com/sgossner/VSCO-2-CE>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "Versilian Studios, Sam Gossner, Simon Dalzell",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Music",
+  "tags": [
+   "Music"
+  ]
+ },
+ {
+  "id": "ticket_low",
+  "file": "ticket_low.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 2.401,
+  "takes": 1,
+  "lufs": -21.0,
+  "peak": -8.6,
+  "bytes": 49440,
+  "source": [
+   "Radio static <https://freesound.org/people/nicStage/sounds/1906/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "VSCO 2 Community Edition <https://github.com/sgossner/VSCO-2-CE>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Oculus VR, LLC",
+   "Versilian Studios, Sam Gossner, Simon Dalzell",
+   "nicStage, samuncle"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Music",
+  "tags": [
+   "Music"
+  ]
+ },
+ {
+  "id": "supply_in",
+  "file": "supply_in.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 0.751,
+  "takes": 1,
+  "lufs": -28.0,
+  "peak": -17.1,
+  "bytes": 16320,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "100 CC0 SFX #2 <https://opengameart.org/users/rubberduck>",
+   "Toolbox Rummaging, Smol Mechanisms, Books Paper Writing, Organic Wooshes, Paper Cutter <https://gumroad.com/ben_burnes>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Burnes (abstractionmusic.com), NazdyNate",
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Knock",
+  "tags": [
+   "Knock"
+  ]
+ },
+ {
+  "id": "sting_victory",
+  "file": "sting_victory.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 6.598,
+  "takes": 1,
+  "lufs": -16.0,
+  "peak": -9.7,
+  "bytes": 159552,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "VSCO 2 Community Edition <https://github.com/sgossner/VSCO-2-CE>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Versilian Studios, Sam Gossner, Simon Dalzell"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Music",
+  "tags": [
+   "Music"
+  ]
+ },
+ {
+  "id": "sting_defeat",
+  "file": "sting_defeat.mp3",
+  "kind": "ui",
+  "loop": false,
+  "dur": 7.201,
+  "takes": 1,
+  "lufs": -17.0,
+  "peak": -9.7,
+  "bytes": 174528,
+  "source": [
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "VSCO 2 Community Edition <https://github.com/sgossner/VSCO-2-CE>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Versilian Studios, Sam Gossner, Simon Dalzell"
+  ],
+  "license": "CC0-1.0",
+  "inputs": [
+   "CC0-1.0"
+  ],
+  "method": "recorded",
+  "tag": "Music",
+  "tags": [
+   "Music"
+  ]
+ },
+ {
+  "id": "amb_field",
+  "file": "amb_field.mp3",
+  "kind": "ambience",
+  "loop": true,
+  "dur": 27.296,
+  "takes": 1,
+  "lufs": -26.0,
+  "peak": -13.8,
+  "bytes": 547200,
+  "source": [
+   "CDDA sound pack: weather_clear_spring.ogg <https://freesound.org/s/520904/>",
+   "CDDA sound pack: weather_clear_summer.ogg <https://freesound.org/s/436105/>",
+   "CDDA sound pack: weather_sunny_summer.ogg <https://freesound.org/s/475943/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "Wind on bushes, close to desert ground <https://freesound.org/s/711106/>",
+   "Birds <https://freesound.org/s/156826/>"
+  ],
+  "author": [
+   "Oculus VR, LLC",
+   "felix.blume",
+   "klankbeeld",
+   "kvgarlic"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Bird",
+  "tags": [
+   "Bird"
+  ]
+ },
+ {
+  "id": "amb_winter",
+  "file": "amb_winter.mp3",
+  "kind": "ambience",
+  "loop": true,
+  "dur": 25.558,
+  "takes": 1,
+  "lufs": -25.0,
+  "peak": -13.8,
+  "bytes": 512160,
+  "source": [
+   "ELEMENTS_WIND_01 Outdoor Windy Ambience <https://freesound.org/s/17727/>",
+   "CDDA sound pack: WEATHER_SNOWSTORM.ogg <https://freesound.org/s/473815/>",
+   "Wind <https://freesound.org/s/217506/>"
+  ],
+  "author": [
+   "felix.blume",
+   "guyburns",
+   "suonho"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Waves, surf",
+  "tags": [
+   "Waves, surf"
+  ]
+ },
+ {
+  "id": "amb_desert",
+  "file": "amb_desert.mp3",
+  "kind": "ambience",
+  "loop": true,
+  "dur": 28.971,
+  "takes": 1,
+  "lufs": -25.5,
+  "peak": -8.2,
+  "bytes": 580800,
+  "source": [
+   "Lugaru <https://gitlab.com/osslugaru/lugaru>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "Wind on bushes, close to desert ground <https://freesound.org/s/711106/>"
+  ],
+  "author": [
+   "Oculus VR, LLC",
+   "Wolfire Games (http://www.wolfire.com)",
+   "felix.blume"
+  ],
+  "license": "CC-BY-SA-3.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "CC-BY-SA-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Waves, surf",
+  "tags": [
+   "Waves, surf"
+  ]
+ },
+ {
+  "id": "amb_forest",
+  "file": "amb_forest.mp3",
+  "kind": "ambience",
+  "loop": true,
+  "dur": 24.072,
+  "takes": 1,
+  "lufs": -26.0,
+  "peak": -12.9,
+  "bytes": 482880,
+  "source": [
+   "Forest birds - ambient seamless loop <https://freesound.org/s/723913/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "Forest quiet atmosphere with some birds <https://freesound.org/s/414098/>",
+   "Birds <https://freesound.org/s/156826/>"
+  ],
+  "author": [
+   "Magnesus",
+   "Oculus VR, LLC",
+   "felix.blume",
+   "kvgarlic"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Bird",
+  "tags": [
+   "Bird"
+  ]
+ },
+ {
+  "id": "amb_town",
+  "file": "amb_town.mp3",
+  "kind": "ambience",
+  "loop": true,
+  "dur": 26.874,
+  "takes": 1,
+  "lufs": -26.5,
+  "peak": -12.6,
+  "bytes": 538560,
+  "source": [
+   "ELEMENTS_WIND_01 Outdoor Windy Ambience <https://freesound.org/s/17727/>",
+   "Rigs of Rods <https://github.com/RigsOfRods/rigs-of-rods>",
+   "CDDA sound pack: weather_cloudy_winter.ogg <https://freesound.org/s/339699/>",
+   "CDDA sound pack: weather_sunny_winter.ogg <https://freesound.org/s/337083/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "Impact Sounds <https://kenney.nl/assets/impact-sounds>",
+   "RPG Audio <https://kenney.nl/assets/rpg-audio>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Kenney (kenney.nl)",
+   "Oculus VR, LLC",
+   "klankbeeld",
+   "suonho",
+   "the Rigs of Rods developers and contributors"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-3.0",
+   "CC-BY-4.0",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Vehicle",
+  "tags": [
+   "Vehicle"
+  ]
+ },
+ {
+  "id": "amb_river",
+  "file": "amb_river.mp3",
+  "kind": "ambience",
+  "loop": true,
+  "dur": 21.881,
+  "takes": 1,
+  "lufs": -26.0,
+  "peak": -11.1,
+  "bytes": 438720,
+  "source": [
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "Relaxing River Sound <https://freesound.org/s/722875/>"
+  ],
+  "author": [
+   "IceVFX",
+   "Oculus VR, LLC"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Stream",
+  "tags": [
+   "Stream"
+  ]
+ },
+ {
+  "id": "amb_battle_far",
+  "file": "amb_battle_far.mp3",
+  "kind": "ambience",
+  "loop": true,
+  "dur": 31.504,
+  "takes": 1,
+  "lufs": -23.0,
+  "peak": -2.4,
+  "bytes": 631200,
+  "source": [
+   "Battle Tanks <http://sourceforge.net/projects/btanks>",
+   "netPanzer <https://www.netpanzer.info>",
+   "Scorched 3D <https://sourceforge.net/projects/scorched3d>",
+   "ELEMENTS_WIND_01 Outdoor Windy Ambience <https://freesound.org/s/17727/>",
+   "FlightGear aircraft MiG-21bis <https://github.com/FGMEMBERS/MiG-21bis>",
+   "FlightGear aircraft R44 <https://github.com/FGMEMBERS/R44>",
+   "The Free Firearm Sound Library <https://opengameart.org/content/the-free-firearm-sound-library>",
+   "rpg launcher three shots <https://freesound.org/s/249298/>"
+  ],
+  "author": [
+   "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+   "Gavin Camp",
+   "Matthias Braun, Ivo Danihelka, Tyler Nielsen, Vlad Rahkoy, Ingo Ruhnke, Hollis Blanchard, Aaron Perez, Pyrosoft Inc.",
+   "Vladimir Menshakov, Battle Tanks Team",
+   "klangfabrik",
+   "suonho",
+   "the authors of the FlightGear MiG-21bis",
+   "the authors of the FlightGear R44, explosion by BaBoOn"
+  ],
+  "license": "GPL-3.0-or-later",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY-4.0",
+   "GPL-2.0-or-later",
+   "GPL-3.0-or-later"
+  ],
+  "method": "recorded",
+  "tag": "Machine gun",
+  "tags": [
+   "Machine gun"
+  ]
+ },
+ {
+  "id": "amb_night",
+  "file": "amb_night.mp3",
+  "kind": "ambience",
+  "loop": true,
+  "dur": 24.88,
+  "takes": 1,
+  "lufs": -27.0,
+  "peak": -13.4,
+  "bytes": 498720,
+  "source": [
+   "CDDA sound pack: weather_cloudy_autumn.ogg <https://freesound.org/s/128940/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "Crickets (close recording) <https://freesound.org/s/476672/>",
+   "Crickets chirping at night <https://soundbible.com/2083-Crickets-Chirping-At-Night.html>"
+  ],
+  "author": [
+   "Apostolinkyyti",
+   "Lisa Redfern",
+   "Oculus VR, LLC",
+   "felix.blume"
+  ],
+  "license": "CC-BY-4.0",
+  "inputs": [
+   "Public domain",
+   "CC0-1.0",
+   "CC-BY-4.0"
+  ],
+  "method": "recorded",
+  "tag": "Cricket",
+  "tags": [
+   "Cricket"
+  ]
+ },
+ {
+  "id": "sandstorm_loop",
+  "file": "sandstorm_loop.mp3",
+  "kind": "ambience",
+  "loop": true,
+  "dur": 19.491,
+  "takes": 1,
+  "lufs": -20.0,
+  "peak": -7.9,
+  "bytes": 391200,
+  "source": [
+   "Lugaru <https://gitlab.com/osslugaru/lugaru>",
+   "CDDA sound pack: WEATHER_SNOWSTORM.ogg <https://freesound.org/s/473815/>",
+   "CDDA sound pack: walk_dirt_1.ogg <https://freesound.org/s/477396/>",
+   "CDDA sound pack: walk_dirt_2.ogg <https://freesound.org/s/477395/>",
+   "CDDA sound pack: walk_dirt_3.ogg <https://freesound.org/s/477394/>",
+   "CDDA sound pack: walk_dirt_4.ogg <https://freesound.org/s/477392/>",
+   "CDDA sound pack: walk_dirt_5.ogg <https://freesound.org/s/477391/>",
+   "CDDA sound pack: walk_dirt_6.ogg <https://freesound.org/s/477390/>",
+   "CDDA sound pack: walk_t_gravel_1.ogg <https://freesound.org/s/384871/>",
+   "CDDA sound pack: walk_t_gravel_10.ogg <https://freesound.org/s/384880/>",
+   "CDDA sound pack: walk_t_gravel_2.ogg <https://freesound.org/s/384872/>",
+   "CDDA sound pack: walk_t_gravel_3.ogg <https://freesound.org/s/384873/>",
+   "CDDA sound pack: walk_t_gravel_4.ogg <https://freesound.org/s/384874/>",
+   "CDDA sound pack: walk_t_gravel_5.ogg <https://freesound.org/s/384875/>",
+   "CDDA sound pack: walk_t_gravel_6.ogg <https://freesound.org/s/384876/>",
+   "CDDA sound pack: walk_t_gravel_7.ogg <https://freesound.org/s/384877/>",
+   "CDDA sound pack: walk_t_gravel_8.ogg <https://freesound.org/s/384878/>",
+   "CDDA sound pack: walk_t_gravel_9.ogg <https://freesound.org/s/384879/>",
+   "Oculus Audio Pack 01 <https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/>",
+   "100 CC0 metal and wood SFX <https://opengameart.org/users/rubberduck>",
+   "75 CC0 breaking / falling / hit SFX <https://opengameart.org/users/rubberduck>"
+  ],
+  "author": [
+   "Oculus VR, LLC",
+   "Wolfire Games (http://www.wolfire.com)",
+   "ali-6868",
+   "guyburns",
+   "nuFF3",
+   "rubberduck (OpenGameArt)"
+  ],
+  "license": "CC-BY-SA-3.0",
+  "inputs": [
+   "CC0-1.0",
+   "CC-BY",
+   "CC-BY-4.0",
+   "CC-BY-SA-3.0"
+  ],
+  "method": "recorded",
+  "tag": "Waves, surf",
+  "tags": [
+   "Waves, surf"
+  ]
+ }
+]

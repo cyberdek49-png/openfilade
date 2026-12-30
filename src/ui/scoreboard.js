@@ -1,0 +1,26 @@
+// Table of all players (key O, button PLAYERS): grouped by side, with what each has done and how good his line is. Esc or the same key closes it. Sorted by kills.
+//   latency from game.net.pings?.[player] (ms) or player.ping; bots show the name of their general instead (players[].ai)
+import { addCss } from './style.js';
+import { el, txt, cls, show, btn, esc } from './dom.js';
+import { icon } from './icons.js';
+import { t, num, clock } from './text.js';
+import { SIDE } from './style.js';
+
+const CSS = `
+.sb{position:absolute;inset:0;margin:auto;height:fit-content;width:92rem;max-width:calc(100% - 4rem);max-height:calc(100% - 16rem);display:flex;flex-direction:column;padding:1.6rem 1.8rem 1.7rem;z-index:20;background:rgba(12,11,10,.93)!important;animation:h-in .14s;pointer-events:auto}
+.sb-h{display:flex;align-items:baseline;gap:1.4rem;margin-bottom:1.1rem;flex:none}.sb-h h2{margin:0;font-size:1.8rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase}.sb-h span{font-size:1.3rem;color:#a6a8ac}.sb-h b{margin-left:auto;font-size:1.6rem;font-weight:500}.sb-h .x{align-self:center;width:2.8rem;height:2.8rem;display:grid!important;place-items:center;color:#a6a8ac}.sb-h .x:hover{color:#fff}
+.sb-s{overflow-y:auto;min-height:0}.sb table{width:100%;border-collapse:collapse;font-size:1.4rem;table-layout:fixed}.sb th{padding:.5rem .8rem;font-size:var(--t3);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#96979c;text-align:right;white-space:nowrap}.sb th:first-child{text-align:left;width:33%}.sb td{padding:.75rem .8rem;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid rgba(222,222,212,.1)}.sb td:first-child{text-align:left}
+.sb tr.tm td{padding:1.1rem .8rem .55rem;border-top:0;font-size:var(--t4);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#c6c7c6}.sb tr.tm b{font-size:1.5rem;font-weight:550;letter-spacing:0;color:#fff;margin-left:.8rem}.sb tr.me td{background:rgba(222,222,212,.09)}.sb tr.out td{color:#6b6d72}.sb .pn{display:flex;align-items:center;gap:.9rem;min-width:0}.sb .pn s{width:1.05rem;height:1.05rem;flex:none;transform:rotate(45deg) scale(.78)}.sb .pn span{overflow:hidden;text-overflow:ellipsis}.sb .pn em{font-style:normal;font-size:var(--t4);color:#8d8f94}
+.sb .pg3{display:inline-flex;align-items:flex-end;gap:.22rem;height:1.3rem;margin-right:.7rem;vertical-align:-.1rem}.sb .pg3 i{width:.32rem;background:rgba(222,222,212,.22)}.sb .pg3 i.f{background:var(--ok)}.sb .pg3.m i.f{background:var(--amb)}.sb .pg3.b i.f{background:var(--foe)}
+`;
+const COLS = ['kills', 'lost', 'veh', 'bases', 'supply', 'ping'], bars = ms => { const n = ms < 60 ? 4 : ms < 120 ? 3 : ms < 220 ? 2 : 1; return `<span class="pg3 ${n > 2 ? '' : n > 1 ? 'm' : 'b'}">${[.4, .65, .95, 1.3].map((h, i) => `<i class="${i < n ? 'f' : ''}" style="height:${h}rem"></i>`).join('')}</span>${Math.round(ms)}`; };
+export class ScoreBoard {
+  constructor(h) { addCss('scoreboard', CSS, '.hud'); this.h = h; const B = this.el = el('div', 'sb of-pan2 hit', h.root, `<div class="sb-h"><h2>${t('hud.players')}</h2><span></span><b></b></div><div class="sb-s"><table></table></div>`); btn('x', B.firstChild, icon('close'), () => this.toggle(false)); [, this.sub, this.time] = B.firstChild.children; this.tb = B.querySelector('table'); show(B, false); this.open = false; this.t = 0; }
+  toggle(v = !this.open) { this.open = v; show(this.el, v); this.h.sound('tab'); this.t = 0; }
+  shut() { if (!this.open) return false; this.toggle(false); return true; }
+  update(now) {
+    if (!this.open || now < this.t) return; this.t = now + .5; const h = this.h, w = h.w, N = h.game.net; txt(this.time, clock(w.tick / 20)); txt(this.sub, t('mode.' + w.rules.mode) === 'mode.' + w.rules.mode ? '' : t('mode.' + w.rules.mode)); let o = `<tr>${['player', ...COLS].map(c => `<th>${t('sb.' + c)}</th>`).join('')}</tr>`; const teams = w.teams.slice().sort((a, b) => (b.i === h.team) - (a.i === h.team) || a.i - b.i), conq = w.rules.mode === 'conquest' || w.rules.mode === 'front';
+    for (const T of teams) { const f = (w.game?.flags || []).filter(x => x.owner === T.i).length; o += `<tr class="tm"><td colspan="${COLS.length + 1}"><span style="color:${h.teamColor(T.i)}">${h.spec ? esc(h.sideName(T.i)) : T.i === h.team ? t('sb.us') : t('sb.them')}</span>${conq ? `<b>${num(Math.max(0, Math.ceil(T.tickets)))}</b>` : ''}${(w.game?.flags || []).length ? `<b>${f}</b> ${t(f === 1 ? 'sb.flag' : 'sb.flags')}` : ''}</td></tr>`; for (const P of T.players.map(i => w.players[i]).sort((a, b) => b.stat.kills - a.stat.kills)) { const s = P.stat, bot = !!P.ai, ms = N?.pings?.[P.i] ?? P.ping, see = P.team === h.team || !h.live; o += `<tr class="${P.i === h.me ? 'me' : ''}${P.out || P.disc_ ? ' out' : ''}"><td><div class="pn"><s style="background:${h.playerColor(P)}"></s><span>${esc(P.name)}</span><em style="color:${SIDE[P.faction]}">${t('side.' + P.faction)}</em></div></td><td>${num(s.kills)}</td><td>${num(s.lost)}</td><td>${s.veh || 0} / ${s.vehLost || 0}</td><td>${s.bases || 0}</td><td>${see ? num(P.supply) : '\u2013'}</td><td>${P.out ? t('sb.out') : bot ? t('sb.bot') : P.i === h.me && !N ? '\u2013' : ms === undefined ? '\u2013' : bars(ms)}</td></tr>`; } }
+    if (this.o !== o) { this.o = o; this.tb.innerHTML = o; } cls(this.el, 'net', !!N);
+  }
+}

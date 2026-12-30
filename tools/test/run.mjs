@@ -1,0 +1,8 @@
+// All tests: node tools/test/run.mjs [names] [-j 2]      A test is a file tools/test/<name>.test.mjs that ends with "n ok, 0 failed" or leaves with an error.
+import { readdirSync } from 'node:fs'; import { spawn } from 'node:child_process'; import { dirname, join } from 'node:path'; import { fileURLToPath } from 'node:url';
+const dir = dirname(fileURLToPath(import.meta.url)), A = process.argv.slice(2), ji = A.indexOf('-j'), jobs = ji >= 0 ? +A.splice(ji, 2)[1] : 2, all = readdirSync(dir).filter(f => f.endsWith('.test.mjs')).map(f => f.slice(0, -9)).sort(), list = A.length ? all.filter(n => A.some(a => n.includes(a))) : all;
+const run = name => new Promise(done => {
+  const t = Date.now(), p = spawn(process.execPath, [join(dir, name + '.test.mjs')], { stdio: ['ignore', 'pipe', 'pipe'] }), kill = setTimeout(() => p.kill('SIGKILL'), 20 * 60e3); let out = ''; p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
+  p.on('close', code => { clearTimeout(kill); const m = [...out.matchAll(/(\d+) ok, (\d+) failed/g)].pop(), bad = code !== 0 || (m && +m[2] > 0); console.log(`${bad ? 'FAILED' : 'ok    '} ${name.padEnd(12)} ${m ? m[0] : code === 0 ? 'passed' : 'left with ' + code}  ${((Date.now() - t) / 1000).toFixed(0)} s`); if (bad) console.log(out.split('\n').filter(l => /fail|error|bad|not ok|✗/i.test(l)).slice(0, 12).map(l => '       ' + l.slice(0, 220)).join('\n') || out.slice(-1500)); done(!bad); });
+});
+let i = 0, bad = 0; await Promise.all(Array.from({ length: Math.max(1, jobs) }, async () => { while (i < list.length) if (!await run(list[i++])) bad++; })); console.log(bad ? `${bad} of ${list.length} tests failed` : `all ${list.length} tests passed`); process.exit(bad ? 1 : 0);

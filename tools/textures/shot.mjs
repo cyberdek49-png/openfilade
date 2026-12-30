@@ -1,0 +1,5 @@
+// The game's own map viewer with the finished textures (view.html sets the base path, so assets/tex is found).
+// node tools/textures/shot.mjs out.jpg '{"map":{"theme":"autumn"},"w":960,"h":540}' '[{"at":"town","span":60}]' [cols]
+import { startServer } from '../lib/server.mjs'; import { openPage } from '../lib/browser.mjs'; import { createCanvasMontage } from '../lib/montage.mjs';
+const [out, cfg = '{}', views = '[{"span":80}]', cols = '1'] = process.argv.slice(2), c = JSON.parse(cfg), { srv, url } = await startServer(0), { browser, page } = await openPage(`${url}/tools/textures/view.html?v=${c.viewer || 'map'}#${encodeURIComponent(cfg)}`, { width: c.w || 1280, height: c.h || 720 });
+try { await page.waitForFunction('window.__ready||window.__fail', null, { timeout: 170000 }); const f = await page.evaluate('window.__fail'); if (f) throw new Error(f); const s = []; for (const v of JSON.parse(views)) s.push(await page.evaluate(v => window.__view(v), v)); await createCanvasMontage(page, s, +cols, out); console.log(out); } finally { await browser.close(); srv.close(); }
