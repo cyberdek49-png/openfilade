@@ -20,7 +20,7 @@ You give the orders. Your men are the ones who have to carry them out. Every sol
 <td><a href="docs/media/storm.webp"><img src="docs/media/storm_s.webp" alt="A wall of fire across a desert plain, infantry in front of it"></a><br><b>Bring the rain.</b><br>Mortars, howitzers, rocket launchers, jets, gunships, fire bombs and one missile silo. Craters stay. Woods burn.</td>
 </tr>
 <tr>
-<td><a href="docs/media/drone.webp"><img src="docs/media/drone_s.webp" alt="View through the goggles of an FPV drone, a tank behind a house"></a><br><b>Fly it yourself.</b><br>Drones find their targets on their own. From version 0.3 on you can also put on the goggles and steer one onto the engine deck by hand.</td>
+<td><a href="docs/media/drone.webp"><img src="docs/media/drone_s.webp" alt="View through the goggles of an FPV drone, a tank behind a house"></a><br><b>Fly it yourself.</b><br>Let the drones hunt on their own, or put on the goggles and steer one onto the engine deck by hand.</td>
 <td><a href="docs/media/medic.webp"><img src="docs/media/medic_s.webp" alt="A medic kneels beside a wounded man in the snow"></a><br><b>Nobody gets left behind.</b><br>Every man is hit, bleeds and calls for help on his own. Comrades drag him into cover, a medic works on him, an ambulance takes him to a bed.</td>
 </tr>
 </table>
@@ -74,7 +74,7 @@ Open http://localhost:8080. Now open `src/sim/data/units.js`, find `'leopard2'`,
 ## What is not good yet
 
 This is version 0.2 and it is honest about it:
-- Two things you see in the trailer come with version 0.3 and are not in the game yet: the drone you fly yourself and the view through the rifle scope.
+- Two things in the trailer come with version 0.3 and are not in the game yet: the view through a rifle scope and the thermal picture.
 - It was built on a machine without a graphics card. How many frames a second it makes on yours is something we do not know: [tell us](https://github.com/cyberdek49-png/openfilade/issues/new?title=Frames%20per%20second%20on%20...&body=Graphics%20card%3A%0AScreen%20size%3A%0AQuality%20setting%20(Options%20%3E%20Picture)%3A%0AFrames%20per%20second%20at%20the%20start%20%2F%20in%20a%20big%20fight%3A). There are lower levels under *Options > Picture*.
 - Firefox and Safari have hardly been tried.
 - The generals can be beaten by a fast rush.
