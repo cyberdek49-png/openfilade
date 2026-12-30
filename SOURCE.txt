@@ -2,7 +2,7 @@ OpenFilade is free software: GNU General Public License, version 3 or (at your o
 
 You are looking at the built game: game.js and the worker files are bundled and minified. The complete source code
 (everything needed to change and rebuild it: src/, tools/, server/, assets/, docs/) belongs to it, and whoever hands
-out this build must offer it to you as well. Ask the person or site you got the game from for the OpenFilade repository.
+out this build must offer it to you as well. It is here:   https://github.com/cyberdek49-png/openfilade
 
 Rebuild:   npm install && npm run build      -> dist/
 Contains:  three.js (MIT licence, https://threejs.org), Inter (SIL Open Font License 1.1)

@@ -5,6 +5,9 @@
   "type": "module",
   "license": "GPL-3.0-or-later",
   "private": false,
+  "homepage": "https://cyberdek49-png.github.io/openfilade/",
+  "repository": { "type": "git", "url": "git+https://github.com/cyberdek49-png/openfilade.git" },
+  "bugs": "https://github.com/cyberdek49-png/openfilade/issues",
   "scripts": {
     "dev": "node tools/serve.mjs",
     "build": "node tools/build.mjs",
