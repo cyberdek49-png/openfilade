@@ -8,12 +8,12 @@ You need [Node.js](https://nodejs.org) 20 or newer, a browser and a text editor.
 
 ```bash
 git clone https://github.com/cyberdek49-png/openfilade
-cd openfilade
+cd openfilade/game
 npm install
 npm run dev
 ```
 
-Open http://localhost:8080. For trying things out take **Sandbox** in the menu: everything is free, everything is ready at once, and you can place any unit of any side where you point.
+All paths on this page start in the folder `game`. Open http://localhost:8080. For trying things out take **Sandbox** in the menu: everything is free, everything is ready at once, and you can place any unit of any side where you point.
 
 ## 1. A Leopard that does 50 (two minutes)
 

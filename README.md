@@ -47,20 +47,20 @@ What there is:
 - villages, towns, farmland, rivers, tower blocks, old towns and desert ruins, in autumn, winter, summer and desert, by day or at dusk; the maps are generated, and there is a map editor
 - saved battles, recordings of every battle, English, German and Chinese
 
-**With friends:** the online battle runs through a small relay that one of you starts: `npm run build`, then `npm run relay`. Everybody opens the address it prints. Direct battles from browser to browser, without any server, come with the next version.
+**With friends:** for now the online battle runs through a small relay that one of you starts on his computer (in the folder `game`: `npm run build`, then `npm run relay`); everybody opens the address it prints. Being built right now: open lobbies with chat, from browser to browser, without a server and free for everybody.
 
 ## Change it
 
 ```bash
 git clone https://github.com/cyberdek49-png/openfilade
-cd openfilade
+cd openfilade/game
 npm install
 npm run dev
 ```
 
-Open http://localhost:8080. Now open `src/sim/data/units.js`, find `'leopard2'`, make `v: 5.6` into `v: 16`, reload the page. Your Leopards now drive 50 km/h across the field instead of 18. That is all there is to it: plain JavaScript, no build step while you work, no engine, no editor to install.
+Open http://localhost:8080. Now open `game/src/sim/data/units.js`, find `'leopard2'`, make `v: 5.6` into `v: 16`, reload the page. Your Leopards now drive 50 km/h across the field instead of 18. That is all there is to it: plain JavaScript, no build step while you work, no engine, no editor to install.
 
-| I want to … | Look here |
+| I want to … | Look here, in the folder `game` |
 |---|---|
 | change speeds, prices, guns, squads | `src/sim/data/units.js`, `src/sim/data/weapons.js` |
 | write my own general and let him fight ours | `src/ai/styles.js`, then `node tools/watch_ai.mjs`: a battle without a picture, many times faster than real time |
@@ -69,7 +69,7 @@ Open http://localhost:8080. Now open `src/sim/data/units.js`, find `'leopard2'`,
 | make a new kind of map | `src/sim/mapgen.js` |
 | translate it | copy `src/ui/lang-de.js` |
 
-**[docs/MODDING.md](docs/MODDING.md)** goes through it step by step. It includes a general in four lines who overruns ours within a quarter of an hour, and sometimes himself. **[CONTRIBUTING.md](CONTRIBUTING.md)** lists good first jobs and how a change gets in.
+**[docs/MODDING.md](docs/MODDING.md)** goes through it step by step. It includes a general in four lines who overruns ours within a quarter of an hour, and sometimes himself. **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)** lists good first jobs and how a change gets in.
 
 ## What is not good yet
 
@@ -83,7 +83,7 @@ This is version 0.2 and it is honest about it:
 
 ## What is where
 
-| Folder | Content |
+| Folder in `game` | Content |
 |---|---|
 | `src/sim` | the battle: 20 fixed ticks a second, no drawing, the same result on every computer |
 | `src/ai` | the computer generals |
@@ -92,12 +92,12 @@ This is version 0.2 and it is honest about it:
 | `src/ui` | menus, screens, input |
 | `src/net`, `server` | online battles in lockstep, recordings |
 | `tools` | development server, build, tests, workshops for textures, effects and sound |
-| `docs/design` | how it all fits together |
+| `../docs/design` | how it all fits together |
 
-Tests: `npm test` runs all of them, `node tools/test/run.mjs drills nav` only these two.
+Tests, in the folder `game`: `npm test` runs all of them, `node tools/test/run.mjs drills nav` only these two. What has changed: [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Licence and credits
 
-GPL-3.0-or-later: play it, change it, pass it on, and leave it free. Recordings, fonts and movements that come from others are listed in [CREDITS.md](CREDITS.md) with author and licence.
+GPL-3.0-or-later: play it, change it, pass it on, and leave it free. Recordings, fonts and movements that come from others are listed in [CREDITS.md](game/CREDITS.md) with author and licence.
 
 OpenFilade is an independent project. It has nothing to do with the commercial game Defilade or its developer and contains none of its code, pictures, sounds or texts. Weapon and vehicle names only describe what is shown; no manufacturer is involved. The trailer shows the game's own graphics; most of its shots are staged and use film cameras that the game does not have. The program was written with Claude Code.

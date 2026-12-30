@@ -7,13 +7,13 @@ You need nobody's permission to change this game, and you do not have to be a pr
 - **Tell us how it runs.** The game was built on a machine without a graphics card. Card, screen size, quality setting and frames a second, at the start and in a big fight: that is worth more to us than praise. [Write it here.](https://github.com/cyberdek49-png/openfilade/issues/new)
 - **Tell us what broke.** What did you do, what happened, which browser. If you can, save the battle and attach the exported file: a saved battle runs exactly the same on our side.
 - **Tell us what is too strong.** Balance is made of numbers in two files, and nobody has played as many battles as all of you together will.
-- **Translate it.** One text file, see [docs/MODDING.md](docs/MODDING.md#6-a-language).
+- **Translate it.** One text file, see [MODDING.md](MODDING.md#6-a-language).
 
 ## Good first jobs
 
-| Job | Where |
+| Job | Where, in the folder `game` |
 |---|---|
-| Our generals can lose to a plain rush in a quarter of an hour ([try it](docs/MODDING.md#2-a-general-of-your-own-ten-minutes)). Teach them to hold. | `src/ai/base.js`, `src/ai/war.js` |
+| Our generals can lose to a plain rush in a quarter of an hour ([try it](MODDING.md#2-a-general-of-your-own-ten-minutes)). Teach them to hold. | `src/ai/base.js`, `src/ai/war.js` |
 | Lessons for research, medics, artillery and air strikes are missing. | `src/ui/lesson.js`, `src/sim/modes/tutorial.js` |
 | Inside the goggles of a drone you hear nothing special: motor, static, the release of the load. | `src/audio/` |
 | Propellers are drawn as sharp blades in every picture. | `src/render/vehicles.js` |
@@ -23,7 +23,7 @@ You need nobody's permission to change this game, and you do not have to be a pr
 
 ## How a change gets in
 
-1. Fork, branch, change. [docs/MODDING.md](docs/MODDING.md) gets you going, [docs/design/architecture.md](docs/design/architecture.md) explains how it fits together.
+1. Fork, branch, change. [MODDING.md](MODDING.md) gets you going, [design/architecture.md](design/architecture.md) explains how it fits together.
 2. Run the tests that belong to what you touched: `node tools/test/run.mjs orders vehicles`. If you repaired a fault, add a check that fails without your repair.
 3. If it can be seen, add a picture, before and after.
 4. Open a pull request and say what a player notices.
