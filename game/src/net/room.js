@@ -138,8 +138,13 @@ export class RoomNet extends Net {
 
   // --- the games of the others ----------------------------------------------------------------------------------------
   *all() { if (this.space) for (const k of this.space.known.values()) if (Array.isArray(k.of)) for (const o of k.of.slice(0, 4)) { const A = read(o, k.peer); if (A) yield A; } }
-  // Where a game is now: after its host has gone it may have moved on to another page
-  best(w) { let b = null; for (const A of this.all()) if (A.w === w && (!b || A.epoch > b.epoch || A.epoch === b.epoch && A.sign < b.sign)) b = A; return b; }
+  // Where a game is now: after its host has gone it may have moved on to another page. In a game this page is in itself only those count who are in it too, a stranger could show any advert
+  best(w) { const T = this.target, own = T?.w === w && this.room ? new Set([...this.room.guests.map(g => g.p), this.post?.peer]) : null; let b = null; for (const A of this.all()) if (A.w === w && (!own || own.has(A.peer)) && (!b || A.epoch > b.epoch || A.epoch === b.epoch && A.sign < b.sign)) b = A; return b; }
+  // Who else says that he goes on with a game of this page? Only somebody who is in it can, and only if no more than half of all who are still there are connected to this page: as long as they are, nobody has had to take over, whatever he shows
+  rival(n) {
+    const R = n.room, now = SYS.now(), F = R ? [...(R.battle ? R.battle.M : R.guests).values()] : [], L = [...this.all()].filter(A => A.w === n.w && A.sign !== n.sign), K = new Set([...n.post.keys.values()].map(k => k.peer)), says = new Set(L.map(A => A.peer)); let my = 1; for (const g of F) if (g.c && !g.c.conn.local && now - g.c.conn.seen < (R.battle ? 4500 : 9000)) my++;
+    if (!L.length || my * 2 > F.filter(g => { const p = n.post.keys.get(g.id)?.peer; return g.c?.conn.local || p && (this.space.has(p) || says.has(p)); }).length) return null; for (const A of L) if (K.has(A.peer) && (A.epoch > n.epoch || A.epoch === n.epoch && A.sign < n.sign)) return A; return null;
+  }
   seek(id) { const code = String(id).trim().toUpperCase(); for (const A of this.all()) if (A.sign === id || A.x === print(code + A.w, 8)) return this.best(A.w); return null; }
   look() {
     if (!this.space) return; const L = [], h = (this.watch || '').toLowerCase(), own = this.nests.map(n => n.w); let N = this.newest; for (const A of this.all()) { if (order(A.version, N || this.version) > 0 && /^\d/.test(this.version)) N = bare(A.version); if (!A.open || own.includes(A.w) || h && !A.name.toLowerCase().startsWith(h) || this.best(A.w)?.sign !== A.sign) continue; L.push({ id: A.sign, name: A.name, mode: A.mode, map: A.map, taken: A.taken, seats: A.seats, bots: A.bots, phase: A.phase, lock: A.lock, version: A.version, ping: 0 }); }
@@ -189,7 +194,7 @@ export class RoomNet extends Net {
     N.hub.inherit({ me, room: { ...R, setup: structuredClone(R.setup) }, version: this.version, pass, battle, people: battle ? R.guests : here }); this.advertise(); this.tries = 0; this.set('connecting'); this.open(); this.trace('goes on with the hub of this game'); this.log?.('goes on with the hub of ' + T.w);
   }
   // Another page goes on with a game this page knows: guests go there, and a host who was cut off for a while finds that he has been replaced
-  moved() { for (const n of this.nests.slice()) { const A = this.best(n.w); if (!A || A.epoch < n.epoch || A.epoch === n.epoch && A.sign > n.sign) continue; this.nests.splice(this.nests.indexOf(n), 1); if (this.target?.nest === n) { this.target = { w: n.w }; if (this.session && !this.session.solo) this.session.offline = true; } n.stop(); this.advertise(); } const T = this.target; if (T && !T.nest && this.line === 'connecting' && !this.sock && this.wanted && this.best(T.w)) { SYS.stop(this.timer); this.tries = 0; this.open(); } }
+  moved() { for (const n of this.nests.slice()) { if (!this.rival(n)) continue; this.nests.splice(this.nests.indexOf(n), 1); if (this.target?.nest === n) { this.target = { w: n.w }; if (this.session && !this.session.solo) this.session.offline = true; } n.stop(); this.advertise(); } const T = this.target; if (T && !T.nest && this.line === 'connecting' && !this.sock && this.wanted && this.best(T.w)) { SYS.stop(this.timer); this.tries = 0; this.open(); } }
 
   // --- a battle that goes on without this page: the seat is kept, a fresh page finds it by what the old one has written down ----------------
   begin(m) { this.again = false; if (this.target && !this.target.nest) this.target = { w: this.target.w }; if (m.me >= 0 && this.keen?.w !== this.target?.w) this.keen = { w: this.target?.w, until: SYS.now() + 60e3, n: 0, next: 0 }; super.begin(m); this.pool?.stop(true); if (m.me >= 0) { this.told = { w: this.target?.w, code: m.code, mode: m.opt?.rules?.mode === 'front' ? 'front' : this.room?.setup?.mode || 'skirmish', map: this.room?.map || '' }; this.note(); } }

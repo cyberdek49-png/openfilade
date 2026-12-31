@@ -30,7 +30,7 @@ async function pack(d) { const k = typeof d === 'string' ? 's' : d instanceof Ui
 async function unpack(u) { const k = String.fromCharCode(u[0]); let b = u.subarray(2); if (u[1]) { if (!globalThis.DecompressionStream) throw new Error('no gzip'); b = await pipe(b, new DecompressionStream('gzip')); } return k === 's' ? td.decode(b) : k === 'b' ? b.slice() : JSON.parse(td.decode(b), bytesIn); }
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 // A file or a text code may come from anybody, and the pages show the names that stand in it: no text of it may be more than a text. A state of a battle (bytes) is looked at when it is opened (sim/save.js)
-const calm = v => { if (typeof v === 'string') return /[<>]/.test(v) ? v.replace(/</g, '\u2039').replace(/>/g, '\u203a') : v; if (!v || typeof v !== 'object' || ArrayBuffer.isView(v) || v instanceof ArrayBuffer) return v; for (const k of Object.keys(v)) { const a = v[k], b = calm(a); if (a !== b) v[k] = b; } return v; };
+const calm = v => { if (typeof v === 'string') return /[<>]/.test(v) ? v.replace(/</g, '\u2039').replace(/>/g, '\u203a') : v; if (!v || typeof v !== 'object' || ArrayBuffer.isView(v) || v instanceof ArrayBuffer) return v; for (const k of Object.keys(v)) { if (/[<>]|^(__proto__|constructor|prototype)$/.test(k)) { delete v[k]; continue; } const a = v[k], b = calm(a); if (a !== b) v[k] = b; } return v; };
 const wait = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 
 // --- three places to keep things, one interface: heads() get(id) put(head, bytes | null) del(id)

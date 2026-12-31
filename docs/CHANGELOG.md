@@ -2,6 +2,11 @@
 
 Newest version first. Battles saved with an older version open in every newer one.
 
+## 0.4.5 - 31 December 2026
+- **Security: nobody can take a lobby or a battle away from its people any more.** When a host goes, the game moves to the page of another player, and a notice says where it is now. That notice was believed whoever had written it, so a changed game could write one for a battle it had nothing to do with, and everybody in it lost his line. Now only somebody who is in the game can say so, and only when no more than half of the others still reach their host. It was in every version with public lobbies.
+- **Security: the check of saved battles in 0.4.4 could be got round** by spelling a name in another way. Then a battle from a stranger could change what all parts of the page have in common. The names are looked at after reading now, however they are spelled.
+- `tools/test/foreign.test.mjs` and `tools/test/roomlab.test.mjs` (parts `strange` and `thief`) try both.
+
 ## 0.4.4 - 31 December 2026
 - **Security: a changed game can no longer run a script in your page.** The names of flags and of crews were put into the page as HTML. In a normal game they are letters, but whoever joined the battle of a changed game, or opened a saved battle from a stranger, took them over as they came. Now the pages write names as text, everything a host sends goes through `src/net/tame.js` first, and saved battles, replays and text codes are cleaned when they are opened. All versions before this one had the hole. We know of nobody who has used it.
 - **A battle no longer waits for somebody who has long been ready.** If the line of a guest broke while his battlefield was loading and came back in exactly the wrong moment, nobody heard that he was ready, and everybody waited up to ten minutes. Now he says it again.
