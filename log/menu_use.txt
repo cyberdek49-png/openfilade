@@ -1,0 +1,8 @@
+found by players  67.1 s
+    42 windows, every piece of advice in each
+advice  57.9 s
+    628 controls pressed, 35 small windows looked at
+  FAILED 20 controls do nothing: campaign: "Branhain", campaign: "Zellice", campaign: "Wolmberg", campaign: "Moravdorf", campaign: "Haskbrook", campaign: "Grunow", campaign: "Garnwald", campaign: "Lindfurt", campaign: "Stolau", campaign: "Sarnhain", campaign: "Kremried", campaign: "Ulmdorf", campaign: "Falkhof", campaign: "Dravfeld", library replay: "Open a file", saves: "Open a file", edit faults: "Ganze Karte", edit faults: "Messblatt", report: "Zeit", report plans: "Zeit"
+every control  413.3 s
+keyboard  24.5 s
+1 FAILED, 578 s

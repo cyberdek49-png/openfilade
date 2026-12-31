@@ -1,0 +1,6 @@
+  FAILED 1280x720 en settings keys: shortened .k "Sticks of the gamepad"
+look 1280x720 en  1032.5 s
+  FAILED 1280x720 de single: controls on top of each other .mi.f "Zurück" / .ent.f "TruppsWenige ausgesu"
+  FAILED 1280x720 de side skirmish: shortened .d "3 Flaggen: Wer mehr hält, nimmt de"
+  FAILED 1280x720 de side sandbox: shortened .d "Niemand, Ziele, die zurückschießen"
+  FAILED 1280x720 de side front: shortened .d "Der Verteidiger wartet in Stellung"
