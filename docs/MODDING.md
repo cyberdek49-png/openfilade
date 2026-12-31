@@ -1,6 +1,6 @@
 # Change it
 
-OpenFilade is plain JavaScript. While you work on it there is no build step: change a file, reload the page, there it is. Every step on this page was carried out as it stands here.
+OpenFilade is plain JavaScript. While you work on it there is no build step: change a file, reload the page, there it is. Every step on this page was carried out on a fresh copy of the repository, except the download of Playwright's own browser in step 5.
 
 ## Run it from source
 
@@ -49,15 +49,15 @@ Now let him fight. This runs the whole battle without a picture, many times fast
 node tools/watch_ai.mjs --size small --seed 3 --a west:berserk:100 --b east:gambit:100 --min 15 --quiet
 ```
 
-The war is over within a quarter of an hour, and he has won it. With `--seed 4` he runs himself to death. So there is something to do: for you, and for our Gambit, who should not lose to four lines of text.
+The war is over within a quarter of an hour, and he has won it. With `--seed 4` he has lost every flag by then. So there is something to do: for you, and for our Gambit, who should not lose to four lines of text.
 
-To meet him yourself, add `'berserk'` to `GENERALS` in `src/ui/modes-def.js` and give him words in `src/ui/text-menu.js`, next to `'gen.gambit'`:
+To meet him yourself, add `'berserk'` to `GENERALS` in `src/ui/modes-def.js`, somewhere in front of `'random'`, and give him words in `src/ui/text-menu.js`, next to `'gen.gambit'`:
 
 ```js
 'gen.berserk': 'Berserk', 'gen.berserk.how': 'attacks, then attacks again', 'gen.berserk.t': 'Forward', 'gen.berserk.d': 'No trenches, no waiting, no plan B.',
 ```
 
-He now sits in the menu among the others. How the generals think, file by file, with everything that was measured: [design/ai-notes.md](design/ai-notes.md).
+He now sits in the menu among the others: Skirmish, a map, **Seats**. How the generals think, file by file, with everything that was measured: [design/ai-notes.md](design/ai-notes.md).
 
 ## 3. A bigger bang
 
@@ -111,7 +111,7 @@ node tools/test/run.mjs orders vehicles
 npm test
 ```
 
-The first line runs two test files, the second all of them. Those that open a page (`input`, `hud`, `menu`, `lessons`, `page`) need Playwright, see above.
+The first line runs two test files, the second all of them. With a Leopard that does 50 three checks complain: that is what they are for. Those that open a page (`input`, `hud`, `menu`, `lessons`, `page`) need Playwright, see above.
 
 ## Pass your version on
 

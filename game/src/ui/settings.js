@@ -9,6 +9,7 @@
 //   settings.cam                       live plain object for src/ui/camera.js: { reduced, shake, pan, zoom, edge, push, zoomTo }, hand it over once
 //   new Keys(settings)                 the key table of src/ui/keys.js stores its changes here too (name 'keys')
 // Values: percentages are 0..100, factors are 1 = normal. The table SCHEMA below is the list of everything that exists.
+import { LANGS } from './lang.js';
 import { COL, HEX, PCOL, setScale } from './style.js';
 
 // kind: pick (one of values) | bar (min..max in steps) | flag (on / off) | text. tab = page of the settings screen, now = takes effect without a restart of the battle.
@@ -54,7 +55,7 @@ export const SCHEMA = [
   D('pad', 'keys', 'flag', true),
   D('padsens', 'keys', 'bar', 50, { min: 0, max: 100, step: 5 }),
   // game
-  D('lang', 'game', 'pick', 'en', { values: ['en', 'de', 'zh'] }),
+  D('lang', 'game', 'pick', 'en', { values: Object.keys(LANGS) }),
   D('name', 'game', 'text', '', { max: 20 }),
   D('hud', 'game', 'pick', 1, { values: [.8, .9, 1, 1.1, 1.2, 1.3, 1.4] }),
   D('palette', 'game', 'pick', 'normal', { values: ['normal', 'deutan', 'protan', 'tritan'] }),
