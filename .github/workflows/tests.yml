@@ -1,10 +1,10 @@
 # All tests of the game, after every change on main and for everybody who sends one in. Six computers at once, each with a part of them.
-# How main stands lies in the branch "tests", with everything that a failed test has said.
+# How main stands lies in the branch "tests", with everything that a failed test has said. The branch "next", where the coming version is put together, is tested in the same way and has "tests-next".
 name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, next]
     paths: ['game/**', '.github/workflows/tests.yml']
   pull_request:
     paths: ['game/**', '.github/workflows/tests.yml']
@@ -45,6 +45,7 @@ jobs:
             npm ci --no-audit --no-fund
             npm install --no-save --no-audit --no-fund playwright@1.63.0
             npx playwright install --with-deps chromium
+            sudo apt-get install -y --no-install-recommends gjs libjavascriptcoregtk-4.0-bin
           } > "$RUNNER_TEMP/setup.txt" 2>&1 || { tail -40 "$RUNNER_TEMP/setup.txt"; exit 1; }
       - name: Test
         working-directory: game
@@ -64,7 +65,7 @@ jobs:
   # Only this part may write to the repository, and it runs nothing that comes from outside
   note:
     needs: test
-    if: ${{ always() && github.event_name != 'pull_request' && needs.test.result != 'cancelled' }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }} # a newer change has stopped this run: then the newer one writes
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -77,14 +78,18 @@ jobs:
           merge-multiple: true
       - name: Put the result into the branch "tests"
         env:
+          TO: ${{ github.ref_name == 'main' && 'tests' || 'tests-next' }}
           TOKEN: ${{ github.token }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           mkdir -p said out/log && cd out && git init -q -b tests
           git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          cat ../said/part-*.out 2>/dev/null | grep -E '^(ok    |FAILED) [a-z_]+ ' | sort -k2 > all.txt || true
+          cat ../said/part-*.out 2>/dev/null | grep -E '^(ok    |FAILED) [a-z_]+ ' > all.txt || true
+          # What was meant to run and has said nothing at the end is a failure too
+          for n in $(sed -n 's/^Plan: //p' ../said/part-*.out | tr ' ' '\n' | grep -E '^[a-z_]+$' | sort -u); do grep -qE "^(ok    |FAILED) $n " all.txt || echo "FAILED $n never came to an end 0 s" >> all.txt; done
+          sort -k2 -o all.txt all.txt
           good=$(grep -c '^ok ' all.txt || true); bad=$(grep -c '^FAILED ' all.txt || true); parts=$(find ../said -name 'part-*.out' | wc -l)
-          for n in $(sed -n 's/^FAILED \([a-z_]*\) .*/\1/p' all.txt); do head -c 400000 "../said/$n.txt" > "log/$n.txt" || true; done
+          for n in $(sed -n 's/^FAILED \([a-z_]*\) .*/\1/p' all.txt); do { head -c 400000 "../said/$n.txt" 2>/dev/null || echo 'It never came to an end, so there is nothing to read here.'; } > "log/$n.txt"; done
           {
             echo '# Do all tests pass?'; echo
             if [ "$bad" = 0 ] && [ "$parts" = 6 ] && [ "$good" -gt 0 ]; then echo "**Yes, all $good.**"; else echo "**No.** $good pass, $bad fail$([ "$parts" = 6 ] || echo ", and $((6 - parts)) of 6 parts never came to an end"). What the failed ones have said lies in [log](log)."; fi
@@ -94,4 +99,4 @@ jobs:
           } > README.md
           rm all.txt; rmdir log 2>/dev/null || true
           git add . && git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Tests of ${GITHUB_SHA:0:7}: $good pass, $bad fail"
-          git push -q -f origin HEAD:tests
+          git push -q -f origin "HEAD:refs/heads/$TO"

@@ -9,6 +9,7 @@ import { LobbyClient } from './lobby-client.js';
 import { Lockstep } from './lockstep.js';
 import { PROTO, SYS, cut, due, headOf, undue, unpack } from './wire.js';
 import { fat } from './slim.js';
+import { fair, sound, tame } from './tame.js';
 
 const RETRY = [250, 500, 1000, 2000, 3000, 4000, 5000], GIVE_UP = 75e3; export const SILENT = 9000, LOADING = 60e3;
 const word = n => { const a = new Uint8Array(n); globalThis.crypto.getRandomValues(a); return [...a].map(b => (b % 36).toString(36)).join(''); };
@@ -61,12 +62,12 @@ export class Net extends LobbyClient {
 
   // --- messages ----------------------------------------------------------------------------------------------------
   got(m) {
-    if (m.q && this.asks.has(m.q)) { this.asks.get(m.q)(m.ok ? { ok: true } : { ok: false, why: m.why || 'server', lock: m.lock }); if (m.t === 're') return; }
+    if (!m || typeof m !== 'object') return; tame(m); if (m.q && this.asks.has(m.q)) { this.asks.get(m.q)(m.ok ? { ok: true } : { ok: false, why: m.why || 'server', lock: m.lock }); if (m.t === 're') return; }
     switch (m.t) {
-      case 'hi': this.trace(`the hub knows this page: battle ${m.battle | 0}, room ${m.room | 0}`); this.until = 0; this.id = m.id; this.newest = m.newest || ''; this.key = m.key || this.key; if (!this.fixed) slot('openfilade.key', this.key); this.tries = 0; this.beatT = SYS.now(); SYS.stop(this.pulse); { const again = () => { this.beat(); this.pulse = SYS.later(again, 1500); this.pulse?.unref?.(); }; this.pulse = SYS.later(again, 1500); this.pulse?.unref?.(); } if (this.session && !m.battle) { const S = this.session; S.offline = false; this.lose('over'); if (!S.solo) { this.session = null; S.alone(); } } else if (this.session) this.session.offline = false; if (this.room && !m.room && !m.battle) { this.room = null; this.set('on'); this.tell('left', { why: 'lost' }); } this.set('on'); this.upOk?.(true); if (this.quick?.phase === 'search') this.send({ t: 'find', size: this.quick.size, mode: this.quick.mode, name: this.me.name }); if (this.watch !== undefined) this.list({ host: this.watch }); return;
+      case 'hi': this.trace(`the hub knows this page: battle ${m.battle | 0}, room ${m.room | 0}`); this.until = 0; this.id = m.id; this.newest = m.newest || ''; this.key = m.key || this.key; if (!this.fixed) slot('openfilade.key', this.key); this.tries = 0; this.beatT = SYS.now(); SYS.stop(this.pulse); { const again = () => { this.beat(); this.pulse = SYS.later(again, 1500); this.pulse?.unref?.(); }; this.pulse = SYS.later(again, 1500); this.pulse?.unref?.(); } if (this.session && !m.battle) { const S = this.session; S.offline = false; this.lose('over'); if (!S.solo) { this.session = null; S.alone(); } } else if (this.session) this.session.offline = false; if (this.room && !m.room && !m.battle) { this.room = null; this.set('on'); this.tell('left', { why: 'lost' }); } this.set('on'); this.upOk?.(true); if (this.quick?.phase === 'search') this.send({ t: 'find', size: this.quick.size, mode: this.quick.mode, name: this.me.name }); if (this.watch !== undefined) this.list({ host: this.watch }); if (m.battle === 1 && this.session?.here) this.send({ t: 'in' }); /* his world may have become ready between the greeting and this answer, and then nobody has heard of it: the battle would wait for him for ever */ return;
       case 'busy': if (!this.twice && !m.own) { this.twice = true; const s = this.sock; this.sock = null; s.close(); this.timer = SYS.later(() => this.open(), 1300); return; } this.twice = false; this.key = word(24); this.fixed = true; try { globalThis.sessionStorage?.setItem('openfilade.key', this.key); } catch { /* no storage */ } { const s = this.sock; this.sock = null; s.close(); } this.open(); return; // the same browser is here already: the page that was just closed, or really another tab
       case 'old': this.old = true; this.why = 'old'; this.newest = m.newest || ''; this.sock?.close(); return;
-      case 'start': this.trace(`start, place ${m.me}${m.state ? ', with a state' : ''}${m.again ? ', once more' : ''}`); this.begin(m); return;
+      case 'start': if (!fair(m.opt)) { this.trace('a battle that nobody can build'); this.leave(); this.tell('left', { why: 'lost' }); return; } this.trace(`start, place ${m.me}${m.state ? ', with a state' : ''}${m.again ? ', once more' : ''}`); this.begin(m); return;
       case 'done': if (this.session && !this.session.solo) this.session.alone(); return; // the battle is over and the hub stops counting: what is still to be seen goes on here alone
       case 'desync': if (!this.quiet) console.warn(`this machine went another way at tick ${m.tick}, it gets a clean state`); return;
     }
@@ -86,6 +87,6 @@ export class Net extends LobbyClient {
   make(m, from) { const link = this.link = { dead: false, send: o => !link.dead && this.send(o), state: (id, n, z, b) => { if (!link.dead) for (const f of cut(id, n, z, b)) this.raw(f); } }; const S = this.session = new Lockstep({ me: m.me, link, from, ms: m.ms }); S.server = this.where; S.feed({ t: 'rights', pause: m.me >= 0 }); return S; }
   bytes(u) {
     const h = u[0] === 1 && u.length > 5 ? headOf(u) : null, C = this.coming; if (!h || !C || h.id !== C.id) return; if (h.first) { C.parts = []; C.got = 0; C.size = h.size; C.S.place(h.n, h.z); } C.parts.push(h.body.slice()); C.got += h.body.length; C.S.got = Math.max(C.S.got, C.got / Math.max(1, C.size)); if (!h.last) return;
-    this.coming = null; const all = new Uint8Array(C.got); let at = 0; for (const p of C.parts) { all.set(p, at); at += p.length; } unpack(all).then(fat).then(C.ok, e => { console.warn('state', e); if (this.session !== C.S) { C.no(e); return; } this.coming = C; this.send({ t: 'badstate' }); });
+    this.coming = null; const all = new Uint8Array(C.got); let at = 0; for (const p of C.parts) { all.set(p, at); at += p.length; } unpack(all).then(fat).then(u => { if (!sound(u)) throw new Error('signs'); return u; }).then(C.ok, e => { console.warn('state', e); if (this.session !== C.S) { C.no(e); return; } this.coming = C; this.send({ t: 'badstate' }); });
   }
 }

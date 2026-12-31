@@ -21,7 +21,7 @@ export const HEX = Object.fromEntries(Object.entries(COL).filter(([, v]) => v[0]
 export const SIDE = { west: '#5aa9f7', east: '#f2894c', rebel: '#62d680' };
 // Player colours: players[i].color is an index into this list (or already a css colour)
 export const PCOL = ['#5aa9f7', '#ee6a56', '#f2c443', '#5fc470', '#ece7da', '#b487ee', '#f28d3a', '#3fc6bf'];
-export const pcol = c => typeof c === 'string' ? c : PCOL[(c | 0) % PCOL.length];
+export const pcol = c => typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c) ? c : PCOL[Math.abs(c | 0) % PCOL.length]; // the number comes from another computer and lands in a style: nothing but a colour gets through
 export const FAMILY = '"Inter OF","Inter","Helvetica Neue",Arial,system-ui,sans-serif';
 export const FONT = (size, weight = 600) => `${weight} ${size}px ${FAMILY}`;
 

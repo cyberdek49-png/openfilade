@@ -2,6 +2,11 @@
 
 Newest version first. Battles saved with an older version open in every newer one.
 
+## 0.4.4 - 31 December 2026
+- **Security: a changed game can no longer run a script in your page.** The names of flags and of crews were put into the page as HTML. In a normal game they are letters, but whoever joined the battle of a changed game, or opened a saved battle from a stranger, took them over as they came. Now the pages write names as text, everything a host sends goes through `src/net/tame.js` first, and saved battles, replays and text codes are cleaned when they are opened. All versions before this one had the hole. We know of nobody who has used it.
+- **A battle no longer waits for somebody who has long been ready.** If the line of a guest broke while his battlefield was loading and came back in exactly the wrong moment, nobody heard that he was ready, and everybody waited up to ten minutes. Now he says it again.
+- New test `tools/test/foreign.test.mjs`: poisoned battles, messages and settings, and no name goes into the interface without being made text.
+
 ## 0.4.3 - 31 December 2026
 - **A changed game can no longer end a battle for everybody.** Orders come from other computers too, and until now one order that made no sense, a place that is no number or a word that every table knows, stopped the battle on every computer. Now everything goes through `src/sim/sound.js` first: what is not sound is left out, on every computer in the same way. Nobody gives himself free strikes any more either.
 - The bullets of a man you lead by hand are heard again where they hit.

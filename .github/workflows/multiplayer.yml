@@ -65,7 +65,7 @@ jobs:
           page="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/play/"
           for go in 1 2; do
             echo "== the page that is online, the boards it picks itself, with the 3D picture (computed without a graphics card, so it is slower than yours), attempt $go" | tee -a "$RUNNER_TEMP/log.txt"
-            if timeout 1000 node tools/test/freegame.mjs --page "$page" --relays own --people 2 --seconds 30 --starts 3 --note "$RUNNER_TEMP/live.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
+            if timeout 1300 node tools/test/freegame.mjs --page "$page" --relays own --people 2 --seconds 30 --starts 3 --note "$RUNNER_TEMP/live.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
           done; exit 1
       - id: pack
         if: always()
