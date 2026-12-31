@@ -1,0 +1,12 @@
+file:///home/runner/work/openfilade/openfilade/game/src/ui/kit.js:21
+export const html = s => { const d = document.createElement('span'); d.className = 'ico'; d.innerHTML = s; return d; };
+                                     ^
+
+ReferenceError: document is not defined
+    at html (file:///home/runner/work/openfilade/openfilade/game/src/ui/kit.js:21:38)
+    at file:///home/runner/work/openfilade/openfilade/game/src/ui/lobby.js:33:14
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async file:///home/runner/work/openfilade/openfilade/game/tools/test/gather.test.mjs:3:17
+
+Node.js v22.23.5

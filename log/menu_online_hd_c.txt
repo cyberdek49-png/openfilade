@@ -1,0 +1,84 @@
+    war: 1158 ms, of it still 47, bare 0, picture 0, letters 0
+  FAILED 1280x720 de look war sector: shortened small "·"
+  FAILED 1280x720 de look war sector: shortened small "gegen"
+  FAILED 1280x720 de look war sector: shortened small "6 Leute"
+    war sector: 1191 ms, of it still 45, bare 0, picture 0, letters 0
+    war running: 1113 ms, of it still 50, bare 0, picture 0, letters 0
+    hall: 2812 ms, of it still 30, bare 0, picture 0, letters 0
+    hall person: 4107 ms, of it still 28, bare 0, picture 0, letters 0
+    hall others: 1406 ms, of it still 31, bare 0, picture 0, letters 0
+    hall us: 1020 ms, of it still 38, bare 0, picture 0, letters 0
+  FAILED 1280x720 de look me: shortened bdi "I am there from half past seven on"
+  FAILED 1280x720 de look me: shortened bdi "thank you for the tank at the ford"
+    me: 949 ms, of it still 37, bare 0, picture 0, letters 0
+    me change: 1411 ms, of it still 40, bare 0, picture 0, letters 0
+    me other: 887 ms, of it still 54, bare 0, picture 0, letters 0
+    ranks: 1158 ms, of it still 41, bare 0, picture 0, letters 0
+    ranks rating: 1125 ms, of it still 43, bare 0, picture 0, letters 0
+    ranks alliances: 867 ms, of it still 50, bare 0, picture 0, letters 0
+    ranks fame: 863 ms, of it still 43, bare 0, picture 0, letters 0
+    allies: 1093 ms, of it still 53, bare 0, picture 0, letters 0
+    allies member: 1351 ms, of it still 22, bare 0, picture 0, letters 0
+    allies invite: 1346 ms, of it still 29, bare 0, picture 0, letters 0
+    allies words: 1383 ms, of it still 49, bare 0, picture 0, letters 0
+    allies other: 999 ms, of it still 35, bare 0, picture 0, letters 0
+    charts: 922 ms, of it still 42, bare 0, picture 0, letters 0
+    charts hang: 1407 ms, of it still 44, bare 0, picture 0, letters 0
+    lobby alone: 1003 ms, of it still 53, bare 0, picture 0, letters 0
+    lobby two: 940 ms, of it still 46, bare 0, picture 0, letters 0
+    lobby eight: 964 ms, of it still 49, bare 0, picture 0, letters 0
+    lobby guest: 964 ms, of it still 62, bare 0, picture 0, letters 0
+    lobby three sides: 1159 ms, of it still 37, bare 0, picture 0, letters 0
+    lobby four sides: 1328 ms, of it still 43, bare 0, picture 0, letters 0
+    lobby twenty: 998 ms, of it still 44, bare 0, picture 0, letters 0
+    lobby forty: 1174 ms, of it still 44, bare 0, picture 0, letters 0
+    lobby rules: 1499 ms, of it still 47, bare 0, picture 0, letters 0
+    end less: 892 ms, of it still 80, bare 0, picture 0, letters 0
+    end part: 895 ms, of it still 82, bare 0, picture 0, letters 0
+    end fell: 882 ms, of it still 87, bare 0, picture 0, letters 0
+    end unsigned: 885 ms, of it still 87, bare 0, picture 0, letters 0
+    end guest: 881 ms, of it still 82, bare 0, picture 0, letters 0
+    end brief: 867 ms, of it still 72, bare 0, picture 0, letters 0
+look 1280x720 de  48.0 s
+    war: 1441 ms, of it still 49, bare 0, picture 0, letters 0
+    war sector: 1193 ms, of it still 54, bare 0, picture 0, letters 0
+    war running: 1204 ms, of it still 52, bare 0, picture 0, letters 0
+    hall: 3302 ms, of it still 45, bare 0, picture 0, letters 0
+    hall person: 3916 ms, of it still 41, bare 0, picture 0, letters 0
+    hall others: 1426 ms, of it still 49, bare 0, picture 0, letters 0
+    hall us: 1004 ms, of it still 23, bare 0, picture 0, letters 0
+  FAILED 1280x720 zh look me: shortened bdi "I am there from half past seven on"
+  FAILED 1280x720 zh look me: shortened bdi "thank you for the tank at the ford"
+    me: 904 ms, of it still 25, bare 0, picture 0, letters 0
+    me change: 1416 ms, of it still 30, bare 0, picture 0, letters 0
+    me other: 863 ms, of it still 38, bare 0, picture 0, letters 0
+    ranks: 1167 ms, of it still 54, bare 0, picture 0, letters 0
+    ranks rating: 1158 ms, of it still 44, bare 0, picture 0, letters 0
+    ranks alliances: 855 ms, of it still 38, bare 0, picture 0, letters 0
+    ranks fame: 865 ms, of it still 42, bare 0, picture 0, letters 0
+    allies: 1021 ms, of it still 40, bare 0, picture 0, letters 0
+    allies member: 1376 ms, of it still 48, bare 0, picture 0, letters 0
+    allies invite: 1362 ms, of it still 54, bare 0, picture 0, letters 0
+    allies words: 1397 ms, of it still 27, bare 0, picture 0, letters 0
+    allies other: 1075 ms, of it still 52, bare 0, picture 0, letters 0
+    charts: 955 ms, of it still 42, bare 0, picture 0, letters 0
+    charts hang: 1439 ms, of it still 30, bare 0, picture 0, letters 0
+    lobby alone: 1035 ms, of it still 44, bare 0, picture 0, letters 0
+    lobby two: 932 ms, of it still 68, bare 0, picture 0, letters 0
+    lobby eight: 967 ms, of it still 51, bare 0, picture 0, letters 0
+    lobby guest: 933 ms, of it still 43, bare 0, picture 0, letters 0
+    lobby three sides: 1457 ms, of it still 107, bare 0, picture 0, letters 0
+    lobby four sides: 1560 ms, of it still 130, bare 0, picture 0, letters 0
+    lobby twenty: 1078 ms, of it still 44, bare 0, picture 0, letters 0
+    lobby forty: 1391 ms, of it still 96, bare 0, picture 0, letters 0
+    lobby rules: 1505 ms, of it still 39, bare 0, picture 0, letters 0
+    end less: 885 ms, of it still 78, bare 0, picture 0, letters 0
+    end part: 884 ms, of it still 88, bare 0, picture 0, letters 0
+    end fell: 883 ms, of it still 86, bare 0, picture 0, letters 0
+    end unsigned: 884 ms, of it still 87, bare 0, picture 0, letters 0
+    end guest: 881 ms, of it still 87, bare 0, picture 0, letters 0
+    end brief: 868 ms, of it still 73, bare 0, picture 0, letters 0
+look 1280x720 zh  46.3 s
+gamepad  20.2 s
+
+7 FAILED

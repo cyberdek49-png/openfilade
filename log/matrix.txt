@@ -1,0 +1,33 @@
+stop     men 0.0 m further, tank 3.2 m, helicopter 9.3 m; tunnel barracks gone after 68.5 s, 0 supply back
+lookout  widest angle nobody watches: move 76, move with facing 68, attack 78, secure 70 degrees
+again    flank attack in step "round flank", same order again: "round flank", 0 new places (0 without it)
+stay     trench 9 of 9, house 8 of 9 (9 at the start) still in cover six seconds after the order
+dash     standing: after 1.5 s 8 run and 0 lie, half of them in cover after 3.15 s, 9 of 9 in cover after 9 s; on the march: 4 run, 1 lie, 7 of 9 in cover at once, at the end of the way 63.35 s later
+backing  leopard2 4.9 forward 4.2 back, bradley 5.1 forward 4.3 back, mrap_west 7.0 forward 3.4 back; against a house: rev_house, 1 points of the hull inside the wall; aimed through it: line after 0.1 s
+cover    backing out with 90 of 300 points: 6 clouds, 1 of 2 charges left; with 290: 2 left, 0 clouds near it, 6 events
+house    empty, 3 floors and a roof: 9 of 9 men inside, on the floors 9 9 9 8, 9 gather under the roof, 8 up there at once, done after 36.8 s; three men on the top floor: 9 of 9 left against 0, 6 grenades, 5 ran for the wall together; squad without rounds on the roof: 8 of 9 left against 0, 8 grenades
+         attack move onto a roof of 1 floors: 9 of 9 up there, secure: 9 of 9, after 49.1 s
+medics   20 points of damage cost a medic 12.0 and a rifleman 20.0; six men aimed at the rifleman behind for 540 man-ticks and at the medic for 0; from a roof of 3 floors into the ambulance in 63.6 s
+captive  gave up in 1 of 2 battles, fetched after 12.05 s, at the base after 159.15 s, talked after 35.2 s
+jam      stoppages per thousand rounds: West 0.6, East 0.6, Rebels 4.0; West under fire 1.2, new man 0.9, old 0.5, mud 1.2, sandstorm 2.2
+helmet   65 of 108 shots at the head took the helmet with them, 24 of them did little else
+looks    rifle of a new and of an old soldier: rifle_west / rifle_west_v, rifle_east / rifle_east_v, rifle_rebel / rifle_rebel_v; kit west_b / west_v, east_c / east_v, rebel_a / rebel_v
+riders   2 men with missiles aboard, 1 fired at the helicopter, 1 while driving; helicopter 131 points left
+mouse    aimed by hand, backwards over 24.0 m drawn (6 points), words: Out of range / No clear line / Armour too thick; at the cursor: Out of reach / No clear line; at the edge: Edge of the map
+numbers  tank 264 / 115 m, carrier missile 216 m, in a skirmish 194 m, mortar 250 m, howitzer 476 m, Grad 504 m spread 53
+medsmoke medics under fire: 3 called out, 11 clouds of smoke stand near them
+land     ruins: 2 halls, 1 dry rivers, flags oasis square hall, 1 castle, 3 citywall_gate, 29 citywall, 5 citywall_tower, 2 citywall_broken, 1 caravanserai, 1 waterwheel, 125 houses with a roof to stand on; winter: flags farm square square
+places   three tanks sent to one spot at the headquarters: 8.4 m apart, 3 of 3 take on ammunition after 11.7 s
+wiki     176 entries: 36 infantry, 42 vehicles, 12 support, 24 buildings, 62 defences; 0 with a painted card, 176 with a drawn one
+coop     first wave: 1 squads against one defender, 3 against three
+missile  fired in 16 s at a tank at 186 m, 206 m, 206 m outside the main mode: Bradley 2 / 0 / 2, BMP-3 2 / 0 / 2
+card     squad: 9 plain, 8 plain, 7 plain, 6 plain, 5 orange, 4 orange, 3 orange, 2 red, 1 red; vehicle at 100, 61, 60, 31, 30 %: plain, plain, orange, orange, red
+dugin    from behind 13.5 s -1°, from the front 22.3 s 1°, from close in front 18.3 s 1°, from the side 17.1 s -1°, askew 16.7 s -1°, on wheels from the front 23.5 s 3°, repaired by 50 points in 23.4 s; shells until it is gone: in the open 3/3/3 in 22/22/23 s, dug in 6/7/5 in 51/65/43 s
+saves    skirmish 27 men, group of 2; front 89 men, group of 2; squads 56 men, group of 2; sd 56 men, group of 2; defend 13 men, group of 2; sandbox 77 men, group of 2; tutorial 13 men, group of 2; legacy 27 men, group of 2
+slab     three grenades on the roof: 28.5 and 25.4 points to the men below; roof and room hold, two heavy shells break the roof
+voices   "you good?" after 12.9 s, the answer 0.9 s later; 18 of 18 lines recorded
+direct   27 weapons that fall or fly kill the man they hit; a mortar bomb seven metres away costs 28.9 points
+  FAIL pause TypeError: list.insertBefore is not a function     at file:///home/runner/work/openfilade/openfilade/game/src/ui/online/parts.js:25:177     at Array.forEach (<anonymous>)     at place (file:///home/runner/work/openfilade/openfilade/game/src/ui/online/parts.js:25:124)
+spades   10 pieces in 53.8 s by 2 and 2 men of two squads (rifle), 7 of 9 stay; back at their posts 8.8 s after the first shot; an idle squad digs with 7
+taken    that runs along the attack 9,9,9,9 of 9, 9 at a step; of nine metres 9,9,9,9 of 9, 9 at a step; on his feet after 12.3 s, then all nine go
+274 ok, 1 failed   0 open   53.1 s cpu (most: saves 14.9, house 6.8, captive 5.1, land 3.0, dugin 2.6, stay 2.3, stop 1.9, medics 1.8, coop 1.7)

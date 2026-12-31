@@ -1,0 +1,27 @@
+  FAILED 1280x720 en look war sector: shortened small "·"
+  FAILED 1280x720 en look war sector: shortened small "against"
+  FAILED 1280x720 en look war sector: shortened small "8 people"
+  FAILED 1280x720 en look war sector: shortened small "6 people"
+    war sector: 1766 ms, of it still 92, bare 51, picture 285, letters 256
+    hall: 2867 ms, of it still 91, bare 48, picture 72, letters 86
+    hall others: 1655 ms, of it still 105, bare 9, picture 99, letters 53
+  FAILED 1280x720 en look me: shortened bdi "I am there from half past seven on"
+  FAILED 1280x720 en look me: shortened bdi "thank you for the tank at the ford"
+    me: 1323 ms, of it still 87, bare 26, picture 182, letters 104
+    me other: 1191 ms, of it still 94, bare 16, picture 176, letters 82
+    ranks rating: 1581 ms, of it still 83, bare 38, picture 178, letters 102
+    ranks fame: 1204 ms, of it still 69, bare 20, picture 179, letters 86
+    allies member: 1640 ms, of it still 77, bare 9, picture 123, letters 51
+    allies words: 1609 ms, of it still 63, bare 6, picture 125, letters 36
+    charts: 1448 ms, of it still 75, bare 27, picture 227, letters 207
+    lobby alone: 1438 ms, of it still 83, bare 25, picture 189, letters 83
+    lobby eight: 1205 ms, of it still 96, bare 20, picture 81, letters 91
+    lobby three sides: 1468 ms, of it still 74, bare 40, picture 104, letters 84
+    lobby twenty: 1291 ms, of it still 99, bare 36, picture 89, letters 77
+    lobby rules: 1672 ms, of it still 85, bare 26, picture 66, letters 38
+    end part: 1009 ms, of it still 111, bare 11, picture 51, letters 26
+    end unsigned: 966 ms, of it still 100, bare 4, picture 40, letters 24
+    end brief: 963 ms, of it still 101, bare 5, picture 39, letters 23
+look 1280x720 en  30.3 s
+
+6 FAILED

@@ -1,0 +1,22 @@
+    war sector: 3082 ms, of it still 89, bare 49, picture 525, letters 412
+    hall: 4364 ms, of it still 70, bare 78, picture 139, letters 109
+    hall others: 2600 ms, of it still 88, bare 15, picture 138, letters 72
+  FAILED 1920x1080 en look me: shortened bdi "thank you for the tank at the ford"
+    me: 2726 ms, of it still 93, bare 35, picture 420, letters 239
+    me other: 2486 ms, of it still 74, bare 13, picture 422, letters 162
+    ranks rating: 2867 ms, of it still 76, bare 41, picture 403, letters 207
+    ranks fame: 2340 ms, of it still 83, bare 21, picture 352, letters 137
+    allies member: 2815 ms, of it still 104, bare 27, picture 313, letters 89
+    allies words: 2787 ms, of it still 65, bare 5, picture 298, letters 101
+    charts: 2722 ms, of it still 71, bare 35, picture 413, letters 394
+    lobby alone: 2710 ms, of it still 82, bare 40, picture 368, letters 267
+    lobby eight: 2287 ms, of it still 110, bare 82, picture 156, letters 107
+    lobby three sides: 2639 ms, of it still 85, bare 46, picture 219, letters 121
+    lobby twenty: 2410 ms, of it still 93, bare 35, picture 175, letters 189
+    lobby rules: 2858 ms, of it still 136, bare 67, picture 142, letters 101
+    end part: 2081 ms, of it still 120, bare 8, picture 102, letters 43
+    end unsigned: 2023 ms, of it still 110, bare 8, picture 97, letters 48
+    end brief: 2094 ms, of it still 125, bare 15, picture 106, letters 72
+look 1920x1080 en  53.4 s
+
+1 FAILED

@@ -1,0 +1,90 @@
+    war: 967 ms, of it still 24, bare 0, picture 0, letters 0
+    hall: 869 ms, of it still 57, bare 0, picture 0, letters 0
+    me: 965 ms, of it still 33, bare 0, picture 0, letters 0
+    ranks: 952 ms, of it still 30, bare 0, picture 0, letters 0
+    ranks fame: 870 ms, of it still 40, bare 0, picture 0, letters 0
+    allies: 1008 ms, of it still 43, bare 0, picture 0, letters 0
+    allies idea: 1488 ms, of it still 52, bare 0, picture 0, letters 0
+    charts: 961 ms, of it still 51, bare 0, picture 0, letters 0
+nobody 1366x768 en  12.6 s
+    war: 988 ms, of it still 30, bare 0, picture 0, letters 0
+    hall: 870 ms, of it still 36, bare 0, picture 0, letters 0
+    me: 857 ms, of it still 30, bare 0, picture 0, letters 0
+    ranks: 859 ms, of it still 41, bare 0, picture 0, letters 0
+    ranks fame: 847 ms, of it still 48, bare 0, picture 0, letters 0
+    allies: 937 ms, of it still 50, bare 0, picture 0, letters 0
+    allies idea: 1437 ms, of it still 22, bare 0, picture 0, letters 0
+    charts: 858 ms, of it still 44, bare 0, picture 0, letters 0
+nobody 1366x768 de  8.4 s
+    war: 1026 ms, of it still 29, bare 0, picture 0, letters 0
+    hall: 867 ms, of it still 53, bare 0, picture 0, letters 0
+    me: 878 ms, of it still 33, bare 0, picture 0, letters 0
+    ranks: 868 ms, of it still 44, bare 0, picture 0, letters 0
+    ranks fame: 867 ms, of it still 50, bare 0, picture 0, letters 0
+    allies: 889 ms, of it still 29, bare 0, picture 0, letters 0
+    allies idea: 1444 ms, of it still 39, bare 0, picture 0, letters 0
+    charts: 844 ms, of it still 42, bare 0, picture 0, letters 0
+nobody 1366x768 zh  8.4 s
+    war: 1011 ms, of it still 33, bare 0, picture 0, letters 0
+    hall: 864 ms, of it still 55, bare 0, picture 0, letters 0
+    me: 869 ms, of it still 33, bare 0, picture 0, letters 0
+    ranks: 858 ms, of it still 42, bare 0, picture 0, letters 0
+    ranks fame: 869 ms, of it still 54, bare 0, picture 0, letters 0
+    allies: 927 ms, of it still 49, bare 0, picture 0, letters 0
+    allies idea: 1445 ms, of it still 52, bare 0, picture 0, letters 0
+    charts: 859 ms, of it still 38, bare 0, picture 0, letters 0
+nobody 1024x600 en  8.5 s
+  FAILED 1024x600 de nobody war: outside the window .on-lk.f "Zur Halle" 731,602,780,615
+    war: 972 ms, of it still 35, bare 0, picture 0, letters 0
+    hall: 872 ms, of it still 46, bare 0, picture 0, letters 0
+    me: 868 ms, of it still 43, bare 0, picture 0, letters 0
+    ranks: 850 ms, of it still 48, bare 0, picture 0, letters 0
+    ranks fame: 849 ms, of it still 48, bare 0, picture 0, letters 0
+    allies: 939 ms, of it still 47, bare 0, picture 0, letters 0
+    allies idea: 1425 ms, of it still 49, bare 0, picture 0, letters 0
+    charts: 864 ms, of it still 50, bare 0, picture 0, letters 0
+nobody 1024x600 de  8.4 s
+    war: 2706 ms, of it still 70, bare 29, picture 349, letters 383
+    hall: 1884 ms, of it still 83, bare 8, picture 49, letters 29
+    me: 2305 ms, of it still 93, bare 10, picture 336, letters 146
+    ranks: 2284 ms, of it still 95, bare 23, picture 337, letters 117
+    ranks fame: 2254 ms, of it still 104, bare 8, picture 316, letters 105
+    allies: 2301 ms, of it still 91, bare 9, picture 319, letters 99
+    allies idea: 2794 ms, of it still 88, bare 7, picture 309, letters 119
+    charts: 2339 ms, of it still 81, bare 23, picture 394, letters 115
+nobody 1920x1080 en  19.7 s
+    war: 1008 ms, of it still 47, bare 0, picture 0, letters 0
+    war sector: 1036 ms, of it still 46, bare 0, picture 0, letters 0
+first 1024x600 en  4.2 s
+    war: 1097 ms, of it still 41, bare 0, picture 0, letters 0
+    war sector: 1052 ms, of it still 42, bare 0, picture 0, letters 0
+first 1024x600 de  3.0 s
+    war: 1490 ms, of it still 78, bare 25, picture 183, letters 182
+    war sector: 1500 ms, of it still 105, bare 20, picture 210, letters 160
+first 1280x720 en  4.0 s
+    war: 1086 ms, of it still 43, bare 0, picture 0, letters 0
+    war sector: 1128 ms, of it still 48, bare 0, picture 0, letters 0
+first 1280x720 de  3.0 s
+    war: 1059 ms, of it still 52, bare 0, picture 0, letters 0
+    war sector: 1050 ms, of it still 49, bare 0, picture 0, letters 0
+first 1280x720 zh  3.0 s
+    card: 925 ms, of it still 54, bare 0, picture 0, letters 0
+    card name: 1480 ms, of it still 46, bare 0, picture 0, letters 0
+card 1024x600 en  4.6 s
+    card: 898 ms, of it still 53, bare 0, picture 0, letters 0
+    card name: 1461 ms, of it still 47, bare 0, picture 0, letters 0
+card 1024x600 de  3.2 s
+    card: 1137 ms, of it still 71, bare 37, picture 113, letters 72
+    card name: 1683 ms, of it still 72, bare 6, picture 108, letters 89
+card 1280x720 en  3.8 s
+    card: 887 ms, of it still 39, bare 0, picture 0, letters 0
+    card name: 1443 ms, of it still 42, bare 0, picture 0, letters 0
+card 1280x720 de  3.1 s
+    card: 899 ms, of it still 53, bare 0, picture 0, letters 0
+    card name: 1447 ms, of it still 38, bare 0, picture 0, letters 0
+card 1280x720 zh  3.2 s
+    card: 1812 ms, of it still 50, bare 0, picture 0, letters 0
+    card name: 2398 ms, of it still 49, bare 0, picture 0, letters 0
+card 2560x1440 en  5.3 s
+
+1 FAILED

@@ -1,0 +1,17 @@
+    hall: say something: anybody for a quick one at the river
+    a new alliance: name: Mole Union Seven
+  FAILED typing: a new alliance: letters: "MOLE" became {"v":"OLE","here":true,"in":true,"page":"allies"}
+    a new alliance: letters: OLE
+    a new alliance: motto: We dig where others stand
+    a letter to an alliance: three of us dig every evening
+    my page: name: Mudlynx Eleven
+    a code: K7QF2M
+    maps: search: hop
+    my map: name: Hop Field North
+    my map: words: Close fighting between the rows
+    lobby: say something: one minute, getting tea
+    the hall of the alliance: say something: who takes the bridge tonight
+    the first name: Tunnelfox
+typing  47.1 s
+
+1 FAILED

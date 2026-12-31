@@ -1,0 +1,12 @@
+texts and pictures  0.2 s
+  FAILED 1366x768 nobase: 1
+      overlap 105x13: h-right > rs.of-pan2 > nol.bad "No base, no supply"  <>  h-right > mm "No map feedBuild research"
+1920x1080 ok   1366x768 1 WITH FAULTS   117 scenes each  83.8 s
+cards stand still   1920x1080  84 changes
+cards stand still   1366x768  84 changes
+signs under 14 panels  2546 points before wiping, 0 after, 3332 beside them
+units behind 3 panels  5 selected, 5 badges at the edges
+units behind 3 panels  5 selected, 5 badges at the edges, paper map
+update in "battle"  average 0.101 ms, median 0 ms, 95 of 100 below 0.7 ms, longest 2 ms
+update in "squad"  average 0.106 ms, median 0 ms, 95 of 100 below 0.7 ms, longest 1.5 ms
+1 FAILED  111.1 s

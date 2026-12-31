@@ -1,0 +1,55 @@
+  FAILED 3840x2160 en look war: too small 1.10rem .on-n "1"
+    war: 2406 ms, of it still 103, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look war sector: too small 1.10rem .on-n "1"
+    war sector: 2830 ms, of it still 438, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look war running: too small 1.10rem .on-n "1"
+    war running: 2370 ms, of it still 236, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look hall: too small 1.10rem .on-n "1"
+    hall: 3718 ms, of it still 24, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look hall person: too small 1.10rem .on-n "1"
+    hall person: 4867 ms, of it still 56, bare 0, picture 0, letters 0
+    hall others: 2339 ms, of it still 41, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look hall us: too small 1.10rem .on-n "1"
+    hall us: 1966 ms, of it still 56, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look me: too small 1.10rem .on-n "1"
+  FAILED 3840x2160 en look me: shortened bdi "thank you for the tank at the ford"
+    me: 1936 ms, of it still 48, bare 0, picture 0, letters 0
+    me change: 2367 ms, of it still 36, bare 0, picture 0, letters 0
+    me other: 1858 ms, of it still 55, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look ranks: too small 1.10rem .on-n "1"
+    ranks: 2090 ms, of it still 39, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look ranks rating: too small 1.10rem .on-n "1"
+    ranks rating: 2083 ms, of it still 39, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look ranks alliances: too small 1.10rem .on-n "1"
+    ranks alliances: 1778 ms, of it still 51, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look ranks fame: too small 1.10rem .on-n "1"
+    ranks fame: 1786 ms, of it still 48, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look allies: too small 1.10rem .on-n "1"
+    allies: 2095 ms, of it still 47, bare 0, picture 0, letters 0
+    allies member: 2279 ms, of it still 43, bare 0, picture 0, letters 0
+    allies invite: 2277 ms, of it still 44, bare 0, picture 0, letters 0
+    allies words: 2292 ms, of it still 36, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look allies other: too small 1.10rem .on-n "1"
+    allies other: 1970 ms, of it still 40, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look charts: too small 1.10rem .on-n "1"
+    charts: 2630 ms, of it still 554, bare 0, picture 0, letters 0
+  FAILED 3840x2160 en look charts hang: too small 1.10rem .on-n "1"
+    charts hang: 2726 ms, of it still 54, bare 0, picture 0, letters 0
+    lobby alone: 2307 ms, of it still 288, bare 0, picture 0, letters 0
+    lobby two: 2035 ms, of it still 131, bare 0, picture 0, letters 0
+    lobby eight: 1894 ms, of it still 79, bare 0, picture 0, letters 0
+    lobby guest: 1902 ms, of it still 74, bare 0, picture 0, letters 0
+    lobby three sides: 2133 ms, of it still 33, bare 0, picture 0, letters 0
+    lobby four sides: 2267 ms, of it still 43, bare 0, picture 0, letters 0
+    lobby twenty: 1978 ms, of it still 32, bare 0, picture 0, letters 0
+    lobby forty: 2300 ms, of it still 32, bare 0, picture 0, letters 0
+    lobby rules: 2457 ms, of it still 37, bare 0, picture 0, letters 0
+    end less: 1882 ms, of it still 119, bare 0, picture 0, letters 0
+    end part: 1912 ms, of it still 149, bare 0, picture 0, letters 0
+    end fell: 1896 ms, of it still 151, bare 0, picture 0, letters 0
+    end unsigned: 1909 ms, of it still 160, bare 0, picture 0, letters 0
+    end guest: 1862 ms, of it still 110, bare 0, picture 0, letters 0
+    end brief: 1836 ms, of it still 87, bare 0, picture 0, letters 0
+look 3840x2160 en  87.7 s
+
+16 FAILED

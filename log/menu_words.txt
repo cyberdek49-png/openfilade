@@ -1,0 +1,11 @@
+languages  0.1 s
+    841 names
+texts made of parts  0.1 s
+map codes  0.0 s
+setups  0.0 s
+changed by hand  3.0 s
+  FAILED library: ReferenceError: Cannot access 'FM_CSS' before initialization |     at file:///home/runner/work/openfilade/openfilade/game/src/ui/online/front.js:85:24 |     at ModuleJob.run (node:internal/modules/esm/module_job:343:25) |     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) |     at async file:///home/runner/work/openfilade/openfilade/game/tools/test/menu.test.mjs:32:13
+library  0.0 s
+maps in advance  1.7 s
+figures of the report  1.4 s
+1 FAILED, 6 s

@@ -1,0 +1,309 @@
+home {"x":75,"y":255,"base":[55.800000000000004,290.232296836853],"n":["hq0","hq1"]}
+  ok   keys: all 123 bindings are different
+  ok   keys: every command has a name
+  ok   keys: rebinding: a clash is reported, a free key is stored, reset brings the old one back
+  ok   zoom: the point under the pointer stays there (worst 0.00 px)
+  ok   zoom: nearest view is 14.0 m wide
+  ok   zoom: farthest view shows the whole map (999 m for a map of 614 m)
+  ok   zoom: a wheel step settles in 0.45 s
+  ok   hand: Shift+Q: one man is led by hand
+  ok   hand: W walks straight up the picture, through his own squad too
+  ok   hand: and he stands as soon as the key is up
+  ok   hand: the left button fires at the man under the pointer
+  ok   hand: C: he kneels
+  ok   hand: Tab: the next man
+  ok   hand: Esc gives him back
+  ok   hand: Shift+E: the eye is behind the scope
+  ok   hand: the wheel zooms
+  ok   hand: a click fires one shot
+  ok   hand: Esc: back over the battlefield
+  ok   hand: Shift+E with a tank: the sight of its gunner
+  ok   hand: Esc gives the gun back
+  ok   turn: E turns by a quarter (90)
+  ok   turn: in 0.24 s
+  ok   turn: Q turns back
+  ok   pan: D moves the view
+  ok   pan: middle drag pulls the ground along
+  ok   pan: the screen edge scrolls (15.6 m)
+  ok   click: a click on a man selects only him
+  ok   click: a double click takes his whole squad
+  ok   click: a third click takes all of that kind on the screen
+  ok   click: Shift adds a second man
+  ok   click: Shift again takes him away
+  ok   click: Shift adds a man of another squad
+  ok   click: a click on the ground clears
+  ok   click: the squad has a badge
+  ok   click: a click on the badge selects the whole squad
+  ok   box: a box takes exactly the 5 men inside it
+  ok   box: a box around everybody takes three whole squads
+  ok   split: an order for two picked men splits them off first
+  ok   split: then the two walk as their own squad and stay selected
+  ok   group: Ctrl+3 stores, Shift+3 adds, 3 recalls
+  ok   group: twice flies there (3.0 m away)
+  ok   group: an empty group says so
+  ok   group: full stop finds an idle squad
+  ok   group: Ctrl+A takes the whole army
+  ok   group: Tab walks through the kinds
+  ok   markers: F4 hides the unit marks and says how to get them back: Unit marks are hidden, F4 brings them back
+  ok   markers: F4 brings them back
+  ok   cluster: far out (836 m) four squads bunch into one mark over the real battle
+  ok   cluster: a click on it selects all of them
+  ok   cluster: and they take an order
+  ok   cluster: a box around the mark takes all of them
+  ok   cluster: Shift adds a single mark
+  ok   cluster: with the paper map they are one block on it
+  ok   cluster: and back again
+  ok   cluster: the marks come and go as a whole, with some play between
+  ok   cluster: near again they are gone
+  ok   lookout: after a walk they look in every direction (widest gap 73°)
+  ok   lookout: also after an order that was dragged (80°)
+  ok   move: right click sends the squad there
+  ok   move: the world took the order
+  ok   move: the men walk
+  ok   move: a second right click makes them run
+  ok   queue: Shift queues way-points
+  ok   facing: the drag shows where all 14 men will stand
+  ok   facing: the order carries the facing
+  ok   attack: the pointer over an enemy means attack
+  ok   attack: right click attacks him
+  ok   attack: a click on an enemy looks at him
+  ok   keys2: T waits for a place
+  ok   keys2: the click gives the order
+  ok   keys2: then the pointer is free again
+  ok   keys2: V Z H: hold fire, stance, stop
+  ok   keys2: STOP takes the order away
+  ok   keys2: Esc leaves the mode
+  ok   keys2: a right click leaves it too, without an order
+  ok   keys2: Esc clears the selection
+  ok   keys2: Esc once more opens the menu
+  ok   keys2: the space bar pauses
+  ok   keys2: an order without a selection is refused with words
+  ok   paused: an order in the pause is taken in at once, the clock stands
+  ok   paused: a building is placed and paid for in the pause
+  ok   paused: and can be taken back before time goes on
+  ok   paused: then time goes on
+  ok   word: no such ground on this map
+  ok   word: the reason for a refused order stands where it was given: No way there
+  ok   vehicles: a click on the hull selects the tank
+  ok   vehicles: R + right click drives backwards
+  ok   vehicles: infantry over a carrier: get in
+  ok   repair: a quick right click on a damaged carrier means getting in
+  ok   repair: the button held means repair
+  ok   repair: the engineers go to work
+  ok   reverse: the path behind it is drawn (25 m)
+  ok   reverse: letting go backs the tank along it
+  ok   reverse: it drives backwards and keeps its front
+  ok   reverse: a house in the way cuts the path and is named
+  ok   turnto: pressed on the tank and dragged forward it turns that way
+  ok   direct: F: the player is the gunner
+  ok   direct: the turret gets the point under the pointer
+  ok   direct: laid on the spot
+  ok   direct: the left button fires
+  ok   direct: then the reason at the pointer: Loading, 7 s
+  ok   direct: the right button drives and the gun stays in hand
+  ok   direct: F again hands it back
+  ok   direct: Esc as well, the tank stays selected
+  ok   direct: Shift + F: shell a spot
+  ok   direct: the click gives the spot, the tank stays selected
+  ok   pulldown: J: pull down
+  ok   pulldown: one click begins
+  ok   pulldown: the bunker waits for hands
+  ok   pulldown: soldiers are sent to it with a right click
+  ok   pulldown: a stroke over the pieces of a wall takes them all
+  ok   garrison: the pointer over a house means move in
+  ok   garrison: floor selector shows 2 cells for 2 storeys
+  ok   garrison: right click sends them in
+  ok   garrison: there is a cell for the second storey
+  ok   garrison: the pointer on a cell cuts the house there
+  ok   garrison: a click sends them to that storey
+  ok   garrison: 9 of 9 men are inside
+  ok   garrison: Home shows the whole house again
+  ok   place: there is ground for a supply dump
+  ok   place: the ghost is allowed and shows its price
+  ok   place: the violet lies where the rule refuses (1 of 289 spots differ)
+  ok   place: press and drag turns it, letting go builds
+  ok   place: the world has it
+  ok   place: one click, one building: the tool is put away
+  ok   place: inside the base it is refused with a reason: Roads stay open
+  ok   place: a click there does nothing but explain
+  ok   place: R + wheel turns without leaving the mode
+  ok   place: right click ends placing
+  ok   fob: there is ground for a forward base
+  ok   fob: the forward base shows what a delivery there is worth: +86
+  ok   fob: one click builds it and ends the mode
+  ok   violet: there is an edge of free ground for a forward base
+  ok   violet: the label says why not: Not here: too close to a base
+  ok   violet: on free ground it says what to do, and nothing of a refusal
+  ok   violet: a click there shakes the label that says it already, nothing is written twice
+  ok   violet: another building in hand: its own outline at once, without a move of the mouse
+  ok   violet: the violet goes with the tool
+  ok   trenchno: a refused trench says why after the line has gone: Something is in the way
+  ok   plan: a forward base is planned
+  ok   plan: planned: a thin outline, hardly any filling, the model of the base, and the plate says that nobody is there: warn Needs a digger
+  ok   plan: a digger on its way: digger Waiting for digger 60 m
+  ok   plan: the plate changes once, from waiting to building
+  ok   plan: the finished base has no plan any more
+  ok   quiet: keys that move the view say nothing, with empty hands and with a tool
+  ok   quiet: with a building in hand Shift + S and D scroll and give no order
+  ok   quiet: an order key with a building in hand and nobody selected says nothing
+  ok   quiet: with empty hands it says so once, above the order bar
+  ok   quiet: with empty hands Shift + S still makes one squad of two
+  ok   wounded: five men lie there
+  ok   wounded: four men close together: one ring with the shortest time and their number: 49 s ×4 33 s
+  ok   wounded: under the pointer it opens into a list, the most urgent first, and no line covers another
+  ok   wounded: a right click on a line of the list sends help to exactly this man
+  ok   wounded: without the pointer it closes again
+  ok   wounded: less than 20 s: he stands for the group and is drawn above everything else
+  ok   wounded: closer they are single rings again
+  ok   wounded: and none covers another
+  ok   wounded: rings keep clear of each other and of the badges
+  ok   flat: sandbags: every section in hand has its model (7)
+  ok   flat: wire: every section in hand has its model (7)
+  ok   flat: hedgehogs: every section in hand has its model (7)
+  ok   flat: twall: every section in hand has its model (7)
+  ok   flat: mines: every section in hand has its model (7)
+  ok   flat: dline: every section in hand has its model (7)
+  ok   flat: a defence line shows its zigzag trench and its wire
+  ok   flat: no tool fills the ground: outlines and models only
+  ok   wall: there is ground for wire
+  ok   wall: a stroke lays 4 sections
+  ok   wall: their front is across the stroke
+  ok   wall: the next stretch starts where this one ended
+  ok   wall: a right click stops the wall, not the tool
+  ok   wall: a second one ends the tool
+  ok   faces: there is ground for a machine gun nest
+  ok   faces: before any turn it faces the enemy
+  ok   faces: a quick click places it like that
+  ok   trench: drawing shows 26 pieces, 46 m, 47 s
+  ok   trench: letting go orders the trench
+  ok   trench: the world plans exactly the pieces that were shown
+  ok   trench: the end of a trench catches the pointer
+  ok   trench: point to point: three clicks and Enter
+  ok   trench: Backspace takes the last one back
+  ok   trench: the part across a road is marked as left out
+  ok   mortar: too close is refused: Too close: 13 m, minimum 38 m
+  ok   mortar: in range: 60 m, 3 s in the air
+  ok   mortar: the click lays the tubes
+  ok   mortar: the section works on it
+  ok   jet: the jet shows its ring of 30 m, the other way is named
+  ok   jet: R switches to the gun run
+  ok   jet: press, drag the direction, let go
+  ok   marks: every strike shows its whole mark over the picture
+  ok   marks: what the factory hides is dimmed, not gone
+  ok   marks: no mark without a strike
+  ok   lines: airstrike: a line of 39 m
+  ok   lines: napalm: a line of 39 m
+  ok   lines: mines: a line of 39 m
+  ok   ping: hold Y, flick, let go: ping of that kind at the first point
+  ok   ping: the ping stands on the map
+  ok   sight: Ctrl shows what the squad sees (8322 cells)
+  ok   sight: and how far its weapons reach
+  ok   sight: and goes away again
+  ok   sight: without a selection: what could be seen from this spot (59 % of the circle)
+  ok   capture: the seconds until the flag changes hands run down (37.0 to 36.0)
+  ok   drone: K and a click send the drone
+  ok   drone: it is in the air
+  ok   drone: the player takes the sticks
+  ok   drone: D turns it, the commands follow
+  ok   drone: Esc gives it back to the pilot, the view is where it was
+  ok   drone: when it is lost the picture breaks up
+  ok   drone: and the battlefield is back
+  ok   stopall: H stops a vehicle where it is
+  ok   stopall: H stops two picked men (0.00 m)
+  ok   stopall: the others go on (4.6 m)
+  ok   vehattack: a right click on an enemy attacks with a vehicle too
+  ok   vehattack: a line runs there and ends in a cross
+  ok   vehattack: it fires from where it is (0.0 m), 0 of 9 still stand
+  ok   cards: seven units, seven badges
+  ok   nofire: men who cannot hurt armour say so: No ammunition
+  ok   again: the same enemy again: the attack goes on
+  ok   again: nobody starts anew
+  ok   rooms: the house opens at the storey on which the first man walks in
+  ok   rooms: then only ever higher with the men: 0,1
+  ok   rooms: the storey one picks is shown
+  ok   rooms: and stays, also after a minute
+  ok   rooms: also when something else is selected
+  ok   rooms: in the pause too
+  ok   rooms: whole again 2.8 s after the last one has left
+  ok   pausebuild: a trench drawn in the pause is there at once
+  ok   pausebuild: wire too
+  ok   windows: a right click sends them in
+  ok   windows: clicked once more: the 9 men at the windows stay there
+  ok   shellfar: there is ground out of range
+  ok   shellfar: SHELL says when the spot is out of range
+  ok   unhold: a damaged forward base
+  ok   unhold: a short right click on the own base: men go into it
+  ok   unhold: held: they repair it
+  ok   tunnel: a hatch stands
+  ok   tunnel: the tile card opens the view below
+  ok   tunnel: a stroke lays the tiles
+  ok   tunnel: the view above is back
+  ok   tunnel: soldiers dig a planned tile with a right click
+  ok   tunnel: they climb down and dig (9 below)
+  ok   tunnel: a tile that is only planned below cannot be hit from above
+  ok   tunnel: two plates beside a hatch: the view below, and sending the selected men down
+  ok   tunnel: a press on the plate sends them
+  ok   tunnel: they climb down one after the other (9)
+  ok   tunnel: the other plate opens the view below
+  ok   tunnel: below there is a plate that calls them up
+  ok   tunnel: a press on it brings them out
+  ok   tunnel: all are above again
+  ok   rally: right click with the barracks selected sets the assembly point
+  ok   touch: a tap selects
+  ok   touch: one finger moves the map
+  ok   touch: two fingers zoom (60 to 36 m)
+  ok   gl: the ring of a selected man lies on the ground
+  ok   gl: a house in front of him hides it
+  ok   gl: refused ground and the model of a building are painted (67 % of the picture)
+  ok   gl: edges and rungs of a trench are painted while it is drawn, nothing is filled (0.5 %)
+  ok   gl: Ctrl darkens the ground the squad cannot see (34 %)
+  ok   gl: far out the map has taken the place of the picture
+  ok   gl: and goes again when the camera comes closer
+  ok   gl: no complaint of the graphics driver
+  ok   dronecam: it is open and has chosen the scout drone
+  ok   dronecam: two quick leaps of the mouse take it along
+  ok   dronecam: it stays when the button is up
+  ok   dronecam: pulled at its corner it grows and keeps its place
+  ok   dronecam: a double click puts it back
+  ok   dronecam: a click into the picture takes the drone into the hands
+  ok   dronecam: Escape gives it back and the window is still there
+  ok   dronecam: the cross closes it
+  FAIL talkwho: threw   page.evaluate: ReferenceError: __chips is not defined
+    at eval (eval at evaluate (:311:30), <anonymous>:1:53)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at E (/home/runner/work/openfilade/openfilade/game/tools/test/input.test.mjs:8:26)
+    at /home/runner/work/openfilade/openfilade/game/tools/test/input.test.mjs:301:530
+    at async test (/home/runner/work/openfilade/openfilade/game/tools/test/input.test.mjs:13:1073)
+    at async file:///home/runner/work/openfilade/openfilade/game/tools/test/input.test.mjs:300:3
+  ok   talk: without a friend beside him everybody hears him from the start, with one his side: All / Side
+  ok   talk: what is typed stands in the line
+  ok   talk: no letter gives an order, pauses the game or moves the picture
+  ok   talk: Enter sends it
+  ok   talk: and the line is closed
+  ok   talk: Tab changes who hears it
+  ok   talk: a lost vehicle is one line, with its name
+  ok   talk: what people said stays in the log, and it does not jump while one reads
+  ok   talk: Escape throws the line away and nothing else
+  ok   talk: afterwards T is an order again
+  ok   talk: RETREAT pressed twice on the panel sends them to the nearest base
+  ok   talk: a click on the field does not take the letters away from an open line
+  ok   talk: an empty line goes with a click elsewhere
+  ok   talk: the Enter that ends a Chinese word does not send the line
+  ok   strikeway: a strike on ground nobody of us sees is not betrayed
+  ok   strikeway: the barrage of the enemy on our own men has a circle on the field
+  ok   strikeway: over it stand the name and the seconds: warn Rocket Barrage 0:08
+  FAIL strikeway: the small map has a red ring there   [0,2,true]
+  ok   strikeway: the seconds run down
+  ok   strikeway: and when it is over the mark is gone
+  ok   strikeway: what we have called ourselves is marked too, from the call on
+  ok   rowstay: the orders of one squad and of three have the same height on the screen
+  ok   nobase: a plate below the supply says that there is no base: No base, no supply
+  ok   nobase: a click on it opens the card of the forward base
+  ok   nobase: and with a new base it is gone
+  ok   radarplate: "No map feedBuild research" gives what it says
+  ok   cratesign: a crate from the sky has a sign with what is in it: crate 450
+
+295 of 297 checks passed
+  talkwho: threw
+  strikeway: the small map has a red ring there

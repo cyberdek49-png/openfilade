@@ -1,0 +1,24 @@
+    war: 1671 ms, of it still 69, bare 45, picture 224, letters 194
+  FAILED 1280x720 en look war running: shortened small "·"
+  FAILED 1280x720 en look war running: shortened small "against"
+  FAILED 1280x720 en look war running: shortened small "18 people"
+    war running: 1649 ms, of it still 76, bare 34, picture 264, letters 221
+    hall person: 3253 ms, of it still 60, bare 56, picture 67, letters 91
+    hall us: 1250 ms, of it still 89, bare 27, picture 47, letters 65
+    me change: 1694 ms, of it still 85, bare 6, picture 121, letters 44
+    ranks: 1494 ms, of it still 84, bare 32, picture 177, letters 88
+    ranks alliances: 1156 ms, of it still 85, bare 12, picture 163, letters 75
+    allies: 1326 ms, of it still 68, bare 18, picture 147, letters 77
+    allies invite: 1589 ms, of it still 98, bare 4, picture 103, letters 37
+    allies other: 1319 ms, of it still 98, bare 20, picture 136, letters 82
+    charts hang: 1670 ms, of it still 99, bare 4, picture 134, letters 43
+    lobby two: 1190 ms, of it still 131, bare 12, picture 132, letters 54
+    lobby guest: 1126 ms, of it still 100, bare 18, picture 71, letters 69
+    lobby four sides: 1582 ms, of it still 90, bare 68, picture 81, letters 85
+    lobby forty: 1474 ms, of it still 93, bare 73, picture 72, letters 110
+    end less: 1028 ms, of it still 110, bare 7, picture 57, letters 33
+    end fell: 1015 ms, of it still 100, bare 8, picture 60, letters 38
+    end guest: 1003 ms, of it still 115, bare 7, picture 57, letters 19
+look 1280x720 en  30.8 s
+
+3 FAILED
