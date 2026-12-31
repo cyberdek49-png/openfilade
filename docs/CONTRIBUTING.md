@@ -24,7 +24,7 @@ You need nobody's permission to change this game, and you do not have to be a pr
 ## How a change gets in
 
 1. Fork, branch, change. [MODDING.md](MODDING.md) gets you going, [design/architecture.md](design/architecture.md) explains how it fits together.
-2. Run the tests that belong to what you touched: `node tools/test/run.mjs orders vehicles`. If you repaired a fault, add a check that fails without your repair.
+2. Run the tests that belong to what you touched: `node tools/test/run.mjs orders vehicles`. If you repaired a fault, add a check that fails without your repair. When you send your change in, GitHub runs all tests on six computers by itself. How `main` stands: [branch `tests`](https://github.com/cyberdek49-png/openfilade/tree/tests).
 3. If it can be seen, add a picture, before and after.
 4. Open a pull request and say what a player notices.
 
