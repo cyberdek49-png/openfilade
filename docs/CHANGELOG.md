@@ -2,6 +2,10 @@
 
 Newest version first. Battles saved with an older version open in every newer one.
 
+## 0.4.2 - 31 December 2026
+- **A battle no longer stops on a bad line.** Between two pages a message could be ticked off that had never arrived. It was never said again, and the battle stood still ("waiting for ..."), often for one side only. It took a lost message and two others that overtook each other, which is everyday life on wireless and mobile lines and rare on good ones. In our laboratory one bad line in twelve stood still within half a minute, now none of 300. It was in 0.4.0 and 0.4.1.
+- New test `tools/test/badline.test.mjs`: lines that lose up to a quarter of all messages and let the others overtake each other.
+
 ## 0.4.1 - 31 December 2026
 - **Nobody drops out at the start of a battle any more.** On a slow computer the page of the host began to build its world before the others had been told that it starts; then one of them stood before the card *You dropped out*. In our laboratory that hit 4 of 24 starts, now none of 340. The host waits until everybody has said that he knows, and nobody is taken for lost while worlds are being built.
 - Whoever loses the line in the first minute goes back in by himself. GO BACK IN works in every state, and a try in vain does not cost the seat.

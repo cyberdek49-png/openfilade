@@ -1,0 +1,15 @@
+// Lines between two pages over ways that lose messages and let them overtake each other, as mobile and wireless lines do it: no line may stand still for good, nothing may be missing or come in the wrong order.      node tools/test/badline.test.mjs [lines] [steps]
+// The clock is made here, so 30 seconds of battle take a quarter of a second. Up to 0.4.1 one line in twelve stood still.
+import { SYS } from '../../src/net/wire.js'; import { Air } from '../../src/net/stream.js'; import { done, ok } from './modebench.mjs';
+const N = +(process.argv[2] || 80), STEPS = +(process.argv[3] || 600);
+let now = 1e6, L = [], id = 0; SYS.now = () => now; SYS.later = (f, ms) => { const e = { t: now + Math.max(0, ms), f, id: ++id }; L.push(e); return e; }; SYS.stop = e => { if (e) e.off = true; };
+const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const settle = async () => { for (let i = 0; i < 4; i++) await null; }, run = async until => { while (true) { let b = null; L = L.filter(e => !e.off); for (const e of L) if (e.t <= until && (!b || e.t < b.t || e.t === b.t && e.id < b.id)) b = e; if (!b) break; now = Math.max(now, b.t); b.off = true; b.f(); await settle(); } now = until; };
+let still = 0, order = 0, worst = 0, sum = 0, cases = []; for (let c = 0; c < N; c++) {
+  const r = rng(7919 * c + 5), lag = 15 + r() * 200, jit = r() * 220, loss = r() * .24, got = [[], []], sent = [0, 0], A = []; L = [];
+  const way = i => ({ up: true, cap: 4080, free: () => 0, rich: () => true, last: 0, send(text) { if (r() < loss) return true; SYS.later(() => A[1 - i].hear(i ? 'b' : 'a', null, text), lag + r() * jit); return true; } });
+  A[0] = new Air({ sign: 'xy', way: way(0), post: true }); A[1] = new Air({ sign: 'xy', way: way(1) }); const ends = [null, A[1].lane('q1', 'a')]; A[0].onlane = l => { ends[0] = l; l.onmessage = m => got[0].push(m.n); }; ends[1].onmessage = m => got[1].push(m.n);
+  const say = i => ends[i]?.send(JSON.stringify({ n: sent[i]++, x: 'order'.repeat(1 + (r() * 9 | 0)) })); for (let s = 0; s < STEPS; s++) { say(1); if (r() < .8) say(0); await run(now + 50); }
+  const end = now; for (let k = 0; k < 400 && (got[0].length < sent[1] || got[1].length < sent[0]); k++) await run(now + 50); const ok = got[0].length === sent[1] && got[1].length === sent[0]; if (!ok) { still++; cases.push(`${lag.toFixed(0)}+${jit.toFixed(0)} ms, ${(loss * 100).toFixed(0)} % lost: ${got[0].length} of ${sent[1]}, ${got[1].length} of ${sent[0]}`); } else { worst = Math.max(worst, now - end); sum += now - end; } if (got.some(g => g.some((n, i) => n !== i))) order++; for (const a of A) a.stop();
+}
+ok(!still, `${N} lines, ${STEPS} steps each, none stands still for good` + (still ? `: ${still} do; ${cases.slice(0, 5).join('; ')}` : '')); ok(!order, 'everything comes in the order in which it was said'); ok(sum / Math.max(1, N - still) < 400 && worst < 1500, `the last word is there ${(sum / Math.max(1, N - still)).toFixed(0)} ms after it was said, at worst ${worst} ms`); done();
