@@ -1,5 +1,6 @@
 # Two real browsers that know nothing of each other meet on the real public relays: hall, talk, list of games, lobby, battle.
-# Runs four times a day and whenever the network code changes. The result, with the whole log, lies in the branch "status".
+# First with the newest source, then with the page that is online. Runs four times a day and whenever the network code changes.
+# The result, with the whole log, lies in the branch "status".
 # The two people of the test are in a world of their own (?world=test), nobody who plays ever sees them.
 name: Multiplayer
 
@@ -23,12 +24,13 @@ defaults:
 jobs:
   play:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     permissions:
       contents: read
     outputs:
       log: ${{ steps.pack.outputs.log }}
       note: ${{ steps.pack.outputs.note }}
+      live: ${{ steps.pack.outputs.live }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,7 +38,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Build tools and a browser
+      - id: tools
+        name: Build tools and a browser
         working-directory: game
         run: |
           {
@@ -44,21 +47,32 @@ jobs:
             npm install --no-save --no-audit --no-fund playwright@1.63.0
             npx playwright install --with-deps chromium
           } > "$RUNNER_TEMP/setup.txt" 2>&1 || { tail -40 "$RUNNER_TEMP/setup.txt" | tee "$RUNNER_TEMP/log.txt"; exit 1; }
-      - name: Two strangers meet and fight
+      - name: Two strangers meet and fight, newest source
+        id: source
+        continue-on-error: ${{ github.event_name == 'schedule' }} # a relay that is down for an hour is no reason for four mails a day
         working-directory: game
         run: |
           for go in 1 2; do
-            echo "attempt $go" | tee -a "$RUNNER_TEMP/log.txt"
-            if timeout 480 node tools/test/freegame.mjs --relays assets/relays.json --people 2 --seconds 60 --note "$RUNNER_TEMP/note.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
-          done
-          # a relay that is down for an hour is no reason for four mails a day: the truth is in the branch "status"
-          [ "$GITHUB_EVENT_NAME" = schedule ]
+            echo "== the newest source, all boards, without the 3D picture, attempt $go" | tee -a "$RUNNER_TEMP/log.txt"
+            if timeout 400 node tools/test/freegame.mjs --relays assets/relays.json --people 2 --seconds 60 --note "$RUNNER_TEMP/note.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
+          done; exit 1
+      - name: The same on the page that is online
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        continue-on-error: ${{ github.event_name == 'schedule' }}
+        working-directory: game
+        run: |
+          page="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/play/"
+          for go in 1 2; do
+            echo "== the page that is online, the boards it picks itself, with the 3D picture (computed without a graphics card, so it is slower than yours), attempt $go" | tee -a "$RUNNER_TEMP/log.txt"
+            if timeout 400 node tools/test/freegame.mjs --page "$page" --relays own --people 2 --seconds 30 --note "$RUNNER_TEMP/live.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
+          done; exit 1
       - id: pack
         if: always()
         run: |
-          cd "$RUNNER_TEMP"; touch log.txt note.json
-          echo "log=$(tail -c 60000 log.txt | gzip -9 | base64 -w0)" >> "$GITHUB_OUTPUT"
+          cd "$RUNNER_TEMP"; touch log.txt note.json live.json
+          echo "log=$(tail -c 90000 log.txt | gzip -9 | base64 -w0)" >> "$GITHUB_OUTPUT"
           echo "note=$(base64 -w0 note.json)" >> "$GITHUB_OUTPUT"
+          echo "live=$(base64 -w0 live.json)" >> "$GITHUB_OUTPUT"
 
   # Only this part may write to the repository, and it runs nothing that comes from outside
   note:
@@ -73,6 +87,7 @@ jobs:
         env:
           LOG: ${{ needs.play.outputs.log }}
           NOTE: ${{ needs.play.outputs.note }}
+          LIVE: ${{ needs.play.outputs.live }}
           TOKEN: ${{ github.token }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -80,15 +95,18 @@ jobs:
           git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git fetch -q --depth 1 origin status; then git show FETCH_HEAD:history.tsv > history.tsv || true; fi
           printf '%s' "$LOG" | base64 -d | gunzip > log.txt || true
-          printf '%s' "$NOTE" | base64 -d > multiplayer.json || true
-          jq -e . multiplayer.json > /dev/null 2>&1 || echo '{"good": false, "why": "the test did not get as far as a result, see log.txt"}' > multiplayer.json
-          [ -s history.tsv ] || printf 'when\tgood\tconnected s\tseen s\ttalk s\tlisted s\tjoined s\tdirect line s\tticks a second\trelays that work\n' > history.tsv
-          jq -r '[.when // (now | todate), .good, .connected, .seen, .talk, .listed, .joined, .line, ((.ticks // []) | map(tostring) | join(" ")), ((.boards // []) | map(select(.state == "on")) | length)] | map(if . == null then "" else . end) | @tsv' multiplayer.json >> history.tsv
+          printf '%s' "$NOTE" | base64 -d > source.json || true
+          printf '%s' "$LIVE" | base64 -d > page.json || true
+          for f in source page; do jq -e . $f.json > /dev/null 2>&1 || echo '{"good": false, "why": "the test did not get as far as a result, see log.txt"}' > $f.json; done
+          [ "$(head -c 5 history.tsv 2>/dev/null)" = 'what	' ] || printf 'what\twhen\tgood\tconnected s\tseen s\ttalk s\tlisted s\tjoined s\tdirect line s\tticks a second\trelays in use\n' > history.tsv
+          for f in source page; do jq -r --arg f $f '[$f, .when // (now | todate), .good, .connected, .seen, .talk, .listed, .joined, .line, ((.ticks // []) | map(tostring) | join(" ")), ((.boards // []) | map(select(.state == "on")) | length)] | map(if . == null then "" else . end) | @tsv' $f.json >> history.tsv; done
           { head -1 history.tsv; tail -n +2 history.tsv | tail -400; } > h && mv h history.tsv
           {
             echo '# Does the multiplayer work on the real relays?'; echo
-            if jq -e .good multiplayer.json > /dev/null; then echo '**Yes.**'; else echo '**Not everything.** The log says what.'; fi
-            echo "Checked $(date -u '+%d %B %Y, %H:%M') UTC, [the run]($RUN). Two browsers that know nothing of each other meet in the hall, open a game and fight. Earlier results: [history.tsv](history.tsv)."; echo
+            say() { if jq -e .good "$1.json" > /dev/null; then echo "**Yes.**"; else echo "**Not everything**, the log says what."; fi; }
+            echo "- [The page that is online](https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/play/): $(say page)"
+            echo "- The newest source: $(say source)"; echo
+            echo "Checked $(date -u '+%d %B %Y, %H:%M') UTC, [the run]($RUN). Two browsers that know nothing of each other meet in the hall, talk, open a game and fight. Earlier results: [history.tsv](history.tsv)."; echo
             echo '```'; cat log.txt; echo '```'
           } > README.md
           git add . && git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Multiplayer on the real relays, $(date -u '+%d %B %Y, %H:%M') UTC"

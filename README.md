@@ -4,7 +4,7 @@
 </p>
 
 <h1 align="center">OpenFilade</h1>
-<p align="center"><b>Modern war, one soldier at a time.</b><br>A real-time strategy game. Free, open source, in your browser.</p>
+<p align="center"><b>Modern war, one soldier at a time.</b><br>A real-time strategy game. Free, open source, in your browser.<br>Alone, or against people from all over the world.</p>
 
 <h3 align="center"><a href="https://cyberdek49-png.github.io/openfilade/play/">▶&nbsp;Play&nbsp;now</a> &nbsp;·&nbsp; <a href="docs/MODDING.md">🔧&nbsp;Change&nbsp;it</a> &nbsp;·&nbsp; <a href="https://github.com/cyberdek49-png/openfilade/issues">💬&nbsp;Tell&nbsp;us&nbsp;what&nbsp;broke</a></h3>
 
@@ -49,7 +49,16 @@ What there is:
 - villages, towns, farmland, rivers, tower blocks, old towns and desert ruins, in autumn, winter, summer and desert, by day or at dusk; the maps are generated, and there is a map editor
 - saved battles, recordings of every battle, English, German and Chinese
 
-**With friends, free and without a server:** *Multiplayer*, open a game, send your friend the invitation code, he sends one back, and your two browsers talk directly. Being built right now: open lobbies with chat, so that you find each other without codes, free for everybody. Whoever would rather run a small server of his own: `npm run build`, then `npm run relay` in the folder `game`.
+## Play with other people
+
+Free, without an account. Open *Multiplayer*:
+- **The hall** shows who is here and which games are open. Talk to everybody, click a game and you are in it, or let *Find a match* look for somebody.
+- **Your friends** come with a link: *Host a game*, only with the code, *Copy invitation*. Such a game is in no list.
+- **If the host leaves**, the battle goes on without him. Whoever loses his connection finds his seat again for 15 minutes.
+
+No server of ours stands behind this. Players find each other on free public notice boards (Nostr relays), and the battle runs straight between your computers. That is why it costs nobody anything, and why the people you play with can see your internet address. Four times a day two browsers on GitHub's computers try all of it on the real boards: [does it work right now?](https://github.com/cyberdek49-png/openfilade/tree/status)
+
+Being built right now: battles with up to 40 people on huge maps, names, alliances, and one war map for everybody whose front moves with every battle.
 
 ## Change it
 
@@ -75,7 +84,8 @@ Open http://localhost:8080. Now open `game/src/sim/data/units.js`, find `'leopar
 
 ## What is not good yet
 
-This is version 0.3 and it is honest about it:
+This is version 0.4 and it is honest about it:
+- Playing with strangers is brand new. Machines have tried it, people hardly have. Two home networks that let nobody through have to send everything over the notice boards, and that can be slow. [Tell us how it went](https://github.com/cyberdek49-png/openfilade/issues/new?title=Multiplayer%20between%20...%20and%20...&body=Countries%3A%0AFound%20each%20other%20in%20the%20list%3A%0ABattle%20ran%20smoothly%3A%0AWhat%20went%20wrong%3A).
 - It was built on a machine without a graphics card. How many frames a second it makes on yours is something we do not know: [tell us](https://github.com/cyberdek49-png/openfilade/issues/new?title=Frames%20per%20second%20on%20...&body=Graphics%20card%3A%0AScreen%20size%3A%0AQuality%20setting%20(Options%20%3E%20Picture)%3A%0AFrames%20per%20second%20at%20the%20start%20%2F%20in%20a%20big%20fight%3A). There are lower levels under *Options > Picture*.
 - Firefox and Safari have hardly been tried.
 - The generals can be beaten by a fast rush.

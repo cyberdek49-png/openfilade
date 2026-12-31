@@ -3,7 +3,6 @@
   "relays": [
     "wss://nos.lol",
     "wss://relay.primal.net",
-    "wss://relay.damus.io",
     "wss://nostr.bitcoiner.social",
     "wss://offchain.pub",
     "wss://nostrelay.circum.space",
@@ -12,6 +11,7 @@
     "wss://nostr.sathoarder.com",
     "wss://nostr.azzamo.net",
     "wss://relay.mostro.network",
+    "wss://relay.damus.io",
     "wss://yabu.me"
   ]
 }

@@ -113,6 +113,16 @@ npm test
 
 The first line runs two test files, the second all of them. With a Leopard that does 50 three checks complain: that is what they are for. Those that open a page (`input`, `hud`, `menu`, `lessons`, `page`) need Playwright, see above.
 
+## Your version online
+
+Everything online works in your version as well: put `dist/` on any web space, and whoever opens it is in the hall. Give it a world of its own first, otherwise your players sit in one hall with ours and cannot join their games. In `src/net/kinds.js`:
+
+```js
+const OWN = 'mymod'
+```
+
+For a try without changing anything, put `?world=mymod` behind the address of the game, in two different browsers. They see each other and nobody else.
+
 ## Pass your version on
 
 ```bash

@@ -14,7 +14,7 @@
 import { SYS } from './wire.js';
 import { bits, checked, long, mine, short, whole } from './keys.js';
 import { KEPT, KIND, NAME, PACE, SIZE, TAG, WORK } from './kinds.js';
-export const RELAYS = ['nos.lol', 'relay.primal.net', 'relay.damus.io', 'nostr.bitcoiner.social', 'offchain.pub', 'nostrelay.circum.space', 'relay.nostr.net', 'nostr.mom', 'nostr.sathoarder.com', 'nostr.azzamo.net', 'relay.mostro.network', 'yabu.me'].map(h => 'wss://' + h);
+export const RELAYS = ['nos.lol', 'relay.primal.net', 'nostr.bitcoiner.social', 'offchain.pub', 'nostrelay.circum.space', 'relay.nostr.net', 'nostr.mom', 'nostr.sathoarder.com', 'nostr.azzamo.net', 'relay.mostro.network', 'relay.damus.io', 'yabu.me'].map(h => 'wss://' + h);
 // The list lies on the web page as a file of its own too: so a board that has closed can be replaced without a new version of the game. ["wss://...", ...] or { "relays": [...] }, in the same order for everybody. No file, or none that can be read: the list above
 export async function posted() { const B = globalThis.document?.baseURI; if (!/^https?:/.test(B || '')) return RELAYS; try { const stop = new AbortController(), h = setTimeout(() => stop.abort(), 3000), r = await fetch(new URL('assets/relays.json', B), { cache: 'no-cache', signal: stop.signal }), j = r.ok ? await r.json() : null; clearTimeout(h); const L = [...new Set((Array.isArray(j) ? j : j?.relays || []).filter(u => typeof u === 'string' && u.length < 200 && /^wss:\/\/[\w.-]+(:\d+)?(\/[\w./-]*)?$/.test(u)))].slice(0, 40); return L.length ? L : RELAYS; } catch { return RELAYS; } }
 export const MANY = 6, RATE = .8e-3, BURST = 6, BIG = 80000, CHECKS = 3, SLICE = 16; // so many signatures in so many ms at most (1.6 ms each): a flood must not take the whole computer
