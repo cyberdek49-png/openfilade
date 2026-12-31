@@ -13,7 +13,7 @@
 //   leaf {id, k: cut (x, y = the tree, T ticks) | done | off (n = share knocked off)}   v.leaf 0..1 = share of the hull under branches
 //   hitch {id, g, on}, hooked, unhooked {id, g}, deploy {id, on, T}, bridge {k: lay | laid | take | taken | down, id, x, y, dir}, swim {id, on}, scrap {id, x, y, kind}, why {id, k}
 // Notes (feed keys): noroute, auto, track, engine, driver, vempty, captured, taken, vlost, cant, noammo, noline, far, nosmoke, noleaf, leaffull, notow, nobridge, nogap, widegap, nobank, whole, notools, scrapfire, rev_edge, rev_water, rev_house, rev_wreck, rev_trench, rev_block
-import { len, wrap, cos, sin } from './gmath.js';
+import { TURN } from './fault.js'; import { len, wrap, cos, sin } from './gmath.js';
 import { VEHICLES } from './data/units.js';
 import { F_DEEP, F_DECK } from './grid.js';
 import { Vehicle, SWIMS } from './vehicle/unit.js';
@@ -49,8 +49,8 @@ export class Vehicles {
   drive(v, x, y, o = {}) { v.order = null; v.queue.length = 0; this.go(v, x, y, { dir: o.dir, hard: o.dir !== undefined ? 1 : 0 }); }
 
   step() {
-    const w = this.w, t = w.tick, L = []; for (const v of w.veh) if (!(v.cls === 'heli' && w.air)) { L.push(v); v.px = v.x; v.py = v.y; v.ph = v.h; v.pdir = v.dir; v.ppitch = v.pitch; v.proll = v.roll; for (const g of v.guns) { g.pa = g.a; g.pe = g.e; } } else if (!v.dead) { this.crewStep(v); if (v.line.length) v.line.length = 0; }
-    if (t % 4 === 0 && w.combat.list.length) this.alarm(); if (t % 40 === 7) this.helpers(); this.stepPops(); this.stepDecks(); for (const v of L) if (!v.dead) this.tick(v); for (const v of L) if (!v.dead && v.tow) this.follow(v); for (const v of L) if (!v.dead && (v.crew.length || v.riders.length)) this.glue(v);
+    const w = this.w, t = w.tick, L = []; for (const v of w.veh) if (!(v.cls === 'heli' && w.air)) { L.push(v); v.px = v.x; v.py = v.y; v.ph = v.h; v.pdir = v.dir; v.ppitch = v.pitch; v.proll = v.roll; for (const g of v.guns) { g.pa = g.a; g.pe = g.e; } } else if (!v.dead) { w[TURN] = v; this.crewStep(v); if (v.line.length) v.line.length = 0; }
+    if (t % 4 === 0 && w.combat.list.length) this.alarm(); if (t % 40 === 7) this.helpers(); this.stepPops(); this.stepDecks(); for (const v of L) if (!v.dead) { w[TURN] = v; this.tick(v); } for (const v of L) if (!v.dead && v.tow) { w[TURN] = v; this.follow(v); } for (const v of L) if (!v.dead && (v.crew.length || v.riders.length)) { w[TURN] = v; this.glue(v); } w[TURN] = null;
   }
   tick(v) {
     const w = this.w, t = w.tick, k = t + v.id; this.crewStep(v); if (v.out) this.stepOut(v); if (v.fireT) { this.burning(v); if (v.dead) return; } if (v.work?.t0 !== undefined) this.stepWork(v); if (v.def.bomb && v.order) { this.bombTick(v, v.order); if (v.dead) return; } if (k % 8 === 0) this.think(v); if (k % 20 === 0) { this.rest(v); this.habit(v); }

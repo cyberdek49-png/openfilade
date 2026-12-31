@@ -31,7 +31,7 @@ export class Gfx {
   constructor(canvas, { quality = 'high', preserve = false, pixelRatio = Math.min(2, globalThis.devicePixelRatio || 1) } = {}) {
     this.canvas = canvas; this.q = { ...QUALITY[quality] }; this.quality = quality;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: preserve, powerPreference: 'high-performance', depth: false, stencil: false });
-    canvas.addEventListener?.('webglcontextrestored', () => { this.loaded = false; this.loading = this.sheets = null; }); /* a card that was lost comes back empty, and the big pictures do not stay in the memory of the computer (textures.js): whoever needs them next fetches them again */
+    canvas.addEventListener?.('webglcontextrestored', () => { this.loaded = false; this.loading = this.sheets = this._leaf = null; }); /* a card that was lost comes back empty, and the big pictures do not stay in the memory of the computer (textures.js): whoever needs them next fetches them again */
     r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false;
     this.pixelRatio = pixelRatio; this.scene = new THREE.Scene(); this.fxScene = new THREE.Scene(); this.uiScene = new THREE.Scene();
     for (const s of [this.scene, this.fxScene, this.uiScene]) s.matrixWorldAutoUpdate = true;

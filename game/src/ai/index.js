@@ -5,7 +5,7 @@
 import { General, strict, PARTS } from './general.js';
 import { survey } from './know.js';
 import { STYLES, STYLE_IDS, ALIAS, PLAN_TEXT, skill } from './styles.js';
-import { clamp } from '../sim/gmath.js';
+import { clamp } from '../sim/gmath.js'; import { fault } from '../sim/fault.js';
 export { General, STYLES, STYLE_IDS, PLAN_TEXT, PARTS, survey, strict, skill };
 const OLD = [50, 100, 150, 200]; // levels 0..3 of early save files
 
@@ -17,4 +17,5 @@ export function makeGenerals(w) { const L = []; let land = null; for (const P of
     if (P.ai.supply === undefined) P.ai.supply = k.supply; land ||= survey(w); L.push(new General(w, P.i, { style: k.style, level: k.level, seed: w.opt?.seed ?? 1, land })); } return L; }
 // What a general is up to is told to the other generals of his side (team.js), as people do over the radio
 export function tell(w, L, cmds) { for (const c of cmds) { if (c.c !== 'plan') continue; const team = w.players[c.p].team; for (const g of L) if (g.p !== c.p && g.team === team) g.heard?.(w, { t: 'plan', pl: c.p, team, k: c.k, pts: c.pts, units: c.units, f: c.f }); } }
-export function thinkAll(w, L) { const out = []; for (const g of L) for (const c of g.think(w)) out.push(c); if (L.length > 1) tell(w, L, out); return out; }
+// They think before the step of the world. A general whose turn breaks loses this turn, on every computer the same one; without that the step would never come, and the battle would stand still for everybody
+export function thinkAll(w, L) { const out = []; for (const g of L) try { for (const c of g.think(w)) out.push(c); } catch (e) { fault(w, e, null, 'general ' + g.p); } if (L.length > 1) try { tell(w, L, out); } catch (e) { fault(w, e, null, 'the generals talking'); } return out; }

@@ -6,7 +6,7 @@
 //   buystrike {kind}   off-map support: it is prepared in the building it needs, then waits in P.strikes[kind] until strike {...} (artillery.js, air.js) uses it. Parachute drops wait in P.drops.sf
 // EVENTS   ready {pl, kind, id, at}   order {pl, kind, n, at}   unorder {pl, kind}   Notes: poor men cap need limit full
 // QUEUE ENTRY in s.q: {id, kind, t, T (ticks, t counts up), n: 1, cost, men, st: 1 for support}. Only the first entry of a queue makes progress. s.nth counts what came out, so that units do not stand on each other.
-import { SQUADS, VEHICLES, STRUCTURES, STRIKES } from './data/units.js';
+import { TURN } from './fault.js'; import { SQUADS, VEHICLES, STRUCTURES, STRIKES } from './data/units.js';
 import { TRENCH } from './earth.js';
 import { INF, TRK, WHL } from './nav.js';
 import { clamp, len } from './gmath.js';
@@ -77,7 +77,7 @@ export class Training {
   drop(s, refund) { if (refund) for (const e of s.q) this.back(s.pl, e); else for (const e of s.q) { const P = this.w.players[s.pl]; if (P) P.men += e.men; } s.q = []; }
 
   // --- out of the door -----------------------------------------------------------------------------------------------
-  step() { const w = this.w; for (const s of w.str) { if (!s.q.length || s.gone || s.built < 1) continue; const e = s.q[0]; if (e.t < e.T) e.t = Math.min(e.T, e.t + this.speed(s, e)); if (e.t >= e.T && this.deliver(s, e)) s.q.shift(); } }
+  step() { const w = this.w; for (const s of w.str) { if (!s.q.length || s.gone || s.built < 1) continue; w[TURN] = s; const e = s.q[0]; if (e.t < e.T) e.t = Math.min(e.T, e.t + this.speed(s, e)); if (e.t >= e.T && this.deliver(s, e)) s.q.shift(); } }
   rallyOf(s) { if (s.rally) return s.rally; const [x, y] = s.at('door'), k = s.nth % 6, o = ((k + 1) >> 1) * (k & 1 ? 1 : -1) * 7; return { x: x + s.c * (13 + (k > 2 ? 6 : 0)) - s.s * o, y: y + s.s * (13 + (k > 2 ? 6 : 0)) + s.c * o }; }
   deliver(s, e) {
     const w = this.w, pl = s.pl, P = w.players[pl]; if (e.st) { const D = STRIKES[e.kind] && !SQUADS[e.kind] ? P.strikes : P.drops; D[e.kind] = (D[e.kind] || 0) + 1; w.ev.push({ t: 'ready', pl, kind: e.kind, id: 0, at: s.id }); return true; } const D = VEHICLES[e.kind], R = this.rallyOf(s); let id = 0;

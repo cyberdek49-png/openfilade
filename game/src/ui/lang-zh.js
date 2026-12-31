@@ -907,6 +907,10 @@ baseHit1|正遭炮击
 baseHit2|严重受损
 baseLost|{name}被摧毁
 hqLost2|可以再建一座：卡片在“基地”页
+noBase|没有基地就不再有补给送达。请新建一座：卡片在“基地”页
+aid|你的军队前来支援
+aid1|一台挖掘机正沿道路驶来，不收费用。把前进基地放在安全的地方，它就会开工
+aid2|送来 {n} 补给，用于新建前进基地
 foeBase|敌方基地已摧毁
 cap|{name}正被占领
 cap2|敌人在里面
@@ -960,7 +964,13 @@ gone|{name} 已离开
 goneAi|{name} 已离开，由电脑指挥他的部队
 goneShare|{name} 已离开，他的部队听你指挥
 back|{name} 回来了
+took|{name} 接管了电脑的一支部队
+tookg|{name} 接替 {g}
+yours|这些部队现在由你指挥，之前由电脑指挥
 gaveup|{name} 认输了
+vote.asked|{name} 想放弃这场战斗
+vote.failed|我方继续战斗
+vote.passed|我方放弃这场战斗
 #ping
 look|看这里
 attack|攻击这里
@@ -1000,13 +1010,24 @@ no.older|这局的版本比你的旧。需要房主更新。
 no.newer|这局的版本比你的新。请重新加载页面以更新。
 no.other|这局的版本与你的不同。请双方都重新加载页面。
 no.gone|已经没有使用此代码的对局。
+no.two|有多场对局使用此代码：{who}。请在列表中选择你要加入的那一场。
 no.server|服务器没有响应。
 left.kick|房主把你请出去了。
+left.early|你在第三分钟之前就认输了。现在由一位将军指挥你的士兵，你的手册里会记上你中途离开。
 left.closed|房主关闭了对局。
 left.lost|与对局的连接中断。
 lost.d|{place}在没有你的情况下继续。你的席位还保留 {t}。
 rejoin|重新加入
 forget|算了
+foul.t|这场战斗不公平
+foul.name|{name} 的页面以你的名义转发了不属于你的命令。
+foul.less|{name} 的页面扣下了你的命令。
+foul.many|{name} 的页面允许有人下达超出规则数量的命令。
+foul.sign|你的页面不会为这场战斗签名。
+foul.who|房主
+foul.leave|离开战斗
+foul.block|离开并屏蔽
+foul.stay|留下
 sys.join|{name} 来了
 sys.leave|{name} 离开了
 sys.kick|{name} 被请出
@@ -1022,6 +1043,8 @@ state.shut|未登录，或未获准进入
 room.t|别人在这里看不到你
 room|在此页面一起玩，需要登录并拥有此页面的访问权限。请登录后重新加载页面。如果你已经登录，请让页面的所有者把它分享给你。
 joining|正在敲门
+slow.seek|还没有人用这个代码开设游戏，继续寻找中。
+slow.host|房主的电脑反应较慢，仍在敲门。
 connecting.r|正在查看谁在这里
 why.room|别人在这里看不到你。
 no.host|房主没有响应。也许他刚刚离开。
@@ -1029,12 +1052,17 @@ who.direct|浏览器直连：收到你邀请的人都能加入。
 wait.lost|正在等待 {name}，连接已断开
 wait.join|正在等待 {name}，马上回来
 wait.slow|正在等待 {name}，他的电脑跟不上
+wait.me|你的电脑落后了，其他人正在等它
+wait.host|正在等待 {name} 的电脑，战局由它承载
+wait.hub|正在等待承载战局的电脑
 wait.drift|正在等待 {name}，他正在重新获取战局
 left.gone|这局游戏已经不存在了。
 left.over|这场战斗已经结束了。
 left.drift|你的电脑一再算出与其他人不同的战局。请重新加载页面，并尽量使用和他们相同的浏览器。
 drift.t|从其他人那里重新开始
 drift|你的电脑算出的战局与其他人不同。它会取得其他人的战局，然后从那里继续。
+late.t|你将接管一支军队
+late|这场战斗已经开始。到目前为止由电脑将军指挥这些士兵，在你跟上进度之前他会继续指挥，之后他们就听你的。
 watch.t|你将观战
 watch|这场战斗已经开始，各方都有人了。你能看到一切，也能聊天，但不能下达命令。
 who.free|已连接。世界各地只要打开了游戏的人都可以加入。
@@ -1126,6 +1154,25 @@ twidth|宽度
 ttime|挖掘机，10 米
 delay|到达时间
 line|每段价格，拖出一条线
+#rel
+from|你接替{g}
+yours|这支部队现在归你指挥
+sep|，
+with|战友：{n}
+more|另外 {n} 人
+go.hq|前往总部
+go.base|前往基地
+go.men|前往我的部队
+ok|知道了
+#vote
+who|{name} 想放弃这场战斗
+mine|你已询问我方是否认输
+sum|{n} 人中 {a} 人同意，需要 {m} 人
+stop1|只要 1 人反对就继续战斗
+stop|{n} 人反对就继续战斗
+none|加入三分钟后才有表决权
+yes|认输
+no|继续战斗
 #sb
 player|玩家
 kills|击杀
@@ -1140,6 +1187,17 @@ flag|面旗
 flags|面旗
 out|出局
 bot|电脑
+doing|现在
+at|在 {p}
+fights|在 {p} 交战
+fight|交战中
+goes|前往 {p}
+moves|行进中
+home|在基地
+none|场上无人
+men|人数
+person|名玩家
+people|名玩家
 #tag
 tbarracks|兵营
 aidpost|救护站
@@ -1372,7 +1430,7 @@ manual|百科
 settings|选项
 credits|制作名单
 resume|继续
-skirmish.d|建立基地，守住旗帜，耗尽对方票数。每方最多四名指挥官。
+skirmish.d|建立基地，守住旗帜，耗尽对方票数。每方最多二十名指挥官。
 front.d|在地图桌上谋划战役，然后一场一场打下来。
 squads.d|几名精选的士兵，没有基地，身后没有工厂。每一处伤都很要紧。
 sd.d|一方携带炸药，另一方必须阻止他们。之后双方交换。
@@ -1560,7 +1618,7 @@ map.hills|地势
 map.woods|树林
 map.starts|出发区
 map.flags|旗帜
-map.size.h|一条边的长度。
+map.size.h|一条边的长度。“巨大”需要 8 GB 内存的电脑，“超巨大”需要 16 GB。
 map.theme.h|地面、作物和光线。
 map.time.h|黄昏时大家都看得近一些。
 map.towns.h|房屋就是掩体，总有人想要。
@@ -1624,6 +1682,8 @@ size.small|小，610 米
 size.medium|中，860 米
 size.large|大，1150 米
 size.xlarge|特大，1440 米
+size.huge|巨大，2300 米
+size.giant|超巨大，2900 米
 type.village|村庄
 type.large|七座村庄
 type.xlarge|十座村庄
@@ -1668,6 +1728,7 @@ out|票数归零，或既无基地又无士兵的一方落败。
 legacy|没有票数也没有时钟：摧毁或夺取所有敌方基地。
 legacy2|旗帜仍会带来兵员。
 limit|{n} 分钟后，领先的一方获胜。
+many|{n} 名指挥官同场作战，每人最多指挥 {m} 人。票数和兵员随各方人数增加。
 squads|没有基地，也不能购买：你就用在这里选好的战斗群作战。
 squadsHold|累计守住中央旗帜 {t}，或消灭所有敌人。
 squadsWipe|最后仍有人站着的一方获胜。
@@ -1766,7 +1827,7 @@ echelon|梯队
 dem|铁砧
 fox|狐狸
 siege|鼹鼠
-random|未知
+random|五选一
 idle|静止不动
 gambit.t|把一切押在一张牌上
 gambit.d|他攒着军队，直到攥成一只拳头。然后沿地图边缘绕过来，砸向你的基地。
@@ -1779,7 +1840,7 @@ fox.d|小而快的队伍猎杀你的卡车、落单的火炮和空旗。等你�
 siege.t|挖壕、等待、炮击
 siege.d|一条壕一条壕地逼近。先是火炮发言，然后人才上来，而且他寸土不让。
 random.t|你会知道的
-random.d|五人之一，开战时抽签决定。
+random.d|这支军队由电脑指挥。五位将军中来哪一位，开战时抽签决定。
 gambit.how|积蓄兵力，孤注一击
 echelon.how|分波进攻
 dem.how|布雷设伏
@@ -1826,6 +1887,7 @@ go|下一课：{name}
 all|全部课程
 stay|留在这里
 play|打一场遭遇战
+front|前往前线
 there|带我去那里
 far|目标不在画面内。屏幕边缘的黄色箭头指向它：点击箭头，视角就飞过去。
 miss|这块地还没有归属。找蓝色的地方。
@@ -2269,9 +2331,19 @@ manual|百科
 restart|重新开始
 restart.q|同样的地图和规则，从头再来。这场战斗到此结束。
 surrender|认输
-surrender.q|对方获胜。你仍会得到战报和录像。
+surrender.q|战斗结束，对方获胜。你仍会得到战报和录像。
+surrender.many|你的一方出局，其他各方继续作战。你仍会得到战报和录像。
+surrender.on|你的一方继续作战，由其他人指挥你的士兵。无论谁获胜，对你来说都算输。
+surrender.war|你的一方继续作战，由其他人指挥你的士兵。无论谁获胜，对你来说都算输，你的手册里还会记上你中途离开。
+surrender.early|现在替你的军队认输还太早。一位将军会接管你的士兵，战斗继续，你的手册里会记上你中途离开。
+vote|询问我方是否认输
+vote.q|会询问我方所有人。须过半同意，且反对者不超过五分之一。
+vote.yes|一起认输
+vote.no|继续战斗
 leave|暂时离开
 leave.n|前线，第 {n} 天：{s}
+front|前往前线
+front.q|离开本课？下次将从头开始。
 quit|主菜单
 quit.q|离开这场战斗？未保存的进度会丢失。
 time|时间
@@ -2323,6 +2395,7 @@ why.left.loss|你离开了战场。
 why.gave.win|敌方放弃了战场。
 why.gave.loss|你放弃了战场。
 why.gave|你放弃了战场。
+why.alone|你认输了。你的一方在没有你的情况下赢了。
 why.theygave|敌方放弃了战场。
 why.side|{n} 占据了战场。
 why.none|无人占据战场。
@@ -2369,6 +2442,9 @@ cv.tickets|票数
 cv.men|场上人数
 cv.supply|获得补给
 human|玩家
+from|从 {t} 起
+until|到 {t}
+there|{a} 至 {b}
 we|我方
 they|敌方
 you|你
@@ -2459,6 +2535,7 @@ n.earned|获得补给
 n.spent|花费补给
 n.left|剩余补给
 n.peak|同时最多人数
+players|{n} 名玩家
 men|人员
 vehicles|车辆
 buildings|建筑
@@ -2582,6 +2659,14 @@ hedge_farms.d|孤零零的农庄、长长的田野，坦克无处可藏
 stone_halls.d|古老城墙与空心的山，风中带沙
 seven_bells.d|七座村庄，要同时守住
 long_front.d|十座村庄，适合大队伍和漫长的夜晚
+iron_winter.d|铁路与河流横贯雪原
+amber_country.d|金色树林间的工厂、采石场和城镇
+wide_harvest.d|麦田一望无际，铁路从中穿过
+palm_river.d|一条河隔开双方，只有四座桥
+thirteen_bells.d|近三公里的土地，十三面旗帜
+long_winter.d|深雪中的山丘、湖泊和工厂
+high_summer.d|城镇、工厂、铁路、河流，每方二十人
+kingdom_of_sand.d|河边的围城、城堡与沙丘
 clock_hill.d|红屋顶，灰悬崖，一座仍在走的钟
 white_quarry.d|雪中古城，上方是采石场
 mill_ponds.d|湖泊之间三座村庄，只有一座桥
@@ -2601,6 +2686,14 @@ hedge_farms|树篱农庄
 stone_halls|石厅
 seven_bells|七口钟
 long_front|漫长战线
+iron_winter|铁冬
+amber_country|琥珀之乡
+wide_harvest|无边麦浪
+palm_river|棕榈河
+thirteen_bells|十三口钟
+long_winter|漫长的冬天
+high_summer|盛夏
+kingdom_of_sand|沙之王国
 #rules
 title|席位与规则
 sub|谁在哪一方作战，由谁指挥，以什么计胜负。
@@ -2622,7 +2715,9 @@ decline|现在不行
 wait|未答复
 yes|参加
 no|不参加
-others|正在等待其他人。
+others|等待 {n}。
+people|对手是真人，不是电脑。
+counts|对手是真人，不是电脑。计入积分和等级分，不影响前线。
 step.host|房主正在生成地图
 step.join|你正在加入战斗
 leave|离开
@@ -2707,6 +2802,8 @@ find|房主名字
 find.h|输入开头几个字即可。能找到全世界的对局，不只是列表中的。
 seats|{a}/{b} 席
 runs|进行中
+take|进行中，1 支部队空缺
+takes|进行中，{n} 支部队空缺
 away|房主离开
 full|已满
 newer|较新，{v}
@@ -2726,6 +2823,7 @@ d.ver|版本
 bot|一个电脑
 bots|{n} 个电脑
 runs.d|这场战斗正在进行。你只能观看。
+takes.d|这场战斗正在进行。你将接管一支之前由电脑指挥的部队。
 away.d|房主不在电脑前。
 lock.d|你需要房主的密码。
 open.d|点一下即可进入。
@@ -2839,6 +2937,52 @@ find|搜索百科
 found|{n} 页
 nothing|没有找到。试试更短的词。
 see|继续阅读
+tab.war|线上战争
+tab.war.h|所有人共用一条战线：什么算数，谁指挥谁，以及怎样保住你的身份。
+wfront|前线
+wfront.l|所有玩家共用一条战线，每月一日重新开始。
+wfront.1|开局时三支军队各占 25 个战区，每个战区都有自己的战场。
+wfront.2|每个战区的控制度为 0 到 100。进攻获胜会降低控制度，人越多降得越多；防守获胜能恢复同样多，所以哪怕两场只赢一场，来防守也有用。
+wfront.3|降到 0 时战区易主，之后到 UTC 午夜为止不会再失守。
+wfront.4|每天有三个热点战区，那里的战斗双倍计算。
+wfront.5|UTC 午夜时，平静的战区会恢复，将军们也会自行推动大约一个战区。
+wfront.6|月底占据战区最多的军队获胜，最好的名字会留在往届赛季里。
+wcount|有效的战斗
+wcount.l|中间没有裁判，参战的人自己签署结果。
+wcount.1|战斗满三分钟即有效，不满八分钟只计入一部分。每台电脑各自签署结局，双方写下同一个胜者，结果就成立。
+wcount.2|积分只升不降：时间、胜利和大型战斗都会带来积分。共有十六级军衔，每月重新开始。
+wcount.3|等级分有升有降，说明一个人有多强。
+wcount.4|中途逃跑会失去相当于一场完整失败的等级分，并记入本人的手册。
+wcount.5|同一天与相同的人交手，第二场算一半，第三场算四分之一，再多就不算。
+wcount.6|只和将军作战时，积分只有十分之一，不计等级分。
+wseats|席位与将军
+wseats.l|最多 40 个席位，分为二到四方。没有人坐的席位由将军指挥。
+wseats.1|不必等到坐满。战斗开始时，将军会接手空席位。
+wseats.2|后来的人接管一位将军的部队，连同他建造的一切。他按参战时间得分，等级分不变。
+wseats.3|必须离开的人由将军代替，之后还可以回来。
+wseats.4|房主离开后，会由其他人继续主持这场战斗。
+wseats.5|败局已定时可以一起结束：在菜单里选“询问我方是否认输”，需要过半同意，反对者不超过五分之一。
+wally|联盟
+wally.l|最多 100 人共用一个名称。它的缩写显示在你的名字前，前线和战斗中都看得到。
+wally.1|人人都可以创建联盟：一个名称、二到五个字母、一枚徽章。
+wally.2|大门可以敞开、需申请或关闭。大门敞开时，打过三场战斗的人都能进来。
+wally.3|首领和最多六名军官决定谁能加入。
+wally.4|你可以开启只有自己人能加入的战斗。
+wally.5|联盟有自己的大厅，那里说的话只有成员能看到。
+wally.6|成员赢得的一切都计入联盟在排行中的成绩。
+wwho|你的名字
+wwho.l|没有账号，没有邮箱，没有密码。你就是保存在这个浏览器里的一把密钥。
+wwho.1|把密钥存成文件。你的手册可以替你保存，有了文件，在任何电脑上你都是同一个人。
+wwho.2|密钥丢失后，名字、军衔和联盟也会一起丢失，谁也找不回来。
+wwho.3|两个人可以同名。名字后面的四个字符来自密钥，用来区分他们。
+wwho.4|有人捣乱时，点他的名字：可以静音、永久屏蔽或举报。
+wwho.5|战斗中各台电脑直接通信，所以其他人能看到你电脑的地址。
+wroll|集合时间
+wroll.l|每天有一个小时，想和真人对战的人都在那时来。
+wroll.1|世界各个地区都有自己的时间。前线按你电脑的时钟显示。
+wroll.2|从开始前一刻钟到开始后三刻钟，旁边会亮起一盏灯。
+wroll.3|其他时间由将军坐满空席位，后来的人可以接替其中一位。
+wroll.4|一个大厅大约容纳 200 人。点一下就能换到另一个大厅，战线在每个大厅都一样。
 tab.modes|游戏模式
 tab.how|运作方式
 tab.infantry|步兵
@@ -2857,7 +3001,7 @@ tab.buildings.h|人员和车辆从哪里来。
 tab.defences.h|战壕、铁丝网、碉堡，以及守住防线的一切。
 tab.armies.h|西方、东方和叛军并列比较。
 tab.keys.h|鼠标和按键都在一页上，显示你自己的设置。
-skirmish.l|主要玩法。二到四方，每方最多四名指挥官，争夺几面旗帜。
+skirmish.l|主要玩法。二到四方，每方最多二十名指挥官，争夺旗帜。
 skirmish.1|每人开局有一座总部、少量补给和几个人。其余由你自己建造和训练。
 skirmish.2|一方独自在旗圈内站满 {hold} 秒就能占旗。此后旗帜会送来兵员，并让对方掉票。
 skirmish.3|每一方开局都有票数。阵亡一人扣一票，丢一座基地扣 {hq} 票，旗帜比敌方少则每隔几秒再扣。
@@ -3157,6 +3301,8 @@ log.cut.own|{s}被切断后陷落。
 log.cut.foe|{s}被切断后投降。
 log.over.won|战争胜利。
 log.over.lost|战争失败。
+first.begin|{s}：现在还不能进攻，请先开始战争
+first.this|先打完{b}之战，再去{s}
 #man
 m|{n} 米
 s|{n} 秒
@@ -3294,6 +3440,8 @@ a.strikes|空中支援
 a.map|开启小地图
 a.special|简而言之
 fobmore|你每拥有一座基地，下一座就贵 20 %。
+#place
+tongue|zh
 #ed
 unnamed|未命名地图
 new|新地图
@@ -3350,7 +3498,7 @@ delete.h|Delete 键效果相同。
 reset|旗帜和出发区复原
 reset.h|把旗帜和出发区放回生成器原来的位置。
 oneflag|地图至少需要一面旗
-tenflags|地图最多十面旗
+tenflags|这么大的地图最多 {n} 面旗
 aflag|旗帜 {n}
 astart|出发区 {n}
 ahouse|房屋
@@ -3927,6 +4075,7 @@ m.strike1|点击航线起点
 m.strike2|现在选方向
 m.drop|点击降落地点
 m.nohouse|请指向一栋房屋
+m.home|再按一次 {key}：撤回最近的基地
 m.tooclose|太近：{n} 米，最小 {m} 米
 m.toofar|超出射程：{n} 米，最大 {m} 米
 m.flight|{n} 米，飞行 {s} 秒

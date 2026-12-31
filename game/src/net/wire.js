@@ -12,6 +12,9 @@ export const PROTO = 4, TURN = 2, TURN_MS = 100, MARK = 40; // MARK = ticks betw
 export const MAX = { text: 1 << 16, opt: 1 << 19, chunk: 1 << 15, state: 48e6, cmd: 6000, cmds: 48, name: 20, chat: 160 };
 export const STATE = 1, HEAD = 6;
 
+// Orders that say how things are held and not that something happens: where a man looks and walks who is steered by hand, the stick of a drone. They come many times a second, and in a turn only the last one counts (battle.js, steer)
+export const STEER = c => c.c === 'hand' || c.c === 'stick' || c.c === 'fpv' && c.yaw !== undefined && c.on === undefined && c.end === undefined && c.boom === undefined;
+
 // Time and packing go through this object, so that a test can put its own in: a whole network battle then runs in one process, as fast as the computer can, and always in the same way
 export const SYS = { now: () => Date.now(), later: (f, ms) => setTimeout(f, ms), stop: t => clearTimeout(t), pack: u8 => pipe(u8, new CompressionStream('deflate-raw')), unpack: (u8, max) => pipe(u8, new DecompressionStream('deflate-raw'), max) };
 // A deadline for somebody else. If this page stood still itself meanwhile (it was building a world, the computer slept), his answer may lie here unread: then it waits a moment, until the post has been read

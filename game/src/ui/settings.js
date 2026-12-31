@@ -10,7 +10,7 @@
 //   new Keys(settings)                 the key table of src/ui/keys.js stores its changes here too (name 'keys')
 // Values: percentages are 0..100, factors are 1 = normal. The table SCHEMA below is the list of everything that exists.
 import { LANGS } from './lang.js';
-import { COL, HEX, PCOL, setScale } from './style.js';
+import { COL, HEX, PCOL, setScale, setShade } from './style.js';
 
 // kind: pick (one of values) | bar (min..max in steps) | flag (on / off) | text. tab = page of the settings screen, now = takes effect without a restart of the battle.
 const D = (id, tab, kind, def, o = {}) => ({ id, tab, kind, def, ...o });
@@ -87,7 +87,7 @@ export const PALETTES = {
   tritan: { own: '#3fc6d0', own2: '#0d7c88', foe: '#ff4f6d', foe2: '#a8193a', ok: '#8be0d8', ok2: '#2f8d87', amb: '#ffb3c0', no: '#e6d3d6', p: ['#35bfc9', '#ff4560', '#ffc2cb', '#0f8f7a', '#f0eaea', '#8f8fb0', '#c2274a', '#a6e5ea'] },
 };
 export function applyPalette(id) {
-  const P = PALETTES[id] || PALETTES.normal, root = globalThis.document?.documentElement; PCOL.splice(0, PCOL.length, ...P.p);
+  const P = PALETTES[id] || PALETTES.normal, root = globalThis.document?.documentElement; PCOL.splice(0, PCOL.length, ...P.p); setShade(P === PALETTES.normal ? 1 : .2);
   for (const k of ['own', 'own2', 'foe', 'foe2', 'ok', 'ok2', 'amb', 'no']) { COL[k] = P[k]; HEX[k] = parseInt(P[k].slice(1), 16); root?.style.setProperty('--' + k, P[k]); }
 }
 

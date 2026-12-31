@@ -20,7 +20,7 @@ export const BASE_CSS = () => `
 .pg-foot{display:flex;align-items:center;gap:2.4rem;min-height:4.4rem;border-top:1px solid var(--line);padding-top:1.6rem}
 .pg-btn{display:flex;gap:1rem;align-items:center;flex:none}.pg-btn .of-btn{min-height:3.8rem;padding:0 1.9rem!important;font-size:1.35rem!important}
 .hlp{flex:1;min-width:0;font-size:1.35rem;color:var(--lab);line-height:1.35}
-.pg-keys{display:flex;gap:1.6rem;flex:none;font-size:1.15rem;color:var(--dim)}.kh{display:inline-flex;gap:.6rem;align-items:center}
+.pg-keys{display:flex;gap:1.6rem;flex:none;font-size:1.15rem;color:#a3a5aa}.kh{display:inline-flex;gap:.6rem;align-items:center}
 /* --- buttons on top of style.js */
 .ofs .of-btn{font-size:1.2rem!important}.ofs .of-key,.ofs .of-cap,.ofs .of-tiny{font-size:1.15rem}.ofs .of-row,.ofs .of-body{font-size:1.3rem}
 .ofs .of-btn{border-radius:var(--rad)}.ofs .of-btn.cur{color:#fff;background:rgba(255,255,255,.12)!important}.ofs .of-btn.go.cur{background:#f3cd8b!important;color:#000}

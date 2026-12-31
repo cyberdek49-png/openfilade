@@ -7,9 +7,10 @@ name: War map
 on:
   push:
     branches: [main]
-    paths: ['game/src/world/**', 'game/tools/referee.mjs', 'game/tools/test/world_real.mjs', 'game/assets/block.json', '.github/workflows/war-map.yml']
+    paths: ['game/src/world/**', 'game/tools/referee.mjs', 'game/tools/test/world_real.mjs', 'game/tools/frontpic.mjs', 'game/site/front.*', 'game/assets/block.json', '.github/workflows/war-map.yml']
   schedule:
     - cron: '12 2,8,14,20 * * *'
+    - cron: '7 0 1 * *' # a new season has begun: its first line
   workflow_dispatch:
     inputs:
       again:
@@ -49,6 +50,7 @@ jobs:
           if [ -n "$refs" ]; then
             git fetch -q --depth 1 "$url" world
             for f in world.json world.day.json; do git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/out/$f"; done
+            git show FETCH_HEAD:front.jpg > "$RUNNER_TEMP/out/front.jpg" 2> /dev/null || rm -f "$RUNNER_TEMP/out/front.jpg"
           fi
           ls -la "$RUNNER_TEMP/out"
       - name: What he needs
@@ -68,6 +70,12 @@ jobs:
         env:
           AGAIN: ${{ inputs.again && '--again' || '' }}
         run: timeout 600 node tools/referee.mjs --relays assets/relays.json --block assets/block.json --in "$RUNNER_TEMP/out/world.json" --out "$RUNNER_TEMP/out/world.json" --seconds 420 $AGAIN 2>&1 | tee "$RUNNER_TEMP/out/log.txt"
+      - name: A photograph of the map for the front page of the repository
+        continue-on-error: true # without it the picture of last time stays
+        working-directory: game
+        run: |
+          (npm install --no-save --no-audit --no-fund playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium) > "$RUNNER_TEMP/browser.txt" 2>&1 || { tail -40 "$RUNNER_TEMP/browser.txt"; exit 1; }
+          timeout 180 node tools/frontpic.mjs --in "$RUNNER_TEMP/out/world.json" --out "$RUNNER_TEMP/new.jpg" --sharp 1.5 && mv "$RUNNER_TEMP/new.jpg" "$RUNNER_TEMP/out/front.jpg"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -103,6 +111,7 @@ jobs:
           n() { jq -r --arg a "$1" '[.own | split("")[] | select(. == $a)] | length' world.json; }
           {
             echo '# How the front stands'; echo
+            [ -s ../in/front.jpg ] && { echo '![The war map](front.jpg)'; echo; }
             echo "Season $(jq -r '.season | select(test("^[0-9]{4}-[0-9]{2}$"))' world.json), $(jq -r '.count[0] | floor' world.json) battles so far."; echo
             echo '| army | sectors |'; echo '|---|---|'
             echo "| West | $(n 0) |"; echo "| East | $(n 1) |"; echo "| Rebels | $(n 2) |"; echo
@@ -112,6 +121,7 @@ jobs:
             echo 'What he said:'; echo; echo '```'; tail -c 20000 ../in/log.txt; echo '```'; echo
             echo 'Do the relays keep results today? Two battles of four people who do not exist, in a world of their own:'; echo; echo '```'; tail -c 20000 ../in/proof.txt; echo '```'
           } > README.md
+          if [ -s ../in/front.jpg ] && [ "$(head -c 3 ../in/front.jpg | od -An -tx1 | tr -d ' ')" = ffd8ff ] && [ "$(stat -c %s ../in/front.jpg)" -lt 5000000 ]; then cp ../in/front.jpg front.jpg; fi
           [ -s ../in/proof.json ] && jq -e . ../in/proof.json > /dev/null && cp ../in/proof.json proof.json
           git add . && git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "The front on $(date -u '+%d %B %Y, %H:%M') UTC"
           git push -q -f origin HEAD:world

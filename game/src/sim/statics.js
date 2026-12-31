@@ -29,5 +29,7 @@ export const STATICS = [
   T('rail_wagon', { cls: 'prop', hp: 600, h: 3.6, den: .8, hide: 1, crush: 0, r: 6, box: [12, 2.9] }), T('boat_small', { cls: 'prop', hp: 80, h: 1, den: .4, hide: .5, crush: 1, r: 1.6, box: [4, 1.5] }),
   T('column', { cls: 'prop', hp: 900, h: 6, den: 1, hide: .5, crush: 0, r: .75 }), T('column_broken', { cls: 'prop', hp: 700, h: 2.6, den: 1, hide: .5, crush: 0, r: .85 }), T('column_base', { cls: 'prop', hp: 600, h: 1.3, den: 1, hide: .4, crush: 0, r: .75 }), // old cities and halls
   T('snowman', { cls: 'prop', hp: 40, h: 1.85, den: .5, hide: .3, crush: 2, r: .5, soft: 1 }), // winter maps (mapgen_snow.js); soft: bullets go into it as into the ground
+  T('rail_track', { cls: 'flat', hp: 1, h: .3, den: 0, hide: 0, crush: 2, foot: false, r: 1.8, box: [3.6, 2.6], flat: 1 }), // lies in the ground: nothing stops at it (grid.js stamps no tiles for flat things)
+  T('rail_cross', { cls: 'flat', hp: 1, h: .1, den: 0, hide: 0, crush: 2, foot: false, r: 1.8, box: [3.6, 3], flat: 1 }), // the same where a road goes over it
 ];
 export const K = Object.fromEntries(STATICS.map((s, i) => [s.id, i]));

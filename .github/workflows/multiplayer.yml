@@ -1,14 +1,15 @@
 # Two real browsers that know nothing of each other meet on the real public relays: hall, talk, list of games, lobby, battle.
 # First with the newest source, then with the page that is online. Runs four times a day and whenever the network code changes.
-# The result, with the whole log, lies in the branch "status".
+# Beside it the whole circle of the online war: two people enter it, fight eight minutes for a sector, both computers sign the battle, the referee finds it on the relays, the front has moved.
+# The result, with the whole log, lies in the branch "status"; that of the coming version (branch "next") in "status-next".
 # Then as many battles again and again, every one between two new pages: does everybody get into it?
 # The two people of the test are in a world of their own (?world=test), nobody who plays ever sees them.
 name: Multiplayer
 
 on:
   push:
-    branches: [main]
-    paths: ['game/src/net/**', 'game/assets/relays.json', 'game/tools/test/freegame.mjs', '.github/workflows/multiplayer.yml']
+    branches: [main, next]
+    paths: ['game/src/net/**', 'game/src/world/**', 'game/assets/relays.json', 'game/tools/referee.mjs', 'game/tools/test/freegame.mjs', 'game/tools/test/wargame.mjs', '.github/workflows/multiplayer.yml']
   schedule:
     - cron: '23 4,10,16,22 * * *'
   workflow_dispatch:
@@ -16,7 +17,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: multiplayer
+  group: multiplayer-${{ github.ref_name }}
 
 defaults:
   run:
@@ -25,7 +26,7 @@ defaults:
 jobs:
   play:
     runs-on: ubuntu-24.04
-    timeout-minutes: 70
+    timeout-minutes: 90
     permissions:
       contents: read
     outputs:
@@ -55,10 +56,10 @@ jobs:
         run: |
           for go in 1 2; do
             echo "== the newest source, all boards, without the 3D picture, attempt $go" | tee -a "$RUNNER_TEMP/log.txt"
-            if timeout 1000 node tools/test/freegame.mjs --relays assets/relays.json --people 2 --seconds 60 --starts 10 --note "$RUNNER_TEMP/note.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
+            if timeout 1200 node tools/test/freegame.mjs --relays assets/relays.json --people 2 --seconds 60 --starts 10 --walled 20 --note "$RUNNER_TEMP/note.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
           done; exit 1
       - name: The same on the page that is online
-        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' && github.ref_name == 'main' }}
         continue-on-error: ${{ github.event_name == 'schedule' }}
         working-directory: game
         run: |
@@ -71,13 +72,60 @@ jobs:
         if: always()
         run: |
           cd "$RUNNER_TEMP"; touch log.txt note.json live.json
+          { echo; free -m | head -2; sudo dmesg 2> /dev/null | grep -i "killed process" | tail -4 | cut -c1-200; } >> log.txt || true # was the memory enough?
           echo "log=$(tail -c 90000 log.txt | gzip -9 | base64 -w0)" >> "$GITHUB_OUTPUT"
           echo "note=$(base64 -w0 note.json)" >> "$GITHUB_OUTPUT"
           echo "live=$(base64 -w0 live.json)" >> "$GITHUB_OUTPUT"
 
+  war:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      log: ${{ steps.pack.outputs.log }}
+      note: ${{ steps.pack.outputs.note }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Build tools and a browser
+        working-directory: game
+        run: |
+          {
+            npm ci --no-audit --no-fund
+            npm install --no-save --no-audit --no-fund playwright@1.63.0
+            npx playwright install --with-deps chromium
+          } > "$RUNNER_TEMP/setup.txt" 2>&1 || { tail -40 "$RUNNER_TEMP/setup.txt" | tee "$RUNNER_TEMP/log.txt"; exit 1; }
+      - name: What do the boards take, and what do they still have?
+        if: ${{ github.ref_name != 'main' }} # for the released version the job "War map" asks this
+        continue-on-error: true
+        working-directory: game
+        run: |
+          echo "== results, profiles, alliances, maps, talk and letters at full size on the real boards" | tee -a "$RUNNER_TEMP/log.txt"
+          timeout 240 node tools/test/world_real.mjs --relays assets/relays.json --sizes --seconds 45 2>&1 | tee -a "$RUNNER_TEMP/log.txt"
+      - name: A battle moves the front
+        continue-on-error: ${{ github.event_name == 'schedule' }}
+        working-directory: game
+        run: |
+          for go in 1 2; do
+            echo "== two people enter the war and fight eight minutes for a sector, newest source, real boards, attempt $go" | tee -a "$RUNNER_TEMP/log.txt"
+            if timeout 1200 node tools/test/wargame.mjs --relays assets/relays.json --note "$RUNNER_TEMP/note.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
+          done; exit 1
+      - id: pack
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP"; touch log.txt note.json
+          { echo; free -m | head -2; sudo dmesg 2> /dev/null | grep -i "killed process" | tail -4 | cut -c1-200; } >> log.txt || true # was the memory enough?
+          echo "log=$(tail -c 60000 log.txt | gzip -9 | base64 -w0)" >> "$GITHUB_OUTPUT"
+          echo "note=$(base64 -w0 note.json)" >> "$GITHUB_OUTPUT"
+
   # Only this part may write to the repository, and it runs nothing that comes from outside
   note:
-    needs: play
+    needs: [play, war]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -86,29 +134,35 @@ jobs:
     steps:
       - name: Put the result into the branch "status"
         env:
+          TO: ${{ github.ref_name == 'main' && 'status' || 'status-next' }}
           LOG: ${{ needs.play.outputs.log }}
           NOTE: ${{ needs.play.outputs.note }}
           LIVE: ${{ needs.play.outputs.live }}
+          WAR: ${{ needs.war.outputs.note }}
+          WARLOG: ${{ needs.war.outputs.log }}
           TOKEN: ${{ github.token }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           mkdir out && cd out && git init -q -b status
           git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git fetch -q --depth 1 origin status; then git show FETCH_HEAD:history.tsv > history.tsv || true; fi
+          if git fetch -q --depth 1 origin "$TO"; then git show FETCH_HEAD:history.tsv > history.tsv || true; fi
           printf '%s' "$LOG" | base64 -d | gunzip > log.txt || true
           printf '%s' "$NOTE" | base64 -d > source.json || true
           printf '%s' "$LIVE" | base64 -d > page.json || true
-          for f in source page; do jq -e . $f.json > /dev/null 2>&1 || echo '{"good": false, "why": "the test did not get as far as a result, see log.txt"}' > $f.json; done
+          printf '%s' "$WAR" | base64 -d > war.json || true
+          { echo; printf '%s' "$WARLOG" | base64 -d | gunzip; } >> log.txt || true
+          for f in source page war; do jq -e . $f.json > /dev/null 2>&1 || echo '{"good": false, "why": "the test did not get as far as a result, see log.txt"}' > $f.json; done
           touch history.tsv
-          for f in source page; do jq -r --arg f $f '[$f, .when // (now | todate), .good, .connected, .seen, .talk, .listed, .joined, .line, ((.ticks // []) | map(tostring) | join(" ")), ((.boards // []) | map(select(.state == "on")) | length), (.starts // [] | if length > 0 then "\(map(select(. > 0)) | length) of \(length)" else null end)] | map(if . == null then "" else . end) | @tsv' $f.json >> history.tsv; done
+          for f in source page; do [ "$TO$f" != status-nextpage ] || continue; jq -r --arg f $f '[$f, .when // (now | todate), .good, .connected, .seen, .talk, .listed, .joined, .line, ((.ticks // []) | map(tostring) | join(" ")), ((.boards // []) | map(select(.state == "on")) | length), (.starts // [] | if length > 0 then "\(map(select(. > 0)) | length) of \(length)" else null end)] | map(if . == null then "" else . end) | @tsv' $f.json >> history.tsv; done
           { printf 'what\twhen\tgood\tconnected s\tseen s\ttalk s\tlisted s\tjoined s\tdirect line s\tticks a second\trelays in use\tbattles that began for everybody\n'; grep -v '^what	' history.tsv | tail -400; } > h && mv h history.tsv
           {
             echo '# Does the multiplayer work on the real relays?'; echo
             say() { if jq -e .good "$1.json" > /dev/null; then echo -n "**Yes.**"; else echo -n "**Not everything**, the log says what."; fi; jq -r '.starts // [] | if length > 0 then " \(map(select(. > 0)) | length) of \(length) battles between two new pages began for everybody." else "" end' "$1.json"; }
-            echo "- [The page that is online](https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/play/): $(say page)"
-            echo "- The newest source: $(say source)"; echo
+            [ "$TO" != status ] || echo "- [The page that is online](https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/play/): $(say page)"
+            echo "- The newest source: $(say source)"
+            echo "- A battle that people fight moves the front, newest source: $(say war)"; echo
             echo "Checked $(date -u '+%d %B %Y, %H:%M') UTC, [the run]($RUN). Two browsers that know nothing of each other meet in the hall, talk, open a game and fight. Earlier results: [history.tsv](history.tsv)."; echo
             echo '```'; cat log.txt; echo '```'
           } > README.md
           git add . && git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Multiplayer on the real relays, $(date -u '+%d %B %Y, %H:%M') UTC"
-          git push -q -f origin HEAD:status
+          git push -q -f origin "HEAD:refs/heads/$TO"

@@ -1,5 +1,5 @@
 // Bullets, shells, missiles, explosions. Everything that hurts goes through here.
-import { WEAPONS } from './data/weapons.js';
+import { TURN } from './fault.js'; import { WEAPONS } from './data/weapons.js';
 import { STATICS } from './statics.js';
 import { clamp, sin, cos, atan2, sqrt, len, wrap, exp, pow, PI, TAU } from './gmath.js';
 import { TILE } from './mapgen.js';
@@ -82,7 +82,7 @@ export class Combat {
   // High arc to a point; spread grows with distance
   lob(W, x, y, z, tx, ty, spread, sh, o = {}) { if (this.w.storm?.on) spread *= this.w.storm.shake(x, y); const w = this.w, D = len(tx - x, ty - y), s = spread * .001 * D, a = w.rng.f() * TAU, r = sqrt(w.rng.f()) * s * 1.5, ex = tx + cos(a) * r, ey = ty + sin(a) * r, T = o.T || (W.kind === 'grenade' ? .45 + D / 15 : W.rocket ? .8 + D / W.v * 1.25 : 1.5 + D / W.v * 1.45); return this.launch({ k: 'lob', W, x, y, z, x0: x, y0: y, z0: z, tx: ex, ty: ey, tz: w.map.hAt(ex, ey), T, H: W.kind === 'grenade' ? 1.2 + D * .16 : G * T * T / 8 * (W.rocket ? .45 : .9), sh, dx: (ex - x) / T, dy: (ey - y) / T, dz: 0, ...o }); }
   step() {
-    const w = this.w, L = this.list; for (let i = 0; i < L.length; i++) { const p = L[i]; p.px = p.x; p.py = p.y; p.pz = p.z; p.t += DT; if (p.k === 'lob') this.stepLob(p); else if (p.k === 'mis') this.stepMissile(p); else this.stepDir(p); } let n = 0; for (const p of L) if (!p.gone) L[n++] = p; L.length = n;
+    const w = this.w, L = this.list; for (let i = 0; i < L.length; i++) { const p = w[TURN] = L[i]; p.px = p.x; p.py = p.y; p.pz = p.z; p.t += DT; if (p.k === 'lob') this.stepLob(p); else if (p.k === 'mis') this.stepMissile(p); else this.stepDir(p); } let n = 0; for (const p of L) if (!p.gone) L[n++] = p; L.length = n; w[TURN] = null;
     for (const s of this.smoke) s.t += DT; if (w.tick % 20 === 0) { n = 0; for (const s of this.smoke) if (s.t < s.T) this.smoke[n++] = s; this.smoke.length = n; }
     for (const f of this.fires) { f.t += DT; if (w.tick % 10 === 0) for (let q = 0, I = w[NEAR], m = I.disc(f.x, f.y, f.r), L = I.out.slice(0, m); q < m; q++) { const s = w.sol[L[q]]; if (s.state < 2 && s.mode !== 2 && s.mode < 4 && len(s.x - f.x, s.y - f.y) < f.r && !(f.up && w.grid.lid(s.x, s.y, s.h + .5) === 1)) this.hurt(s, 6, f.sh || null, 'fire'); } } if (w.tick % 20 === 0) { n = 0; for (const f of this.fires) if (f.t < f.T) this.fires[n++] = f; this.fires.length = n; }
   }

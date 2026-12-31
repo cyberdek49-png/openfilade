@@ -113,7 +113,7 @@ title|Wähl deine Seite
 enemy|Gegner
 goal|Ziel
 tickets|Flaggen, {n} Tickets
-goal.d|{n} Flaggen: Wer mehr hält, nimmt den anderen Tickets
+goal.d|Wer mehr von {n} Flaggen hält, nimmt Tickets
 legacy.d|Zerstör ihr Hauptquartier und jede Basis
 fog|Nebel des Krieges
 fog.d|Du siehst nur, was deine Männer sehen
@@ -125,15 +125,15 @@ seats.0|Niemand führt die andere Seite
 seats.1|Gegner {how}, Stärke {n} %
 seats.n|Mehrere Generäle, verschieden stark
 rules|Alle Regeln
-rules.d|Einkommen, Armeegrenze, Karte, Zeit und mehr
+rules.d|Einkommen, Armeegrenze, Zeit und mehr
 watch|Dem Computer zusehen
-watch.d|Jeden Platz führt ein General, du siehst nur zu
+watch.d|Alle Plätze führen Generäle, du siehst zu
 squads.goal|Ziel
 squads.goal.d|Halte die Flagge oder lass niemanden stehen
 sd.role|Du beginnst als
-sd.role.d|Eine Seite trägt die Ladung, die andere erwartet sie
+sd.role.d|Einer trägt die Ladung, der andere wartet
 sd.rounds|Runden
-sd.rounds.d|Wer mehr als die Hälfte gewinnt, gewinnt die Partie
+sd.rounds.d|Mehr als die Hälfte gewinnt die Partie
 defend.waves|Wellen
 defend.waves.d|Sie werden jedes Mal stärker
 defend.strength|Schwierigkeit
@@ -141,16 +141,16 @@ defend.strength.d|Wie viele in jeder Welle kommen
 defend.first|Zeit zum Eingraben
 defend.first.d|Du kannst die erste Welle selbst früher rufen
 sandbox.enemy|Andere Seite
-sandbox.enemy.d|Niemand, Ziele, die zurückschießen, oder ein General
+sandbox.enemy.d|Niemand, schießende Ziele oder ein General
 sandbox.free|Nachschub frei
 sandbox.free.d|Nichts kostet etwas
 sandbox.instant|Sofort fertig
 sandbox.instant.d|Kein Warten auf Gebäude und Männer
-enemy.d|Jeder gegen jeden. Klick wechselt ihre Armeen
+enemy.d|Alle gegen alle. Klick wechselt sie
 front.role|Du beginnst als
-front.role.d|Der Verteidiger wartet in Stellungen, der Angreifer kommt
+front.role.d|Einer ist eingegraben, der andere kommt
 front.reserve|Reserven
-front.reserve.d|Einheiten hinter der Front, die auf Ruf heranfahren
+front.reserve.d|Einheiten hinter der Front, auf Abruf
 front.fort|Stellungen
 front.fort.d|Wie gut sich der Verteidiger eingegraben hat
 #mode
@@ -930,6 +930,10 @@ baseHit1|Wird beschossen
 baseHit2|Schwerer Schaden
 baseLost|{name} zerstört
 hqLost2|Du kannst ein neues bauen: Die Karte liegt bei den Basen
+noBase|Ohne Basis kommt kein Nachschub mehr. Bau eine neue: Die Karten liegen bei den Basen
+aid|Deine Armee hilft dir aus
+aid1|Ein Bagger kommt auf der Straße, umsonst. Setz eine vorgeschobene Basis auf sicheren Boden, dann legt er los
+aid2|{n} Nachschub für eine neue vorgeschobene Basis
 foeBase|Gegnerische Basis zerstört
 cap|{name} wird eingenommen
 cap2|Gegner sind darin
@@ -983,7 +987,13 @@ gone|{name} ist gegangen
 goneAi|{name} ist gegangen, der Computer führt seine Männer
 goneShare|{name} ist gegangen, seine Männer hören auf dich
 back|{name} ist zurück
+took|{name} übernimmt eine Armee des Computers
+tookg|{name} übernimmt von {g}
+yours|Diese Männer führst jetzt du. Bisher hat sie der Computer geführt
 gaveup|{name} hat aufgegeben
+vote.asked|{name} will diese Schlacht aufgeben
+vote.failed|Unsere Seite kämpft weiter
+vote.passed|Unsere Seite gibt diese Schlacht auf
 #ping
 look|seht hierher
 attack|greift hier an
@@ -1023,13 +1033,24 @@ no.older|Diese Partie läuft mit einer älteren Version als deiner. Der Gastgebe
 no.newer|Diese Partie läuft mit einer neueren Version als deiner. Lade die Seite neu.
 no.other|Diese Partie läuft mit einer anderen Version als deiner. Ladet beide die Seite neu.
 no.gone|Eine Partie mit diesem Code gibt es nicht mehr.
+no.two|Mehrere Partien haben diesen Code: {who}. Such dir deine in der Liste aus.
 no.server|Der Server antwortet nicht.
 left.kick|Der Gastgeber hat dich weggeschickt.
+left.early|Du hast vor der dritten Minute aufgegeben. Ein General führt jetzt deine Männer, und in deinem Buch steht, dass du weggelaufen bist.
 left.closed|Der Gastgeber hat die Partie geschlossen.
 left.lost|Die Verbindung zur Partie ist abgerissen.
 lost.d|{place} geht ohne dich weiter. Dein Platz bleibt noch {t} frei.
 rejoin|Zurück hinein
 forget|Lass es gut sein
+foul.t|In dieser Schlacht geht es nicht ehrlich zu
+foul.name|Die Seite von {name} gibt Befehle in deinem Namen weiter, die nicht von dir sind.
+foul.less|Die Seite von {name} hält Befehle von dir zurück.
+foul.many|Die Seite von {name} lässt jemanden mehr Befehle geben, als die Regeln erlauben.
+foul.sign|Deine Seite unterschreibt diese Schlacht nicht.
+foul.who|dem Gastgeber
+foul.leave|Schlacht verlassen
+foul.block|Verlassen und sperren
+foul.stay|Bleiben
 sys.join|{name} ist da
 sys.leave|{name} ist gegangen
 sys.kick|{name} wurde weggeschickt
@@ -1045,6 +1066,8 @@ state.shut|Nicht angemeldet oder nicht eingelassen
 room.t|Die anderen sehen dich hier nicht
 room|Auf dieser Seite spielt zusammen, wer angemeldet ist und Zugang zu ihr hat. Melde dich an und lade die Seite neu. Bist du schon angemeldet, dann bitte den Besitzer der Seite, sie für dich freizugeben.
 joining|Klopfe an
+slow.seek|Unter diesem Code ist noch kein Spiel offen. Suche weiter.
+slow.host|Der Rechner des Gastgebers lässt sich Zeit. Klopfe weiter an.
 connecting.r|Schaue, wer da ist
 why.room|Die anderen sehen dich hier nicht.
 no.host|Der Gastgeber antwortet nicht. Vielleicht ist er gerade gegangen.
@@ -1052,12 +1075,17 @@ who.direct|Von Browser zu Browser: Wer eine Einladung von dir bekommt, kann mits
 wait.lost|Warten auf {name}, die Verbindung ist gerissen
 wait.join|Warten auf {name}, gleich wieder da
 wait.slow|Warten auf {name}, der Rechner kommt nicht nach
+wait.me|Dein Rechner hängt hinterher, die anderen warten auf ihn
+wait.host|Warten auf den Rechner von {name}, über ihn läuft die Schlacht
+wait.hub|Warten auf den Rechner, über den die Schlacht läuft
 wait.drift|Warten auf {name}, die Schlacht wird neu geholt
 left.gone|Dieses Spiel gibt es nicht mehr.
 left.over|Diese Schlacht ist inzwischen zu Ende.
 left.drift|Dein Rechner hat diese Schlacht immer wieder anders ausgerechnet als die anderen. Lade die Seite neu und spiel möglichst im gleichen Browser wie sie.
 drift.t|Noch einmal von den anderen
 drift|Dein Rechner hatte diese Schlacht anders ausgerechnet als die anderen. Er bekommt sie so, wie sie bei ihnen steht, und von da geht es weiter.
+late.t|Du bekommst eine Armee
+late|Diese Schlacht läuft schon. Bis jetzt hat ein General des Computers diese Männer geführt, und er macht weiter, bis du aufgeholt hast. Dann hören sie auf dich.
 watch.t|Du siehst zu
 watch|Diese Schlacht läuft schon, alle Seiten sind vergeben. Du siehst alles und kannst mitreden, aber du gibst keine Befehle.
 who.free|Verbunden. Mitspielen kann jeder, der das Spiel offen hat, auf der ganzen Welt.
@@ -1149,6 +1177,25 @@ twidth|Breite
 ttime|Bagger, 10 m
 delay|Kommt nach
 line|Preis je Stück, Linie ziehen
+#rel
+from|Du übernimmst von {g}
+yours|Diese Armee gehört jetzt dir
+sep|, 
+with|mit {n}
+more|{n} weiteren
+go.hq|Zum Hauptquartier
+go.base|Zur Basis
+go.men|Zu meinen Männern
+ok|Verstanden
+#vote
+who|{name} will diese Schlacht aufgeben
+mine|Du hast deine Seite gefragt, ob sie aufgibt
+sum|{a} von {n} dafür, {m} nötig
+stop1|Ein Nein, und wir kämpfen weiter
+stop|{n} Nein, und wir kämpfen weiter
+none|Eine Stimme hast du erst nach drei Minuten
+yes|Aufgeben
+no|Weiterkämpfen
 #sb
 player|Spieler
 kills|Abschüsse
@@ -1163,6 +1210,17 @@ flag|Flagge
 flags|Flaggen
 out|raus
 bot|KI
+doing|Jetzt
+at|bei {p}
+fights|kämpft bei {p}
+fight|im Gefecht
+goes|nach {p}
+moves|unterwegs
+home|an der Basis
+none|keiner mehr da
+men|Leute
+person|Mensch
+people|Menschen
 #tag
 tbarracks|Kaserne
 aidpost|Sani
@@ -1395,7 +1453,7 @@ manual|Handbuch
 settings|Optionen
 credits|Mitwirkende
 resume|Fortsetzen
-skirmish.d|Errichte Basen, halte die Flaggen und lass die andere Seite ausbluten. Bis zu vier Kommandeure je Seite.
+skirmish.d|Errichte Basen, halte die Flaggen und lass die andere Seite ausbluten. Bis zu zwanzig Kommandeure je Seite.
 front.d|Plan den Feldzug auf dem Kartentisch und schlag ihn dann Schlacht für Schlacht.
 squads.d|Eine Handvoll ausgesuchter Männer, keine Basis, keine Fabrik im Rücken. Jede Wunde zählt.
 sd.d|Eine Seite trägt die Sprengladung, die andere muss sie aufhalten. Danach tauscht ihr die Plätze.
@@ -1551,7 +1609,7 @@ defend.fob|Vorgeschobene Basis
 defend.fob.h|Eine zweite Stellung, die schon steht: dicht am Hauptquartier oder weit davor.
 defend.gap|Pause dazwischen
 defend.gap.h|Zählt ab dem Moment, in dem eine Welle gebrochen ist.
-defend.hold|Hauptquartier verloren nach
+defend.hold|Hauptquartier fällt nach
 defend.hold.h|So lange darf gegnerische Infanterie allein darin stehen.
 defend.air|Hubschrauber
 defend.air.h|Lass sie weg, wenn du am Boden kämpfen willst.
@@ -1583,7 +1641,7 @@ map.hills|Höhen
 map.woods|Wälder
 map.starts|Startzonen
 map.flags|Flaggen
-map.size.h|Länge einer Seite.
+map.size.h|Länge einer Seite. Riesig braucht einen Rechner mit 8 GB Speicher, gigantisch einen mit 16 GB.
 map.theme.h|Boden, Felder und Licht.
 map.time.h|In der Dämmerung sehen alle etwas weniger weit.
 map.towns.h|Häuser sind Deckung, und jemand wird sie haben wollen.
@@ -1647,6 +1705,8 @@ size.small|Klein, 610 m
 size.medium|Mittel, 860 m
 size.large|Groß, 1150 m
 size.xlarge|Sehr groß, 1440 m
+size.huge|Riesig, 2300 m
+size.giant|Gigantisch, 2900 m
 type.village|Dörfer
 type.large|Sieben Dörfer
 type.xlarge|Zehn Dörfer
@@ -1691,6 +1751,7 @@ out|Eine Seite ist bei null geschlagen, oder wenn sie weder Basis noch Mann hat.
 legacy|Keine Tickets und keine Uhr: Zerstör oder nimm jede gegnerische Basis.
 legacy2|Flaggen bringen weiterhin Rekruten.
 limit|Nach {n} Minuten gewinnt die Seite, die vorn liegt.
+many|{n} Kommandeure teilen sich dieses Feld, und jeder führt bis zu {m} Mann. Tickets und Rekruten wachsen mit den Seiten.
 squads|Keine Basen und kein Einkauf: Du kämpfst mit der Gruppe, die du hier wählst.
 squadsHold|Halte die Flagge in der Mitte insgesamt {t} oder besiege jeden Gegner.
 squadsWipe|Die letzte Seite mit stehenden Männern gewinnt.
@@ -1772,9 +1833,9 @@ weak|Schwach
 choose|Diese Seite spielen
 chosen|Gewählt
 compare|Im Vergleich
-west.s|Wenige Männer, aber sie treffen, worauf sie zielen
+west.s|Wenige Männer, aber sie treffen
 east.s|Erst Raketen, dann Panzer
-rebel.s|Billige Männer, Tunnel und Bomben auf der Straße
+rebel.s|Billige Männer, Tunnel, Straßenbomben
 #ai
 rank0|Major
 rank1|Oberst
@@ -1789,7 +1850,7 @@ echelon|Staffel
 dem|Amboss
 fox|Fuchs
 siege|Maulwurf
-random|Unbekannt
+random|Einer von fünf
 idle|steht still
 gambit.t|Setzt alles auf eine Karte
 gambit.d|Spart seine Armee, bis sie eine Faust ist. Dann schwenkt sie um den Kartenrand und fällt über deine Basen her.
@@ -1802,7 +1863,7 @@ fox.d|Kleine schnelle Gruppen jagen deine Lkws, einsame Geschütze und leere Fla
 siege.t|Gräbt, wartet, schießt
 siege.d|Kriecht Graben um Graben näher. Erst reden die Geschütze, dann kommen die Männer, und er gibt keinen Boden zurück.
 random.t|Du wirst es merken
-random.d|Einer der fünf, ausgelost, wenn die Schlacht beginnt.
+random.d|Diese Armee führt der Computer. Welcher seiner fünf Generäle kommt, wird ausgelost, wenn die Schlacht beginnt.
 gambit.how|setzt alles auf einen Schlag
 echelon.how|greift in Wellen an
 dem.how|legt Minen und Fallen
@@ -1849,6 +1910,7 @@ go|Weiter: {name}
 all|Alle Lektionen
 stay|Hier bleiben
 play|Ein Gefecht spielen
+front|Zur Front
 there|Zeig mir die Stelle
 far|Nicht im Bild. Der gelbe Pfeil am Rand zeigt hin: Klick ihn an, dann fliegt die Sicht dorthin.
 miss|Dieses Gelände gehört noch niemandem. Such das Blaue.
@@ -2292,9 +2354,19 @@ manual|Handbuch
 restart|Neu beginnen
 restart.q|Dieselbe Karte und dieselben Regeln von vorn. Diese Schlacht endet hier.
 surrender|Aufgeben
-surrender.q|Die andere Seite gewinnt. Bericht und Aufzeichnung bekommst du trotzdem.
+surrender.q|Die Schlacht endet, und die andere Seite gewinnt. Bericht und Aufzeichnung bekommst du trotzdem.
+surrender.many|Deine Seite scheidet aus, die anderen kämpfen weiter. Bericht und Aufzeichnung bekommst du trotzdem.
+surrender.on|Deine Seite kämpft weiter, andere führen deine Männer. Für dich ist es eine Niederlage, egal wer gewinnt.
+surrender.war|Deine Seite kämpft weiter, andere führen deine Männer. Für dich ist es eine Niederlage, egal wer gewinnt, und in deinem Buch steht, dass du weggelaufen bist.
+surrender.early|Es ist zu früh, um für deine Armee aufzugeben. Ein General übernimmt deine Männer, die Schlacht geht weiter, und in deinem Buch steht, dass du weggelaufen bist.
+vote|Unsere Seite fragen: aufgeben?
+vote.q|Alle auf deiner Seite werden gefragt. Mehr als die Hälfte muss dafür sein, und höchstens jeder Fünfte dagegen.
+vote.yes|Mit ihnen aufgeben
+vote.no|Weiterkämpfen
 leave|Vorerst verlassen
 leave.n|Frontlinien, Tag {n}: {s}
+front|Zur Front
+front.q|Diese Lektion verlassen? Beim nächsten Mal beginnt sie von vorn.
 quit|Hauptmenü
 quit.q|Diese Schlacht verlassen? Ungespeichertes ist verloren.
 time|Zeit
@@ -2346,6 +2418,7 @@ why.left.loss|Du hast das Feld verlassen.
 why.gave.win|Der Gegner hat das Feld geräumt.
 why.gave.loss|Du hast das Feld geräumt.
 why.gave|Du hast das Feld geräumt.
+why.alone|Du hast aufgegeben. Deine Seite hat ohne dich gewonnen.
 why.theygave|Der Gegner hat das Feld geräumt.
 why.side|{n} behauptet das Feld.
 why.none|Niemand behauptet das Feld.
@@ -2392,6 +2465,9 @@ cv.tickets|Tickets
 cv.men|Männer im Feld
 cv.supply|Nachschub erhalten
 human|Spieler
+from|ab {t}
+until|bis {t}
+there|von {a} bis {b}
 we|Deine Seite
 they|Der Gegner
 you|Du
@@ -2482,6 +2558,7 @@ n.earned|Nachschub erhalten
 n.spent|Nachschub ausgegeben
 n.left|Nachschub übrig
 n.peak|Meiste Männer zugleich
+players|{n} Spieler
 men|Männer
 vehicles|Fahrzeuge
 buildings|Gebäude
@@ -2605,6 +2682,14 @@ hedge_farms.d|Einsame Höfe, lange Felder, kein Versteck für einen Panzer
 stone_halls.d|Alte Mauern und hohle Berge, Sand im Wind
 seven_bells.d|Sieben Dörfer, alle zugleich zu halten
 long_front.d|Zehn Dörfer, für große Seiten und lange Abende
+iron_winter.d|Bahn und Fluss quer durch den Schnee
+amber_country.d|Werk, Steinbruch, Stadt, goldene Wälder
+wide_harvest.d|Weizen bis zum Horizont, mittendurch eine Bahn
+palm_river.d|Ein Fluss zwischen den Seiten, vier Brücken
+thirteen_bells.d|Dreizehn Flaggen auf fast drei Kilometern
+long_winter.d|Hügel, Seen und ein Werk im tiefen Schnee
+high_summer.d|Stadt, Werk, Bahn, Fluss, zwanzig je Seite
+kingdom_of_sand.d|Städte mit Mauern, Burgen, Dünen, ein Fluss
 clock_hill.d|Rote Dächer, ein grauer Fels, eine Uhr, die noch geht
 white_quarry.d|Eine alte Stadt im Schnee, darüber ein Steinbruch
 mill_ponds.d|Drei Dörfer zwischen Seen und nur eine Brücke
@@ -2624,6 +2709,14 @@ hedge_farms|Heckenhöfe
 stone_halls|Steinhallen
 seven_bells|Sieben Glocken
 long_front|Die lange Front
+iron_winter|Eiserner Winter
+amber_country|Bernsteinland
+wide_harvest|Weite Ernte
+palm_river|Palmenfluss
+thirteen_bells|Dreizehn Glocken
+long_winter|Langer Winter
+high_summer|Hochsommer
+kingdom_of_sand|Reich aus Sand
 #rules
 title|Plätze und Regeln
 sub|Wer auf welcher Seite kämpft, wer führt und was zählt.
@@ -2645,7 +2738,9 @@ decline|Jetzt nicht
 wait|noch nicht
 yes|dabei
 no|nicht jetzt
-others|Warten auf die anderen.
+others|Warten auf {n}.
+people|Hier spielen Menschen, nicht der Computer.
+counts|Hier spielen Menschen, nicht der Computer. Es zählt für Punkte und Wertung und bewegt die Front nicht.
 step.host|Der Gastgeber baut die Karte
 step.join|Du trittst der Schlacht bei
 leave|Verlassen
@@ -2730,6 +2825,8 @@ find|Name des Gastgebers
 find.h|Die ersten Buchstaben genügen. Findet Partien in aller Welt, nicht nur die der Liste.
 seats|{a} von {b} Plätzen
 runs|läuft
+take|läuft, eine Armee frei
+takes|läuft, {n} Armeen frei
 away|Gastgeber fort
 full|voll
 newer|neuer, {v}
@@ -2749,6 +2846,7 @@ d.ver|Version
 bot|ein Computer
 bots|{n} Computer
 runs.d|Diese Schlacht ist im Gang. Du kannst nur zusehen.
+takes.d|Diese Schlacht ist im Gang. Du übernimmst eine Armee, die bisher der Computer geführt hat.
 away.d|Der Gastgeber ist nicht an seinem Rechner.
 lock.d|Du brauchst das Passwort des Gastgebers.
 open.d|Ein Klick bringt dich hinein.
@@ -2862,6 +2960,52 @@ find|Handbuch durchsuchen
 found|{n} Seiten
 nothing|Nichts gefunden. Versuch ein kürzeres Wort.
 see|Weiterlesen
+tab.war|Krieg online
+tab.war.h|Eine Front für alle: was zählt, wer führt und warum dein Name dir gehört.
+wfront|Die Front
+wfront.l|Eine Front für alle, die spielen. Am Ersten jedes Monats beginnt sie neu.
+wfront.1|Drei Armeen halten am Anfang je 25 Sektoren. Jeder Sektor hat sein eigenes Schlachtfeld.
+wfront.2|Jeder Sektor hat einen Griff von 0 bis 100. Ein gewonnener Angriff nimmt etwas davon weg, mit mehr Leuten mehr. Eine gewonnene Verteidigung gibt genauso viel zurück: Zu kommen hilft auch dann, wenn du nur jede zweite gewinnst.
+wfront.3|Bei 0 wechselt der Sektor den Besitzer. Danach ist er bis Mitternacht UTC sicher.
+wfront.4|Drei Sektoren sind jeden Tag heiß. Schlachten dort zählen doppelt.
+wfront.5|Um Mitternacht UTC erholen sich ruhige Sektoren, und die Generäle bewegen von sich aus etwa einen Sektor.
+wfront.6|Am Ende des Monats hat die Armee mit den meisten Sektoren gewonnen. Die besten Namen bleiben bei den früheren Saisons stehen.
+wcount|Schlachten, die zählen
+wcount.l|In der Mitte sitzt kein Schiedsrichter. Wer gekämpft hat, unterschreibt das Ergebnis.
+wcount.1|Eine Schlacht zählt ab drei Minuten, unter acht Minuten nur zum Teil. Jeder Computer unterschreibt das Ende für sich, und wenn beide Seiten denselben Sieger nennen, steht es fest.
+wcount.2|Punkte steigen nur: für Zeit, für Siege, für große Schlachten. Sie führen durch sechzehn Ränge und beginnen jeden Monat neu.
+wcount.3|Die Wertung steigt und fällt. Sie sagt, wie stark jemand ist.
+wcount.4|Wer davonläuft, verliert so viel Wertung wie bei einer ganzen Niederlage, und es steht in seinem Buch.
+wcount.5|Gegen dieselben Leute zählt die zweite Schlacht am Tag halb, die dritte ein Viertel, jede weitere nichts.
+wcount.6|Nur gegen Generäle gibt es ein Zehntel der Punkte und keine Wertung.
+wseats|Plätze und Generäle
+wseats.l|Bis zu 40 Plätze auf zwei bis vier Seiten. Wo niemand sitzt, führt ein General.
+wseats.1|Niemand muss warten, bis es voll ist. Wenn die Schlacht beginnt, nehmen Generäle die freien Plätze.
+wseats.2|Wer später kommt, übernimmt die Armee eines Generals mit allem, was er gebaut hat. Er bekommt Punkte für seine Zeit, seine Wertung bleibt, wie sie ist.
+wseats.3|Wer gehen muss, wird von einem General ersetzt und kann zurückkommen.
+wseats.4|Geht der Gastgeber, führt einer der anderen die Schlacht weiter.
+wseats.5|Eine verlorene Schlacht kann man gemeinsam beenden: im Menü, Unsere Seite fragen: aufgeben? Mehr als die Hälfte muss zustimmen, und höchstens jeder Fünfte darf dagegen sein.
+wally|Bündnisse
+wally.l|Bis zu 100 Leute unter einem Namen. Sein Kürzel steht vor deinem, an der Front und im Gefecht.
+wally.1|Jeder kann eins gründen: ein Name, zwei bis fünf Buchstaben, ein Wappen.
+wally.2|Die Tür ist offen, auf Anfrage oder geschlossen. Durch eine offene Tür kommt, wer drei Schlachten hinter sich hat.
+wally.3|Der Anführer und bis zu sechs Offiziere entscheiden, wer hereinkommt.
+wally.4|Du kannst Schlachten eröffnen, in die nur eure Leute hineinkommen.
+wally.5|Es hat eine eigene Halle. Was dort gesagt wird, lesen nur seine Mitglieder.
+wally.6|Was seine Leute gewinnen, zählt für seine Zeile in den Rängen.
+wwho|Dein Name
+wwho.l|Kein Konto, keine Mailadresse, kein Passwort. Du bist ein Schlüssel, der in diesem Browser liegt.
+wwho.1|Bewahr den Schlüssel als Datei auf. Dein Feldbuch macht das für dich, und mit der Datei bist du auf jedem Computer derselbe.
+wwho.2|Geht der Schlüssel verloren, sind auch Name, Rang und Bündnis verloren. Niemand kann sie zurückholen.
+wwho.3|Zwei Leute können gleich heißen. Die vier Zeichen dahinter kommen aus dem Schlüssel und unterscheiden sie.
+wwho.4|Jemand stört: Klick auf seinen Namen. Du kannst ihn stumm schalten, für immer sperren oder melden.
+wwho.5|In einer Schlacht reden die Computer direkt miteinander. Darum können die anderen die Adresse von deinem sehen.
+wroll|Appell
+wroll.l|Eine Stunde am Tag, zu der kommt, wer gegen Menschen kämpfen will.
+wroll.1|Jeder Teil der Welt hat seine eigene Stunde. Die Front zeigt sie nach der Uhr deines Computers.
+wroll.2|Von einer Viertelstunde vorher bis drei Viertelstunden danach brennt daneben ein Licht.
+wroll.3|Zu jeder anderen Zeit nehmen Generäle die freien Plätze, und wer später kommt, übernimmt von einem von ihnen.
+wroll.4|Eine Halle fasst etwa 200 Leute. Die nächste ist einen Klick entfernt, und die Front ist in allen dieselbe.
 tab.modes|Spielarten
 tab.how|So funktioniert es
 tab.infantry|Infanterie
@@ -2880,7 +3024,7 @@ tab.buildings.h|Woher Männer und Maschinen kommen.
 tab.defences.h|Gräben, Draht, Bunker und alles andere, was eine Linie hält.
 tab.armies.h|Westen, Osten und Rebellen nebeneinander.
 tab.keys.h|Maus und Tasten auf einer Seite, mit deiner eigenen Belegung.
-skirmish.l|Das Hauptspiel. Zwei bis vier Seiten mit je bis zu vier Kommandeuren kämpfen um eine Handvoll Flaggen.
+skirmish.l|Das Hauptspiel. Zwei bis vier Seiten mit je bis zu zwanzig Kommandeuren kämpfen um die Flaggen.
 skirmish.1|Jeder beginnt mit einem Hauptquartier, etwas Nachschub und wenigen Männern. Den Rest baust und bildest du selbst aus.
 skirmish.2|Steht eine Seite {hold} Sekunden allein im Kreis einer Flagge, gehört sie ihr. Von da an schickt die Flagge Männer und schadet der anderen Seite.
 skirmish.3|Jede Seite beginnt mit Tickets. Ein Gefallener kostet eins, eine verlorene Basis {hq}, und weniger Flaggen als der Gegner kosten alle paar Sekunden mehr.
@@ -3180,6 +3324,8 @@ log.cut.own|{s} wurde abgeschnitten und fiel.
 log.cut.foe|{s} wurde abgeschnitten und gab auf.
 log.over.won|Der Krieg ist gewonnen.
 log.over.lost|Der Krieg ist verloren.
+first.begin|{s}: Noch ist nichts anzugreifen, beginne erst den Krieg
+first.this|Erst die Schlacht um {b}, dann {s}
 #man
 m|{n} m
 s|{n} s
@@ -3284,7 +3430,7 @@ ms.left.t|Auswählen
 ms.drag|Links ziehen
 ms.drag.t|Alle im Rahmen wählen
 ms.double|Doppelklick
-ms.double.t|Alle dieser Art auf dem Bildschirm
+ms.double.t|Alle dieser Art im Bild
 ms.shift|Umschalt + links
 ms.shift.t|Dazunehmen oder weglassen
 ms.right|Rechtsklick
@@ -3317,6 +3463,8 @@ a.strikes|Luftunterstützung
 a.map|Öffnet die kleine Karte
 a.special|Kurz gesagt
 fobmore|Jede Basis, die du schon hast, macht die nächste 20 % teurer.
+#place
+tongue|de
 #ed
 unnamed|Karte ohne Namen
 new|Neue Karte
@@ -3373,7 +3521,7 @@ delete.h|Die Entf-Taste tut dasselbe.
 reset|Flaggen und Starts wie zuvor
 reset.h|Stellt Flaggen und Startzonen dorthin zurück, wo der Generator sie hatte.
 oneflag|Eine Karte braucht mindestens eine Flagge
-tenflags|Mehr als zehn Flaggen kann eine Karte nicht haben
+tenflags|Mehr als {n} Flaggen kann eine Karte dieser Größe nicht haben
 aflag|Flagge {n}
 astart|Startzone {n}
 ahouse|Haus
@@ -3950,6 +4098,7 @@ m.strike1|Anfang des Anflugs anklicken
 m.strike2|Jetzt die Richtung
 m.drop|Anklicken, wo sie landen
 m.nohouse|Auf ein Haus zeigen
+m.home|Noch einmal {key}: zurück zur nächsten Basis
 m.tooclose|Zu nah: {n} m, mindestens {m} m
 m.toofar|Außer Reichweite: {n} m von {m} m
 m.flight|{n} m, {s} s in der Luft

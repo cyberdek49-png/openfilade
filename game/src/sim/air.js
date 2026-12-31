@@ -15,7 +15,7 @@
 // Functions for other modules: drop(pl, kind, x, y), dropOk(pl, x, y), supplyDrop(x, y, n), gunHit, blastHit, down (helicopter damage), chute(s), boardable(v), order(list, cmd), stop(v), flare(v), threats(team) = known anti-air, hot(team) = known tanks and squads, route(...), ground(x, y, team) = nearest open place from which men can walk to their base, lidded(x, y) / deep(thing) = under the rock of a mountain; strikes.js: strike, strikeOk, stock, jets, silo, finale
 // Events: exit {id,s}, canopy {id,x,y,z}, touch {id,x,y}, land {id,x,y}, rope {id,x,y,z,g,on}, flare {id,x,y,z,n,vx,vy}, vfire {id,g,w,x,y,z,a}, vfall {id,k: spin|auto|burn,x,y,z}, crash {id,x,y,z,k: soft|hard|plane}, load {id,w}, drop {k: supply|<squad>, id,x,y,T}, crate {id,k: down|taken|gone,team,pl}, supply {pl,n,x,y},
 //   strike events (strikes.js), flak events (flak.js), say keys heli_home, heli_hit, heli_missile, heli_shoot, heli_ready, heli_down
-import { WEAPONS } from './data/weapons.js';
+import { TURN } from './fault.js'; import { WEAPONS } from './data/weapons.js';
 import { SQUADS } from './data/units.js';
 import { clamp, sin, cos, atan2, sqrt, len, wrap, PI, TAU } from './gmath.js';
 import { F_INF, F_VEH, F_WHL, F_WATER, F_DEEP, F_BLD } from './grid.js';
@@ -170,8 +170,8 @@ export class Air {
   // --- the tick ------------------------------------------------------------------------------------------------------
   lists() { const w = this.w; for (let t = 0; t < w.teams.length; t++) { const A = w.foes[t].air; for (const p of this.planes) if (p.team !== t && p.team >= 0 && !p.gone && p.hp > 0) A.push(p); } }
   step() {
-    const w = this.w, t = w.tick; this.refresh(); for (const v of w.veh) if (v.cls === 'heli') { if (!v.fly) H.initHeli(this, v); H.stepHeli(this, v); if (!v.dead && v.fly.m !== 'ground' && (t + v.id) % 10 === 0) this.noticed(v); }
-    this.guideMissiles(); this.stepJobs(); this.stepPlanes(); this.stepLoads(); if (this.burns.length) this.stepBurns(); if (this.waves.length) this.stepWaves(); this.stepJump(); this.stepCrates(); stepFlak(this); if (t === this.nextDrop) this.planDrop(); if (w.over && !this.fin && w.over.team >= 0 && t === w.over.tick + 1 && w.rules.finale !== false) this.finale(w.over.team);
+    const w = this.w, t = w.tick; this.refresh(); for (const v of w.veh) if (v.cls === 'heli') { w[TURN] = v; if (!v.fly) H.initHeli(this, v); H.stepHeli(this, v); if (!v.dead && v.fly.m !== 'ground' && (t + v.id) % 10 === 0) this.noticed(v); }
+    w[TURN] = null; this.guideMissiles(); this.stepJobs(); this.stepPlanes(); this.stepLoads(); if (this.burns.length) this.stepBurns(); if (this.waves.length) this.stepWaves(); this.stepJump(); this.stepCrates(); stepFlak(this); if (t === this.nextDrop) this.planDrop(); if (w.over && !this.fin && w.over.team >= 0 && t === w.over.tick + 1 && w.rules.finale !== false) this.finale(w.over.team);
   }
   // A helicopter is loud and big: anybody within 250 m with a free view knows where it is
   noticed(v) { const w = this.w; for (let t = 0; t < w.teams.length; t++) { if (t === v.team) continue; const N = []; for (const s of w.foes[v.team].sol) if (s.team === t && s.mode !== 2 && s.mode !== 4) { const d = len(s.x - v.x, s.y - v.y); if (d < 250) { if (N.length < 3) N.push([d, s]); else { let m = 0; for (let i = 1; i < 3; i++) if (N[i][0] > N[m][0]) m = i; if (d < N[m][0]) N[m] = [d, s]; } } } for (const u of w.foes[v.team].veh) if (u.team === t && N.length < 5 && len(u.x - v.x, u.y - v.y) < Math.max(250, u.def.sight * 1.5)) N.push([0, u]); for (const [, s] of N) if (w.grid.sight(s.x, s.y, s.h + (s.isVeh ? 2.4 : 1.5), v.x, v.y, v.h + 1.5) > .2) { v.seen[t] = w.tick + 50; v.kx[t] = v.x; v.ky[t] = v.y; break; } } }

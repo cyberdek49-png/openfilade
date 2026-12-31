@@ -1,7 +1,7 @@
 {
-  "about": "Who is kept out of the war. keys = people (their long number, from the list of reports of the referee), seeds = people the owner of the game knows and trusts from the start, founders = who fights in the first three days of a season counts as known (false closes that), birth = work in a pass. The page and the referee read this file.",
+  "about": "Who is kept out of the war. keys = people (their long number, from the list of reports of the referee), seeds = people the owner of the game knows and trusts from the start, founders = who fights in the first three days on which anybody plays in a season counts as known (false closes that), birth = work in a pass. The page and the referee read this file.",
   "keys": [],
   "seeds": [],
   "founders": true,
-  "birth": 22
+  "birth": 20
 }

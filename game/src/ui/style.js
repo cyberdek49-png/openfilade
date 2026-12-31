@@ -10,7 +10,7 @@
 // LOOK: near-black glass, corners rounded by 4 to 6 units, a hairline border of light grey, no gradients, no bevels, nothing textured. Build cards have the upper right corner cut off.
 //   Type is Inter: labels are small capitals-only words, semibold, widely spaced, grey; values stand beside or above them, larger, medium weight, white. Digits always have the same width.
 //   The chosen thing of a group (stance, drill, filter) has a pale amber border and amber text (.on). What is merely open (tab) is white with a white line under it.
-// Colour always means something: blue own, red enemy, amber chosen, orange losing / not affordable / warning, green allowed or done, cyan planned, pale yellow refused. Bars of units have the colour of their army: blue West, orange East, green Rebels.
+// Colour always means something: every side has the colour of its army, on the field, in the panels and on the maps alike (blue West, orange East, green Rebels; sideHex in render/warmap.js decides it, and when both sides are the same army one's own is blue and the enemy red), amber chosen, orange losing / not affordable / warning, green allowed or done, cyan planned, pale yellow refused.
 // Things appear at once (at most .15 s fade), nothing bounces.
 export const COL = {
   ink: '#0d0c0b', pan: 'rgba(14,13,11,.66)', pan2: 'rgba(11,10,9,.84)', btn: 'rgba(14,13,11,.52)', btn2: 'rgba(0,0,0,.34)', card: '#0b0c0e', cell: 'rgba(58,58,54,.62)', line: 'rgba(222,222,212,.13)', line2: 'rgba(222,222,212,.26)', line3: 'rgba(232,232,224,.52)',
@@ -19,9 +19,30 @@ export const COL = {
 };
 export const HEX = Object.fromEntries(Object.entries(COL).filter(([, v]) => v[0] === '#').map(([k, v]) => [k, parseInt(v.slice(1), 16)]));
 export const SIDE = { west: '#5aa9f7', east: '#f2894c', rebel: '#62d680' };
+// The same colour as a ground for white letters. k = how far on the way there; pale() goes the other way, towards white
+const DEEP = { [SIDE.west]: '#2b66b8', [SIDE.east]: '#b4541d', [SIDE.rebel]: '#2a7d45' }, two = (a, b, k) => '#' + [1, 3, 5].map(i => { const p = parseInt(a.slice(i, i + 2), 16), q = parseInt(b.slice(i, i + 2), 16); return Math.round(p + (q - p) * k).toString(16).padStart(2, '0'); }).join('');
+export const deep = (c, k = 1) => two(c, c === COL.own ? COL.own2 : c === COL.foe ? COL.foe2 : DEEP[c] || two(c, '#000000', .42), k), pale = (c, k = .47) => two(c, '#ffffff', k);
 // Player colours: players[i].color is an index into this list (or already a css colour)
 export const PCOL = ['#5aa9f7', '#ee6a56', '#f2c443', '#5fc470', '#ece7da', '#b487ee', '#f28d3a', '#3fc6bf'];
 export const pcol = c => typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c) ? c : PCOL[Math.abs(c | 0) % PCOL.length]; // the number comes from another computer and lands in a style: nothing but a colour gets through
+// More people than colours (more than eight): then a whole side has one colour (sideColour in modes-def.js decides which), and the k-th of its people wears a shade of it. mate = for the viewer's own side: duller, so that he himself stays the brightest.
+// The tables were searched so that the first ten of a side differ clearly and no shade of one side comes near one of another: [lightness, share of the colour, turn of the hue -1..1]. A palette for colour blindness only shades a little (setShade), otherwise its sides would run into each other.
+const WEAR = [[.72, 1, 0], [.92, .62, -1], [.52, .62, 1], [.64, .62, 1], [.8, .62, 1], [.84, 1.12, -1], [.6, 1.12, -1], [.72, .62, 1], [.68, .8, .5], [.76, .8, .5], [.88, .8, 0], [.56, 1.12, .5], [.76, 1.12, -1], [.6, 1, 1], [.64, 1, 0], [.84, .8, .5], [.8, 1, -1], [.52, 1, -1], [.68, 1.12, -1], [.6, .62, 0]];
+const MATE = [[.6, .6, 0], [.5, .4, 1], [.68, .4, 1], [.65, .95, 1], [.53, .8, -1], [.56, .95, 1], [.65, .6, -1], [.56, .4, -.5], [.68, .95, -1], [.62, .95, -.5], [.5, .8, .5], [.62, .4, 1], [.68, .8, .5], [.59, .8, .5], [.53, .6, 1], [.68, .6, 0], [.56, .95, -.5], [.65, .4, 0], [.65, .8, -.5], [.59, .4, .5]];
+const TURN = h => h > 3.6 ? [28, 30] : h < .8 ? [26, 6] : h < 1.25 ? [14, 14] : h < 2 ? [6, 16] : [14, 26], shades = new Map(); let much = 1; // how far a hue may turn towards its neighbours: blue, red, orange, yellow, green
+export const setShade = v => { much = v; shades.clear(); };
+const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, gam = v => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
+const lch = h => { const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16) / 255)), l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b), A = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, B = .0259040371 * l + .7827717662 * m - .808675766 * s; return [.2104542553 * l + .793617785 * m - .0040720468 * s, Math.hypot(A, B), Math.atan2(B, A)]; };
+const css = (L, C, h) => { for (let c = C; ; c -= .004) { const a = Math.max(0, c) * Math.cos(h), b = Math.max(0, c) * Math.sin(h), l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3, q = [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map(v => gam(Math.max(0, v))); if (c <= 0 || q.every(v => v < 1.002)) return '#' + q.map(v => Math.round(Math.min(1, v) * 255).toString(16).padStart(2, '0')).join(''); } };
+export function shade(c0, k = 0, mate = false) { // c0: number of a colour, or '#rrggbb'
+  const own = pcol(c0), id = own + mate; let L = shades.get(id); if (!L) {
+    const [l0, C, h] = lch(own), at = ([l, s, t]) => much < 1 ? [l0 + (l - .72) * much, C * (1 - (1 - Math.min(1, s)) * much * 2), h] : [l, C * s, h + t * TURN((h + 6.2832) % 6.2832)[t < 0 ? 0 : 1] * Math.PI / 180], near = q => Math.hypot(q[0] - l0, q[1] * Math.cos(q[2]) - C * Math.cos(h), q[1] * Math.sin(q[2]) - C * Math.sin(h)) < .05;
+    if (mate) L = MATE.map(q => css(...at(q))); else { const A = WEAR.slice(1).map(at); L = [own, ...A.filter(q => !near(q)).map(q => css(...q)), ...A.filter(near).map(q => css(...q))]; } shades.set(id, L); } // the first wears the colour itself, and what comes close to it is worn last
+  return L[k % 20];
+}
+export const crowded = teams => teams.reduce((n, T) => n + (T.seats || T.players).length, 0) > 8;
+// The k-th person of side i before and after a battle (setup, lobby, loading, report): his colour, in a crowd his shade of it. During a battle: Hud.playerColor
+export const wear = (teams, i, k = 0) => { const c = (teams[i].seats || teams[i].players)[k]?.color ?? i; return crowded(teams) ? shade(c, k) : pcol(c); };
 export const FAMILY = '"Inter OF","Inter","Helvetica Neue",Arial,system-ui,sans-serif';
 export const FONT = (size, weight = 600) => `${weight} ${size}px ${FAMILY}`;
 

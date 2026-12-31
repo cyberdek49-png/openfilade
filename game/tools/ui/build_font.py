@@ -44,7 +44,7 @@ W = 880; g('W', W, [[(0, H), (156, H), (240, 226), (372, 600), (508, 600), (640,
 W = 640; g('X', W, [[(0, H), (188, H), (W, 0), (W - 188, 0)], [(W - 188, H), (W, H), (188, 0), (0, 0)]], (), 18, 18)
 W = 630; g('Y', W, [[(0, H), (172, H), (W / 2, 432), (W - 172, H), (W, H), (W / 2 + S / 2, 284), (W / 2 + S / 2, 0), (W / 2 - S / 2, 0), (W / 2 - S / 2, 284)]], (), 14, 14)
 W = 580; g('Z', W, [[(0, H), (W, H), (W, H - 156), (220, T), (W, T), (W, 0), (0, 0), (0, 156), (360, H - T), (0, H - T)]], (), 34, 34)
-# figures: all the same width, so tables and clocks do not jump
+# figures: all the same width, so tables and clocks do not jump. Only the 1 has a narrow form too: that is the normal one, because 1,074 must not fall apart; the wide one comes with font-variant-numeric: tabular-nums
 W = 560; D = {}
 D['0'] = ([octo(0, 0, W, H, 118)], [octo(S, T, W - S, H - T, 58)])
 D['1'] = ([[(216, 0), (366, 0), (366, H), (240, H), (72, 552), (72, 404), (216, 526)]], ())
@@ -57,6 +57,7 @@ D['7'] = ([[(0, H), (W, H), (W, H - 140), (276, 0), (104, 0), (384, H - T), (0, 
 D['8'] = ([[(C, 0), (W - C, 0), (W, C), (W, 290), (W - 58, 351), (W - 14, 398), (W - 14, H - C), (W - 14 - C, H), (14 + C, H), (14, H - C), (14, 398), (58, 351), (0, 290), (0, C)]], [octo(S, T, W - S, a, 40), octo(S + 10, b, W - S - 10, H - T, 40)])
 D['9'] = tuple([[(W - x, H - y) for x, y in p] for p in q] for q in six)
 for k, (o, h) in D.items(): g(k, W, o, h, 40, 40)
+ONE = D['1'][0][0]; WIDE = [(x + 61, y) for x, y in ONE]; g('1', 294, [[(x - 72, y) for x, y in ONE]], (), 40, 44)
 # signs
 g('.', S, [rect(0, 0, S, 140)], (), 34, 34); g(',', S, [[(0, 140), (S, 140), (S, 20), (62, -124), (0, -124), (34, 0), (0, 0)]], (), 34, 34); g(':', S, [rect(0, 60, S, 200), rect(0, 430, S, 570)], (), 40, 40); g(';', S, [rect(0, 430, S, 570), [(0, 200), (S, 200), (S, 80), (62, -64), (0, -64), (34, 60), (0, 60)]], (), 40, 40)
 g('-', 290, [rect(0, a, 290, b)]); g('\u2013', 430, [rect(0, a, 430, b)]); g('\u2014', 700, [rect(0, a, 700, b)]); g('_', 560, [rect(0, -130, 560, -20)]); g('+', 470, [rect(0, a, 470, b), rect(235 - T / 2, 115, 235 + T / 2, 585)]); g('=', 470, [rect(0, 190, 470, 305), rect(0, 395, 470, 510)])
@@ -83,8 +84,9 @@ for ch, (w, o, h, l, r) in G.items():
     n = 'u%04X' % ord(ch); names.append(n); cmap[ord(ch)] = n
     if ch.isalpha(): cmap[ord(ch.lower())] = n
     glyphs[n] = draw([[(x + l, y) for x, y in c] for c in o + h]); metrics[n] = (round(w + l + r), l)
+names.append('one.wide'); glyphs['one.wide'] = draw([out([(x + 40, y) for x, y in WIDE])]); metrics['one.wide'] = (640, 40 + 72 + 61)
 fb = FontBuilder(1000, isTTF=True); fb.setupGlyphOrder(names); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs); fb.setupHorizontalMetrics(metrics); fb.setupHorizontalHeader(ascent=900, descent=-220)
-fb.setupNameTable({'familyName': 'Filade Block', 'styleName': 'Regular', 'copyright': 'OpenFilade project', 'licenseDescription': 'GPL-3.0-or-later with font exception'}); fb.setupOS2(sTypoAscender=900, sTypoDescender=-220, sTypoLineGap=0, usWinAscent=900, usWinDescent=220, sCapHeight=700, sxHeight=700, usWeightClass=800); fb.setupPost()
+fb.setupNameTable({'familyName': 'Filade Block', 'styleName': 'Regular', 'copyright': 'OpenFilade project', 'licenseDescription': 'GPL-3.0-or-later with font exception'}); fb.setupOS2(sTypoAscender=900, sTypoDescender=-220, sTypoLineGap=0, usWinAscent=900, usWinDescent=220, sCapHeight=700, sxHeight=700, usWeightClass=800); fb.setupPost(); fb.addOpenTypeFeatures('feature tnum { sub u0031 by one.wide; } tnum;')
 f = fb.font; f['head'].flags |= 1
 for n in names: # overlapping contours are intended
     q = f['glyf'][n]

@@ -6,8 +6,8 @@
 import { WEAPONS } from './data/weapons.js';
 import { CELL, P_NONE } from './bconst.js';
 import { INF } from './nav.js';
-import { NEAR, SLOT } from './near.js';
-import { clamp, sin, cos, atan2, len, wrap, sqrt, PI, TAU } from './gmath.js';
+import { NEAR } from './near.js';
+import { clamp, sin, cos, atan2, len, wrap, sqrt, PI, TAU, square } from './gmath.js';
 export const DRILLS = ['direct', 'auto', 'flank', 'pincer', 'line', 'smoke', 'trench', 'house', 'pillbox', 'creep', 'breach', 'spread'];
 const KIND = { assault: 1, clear: 1, breach: 1, secure: 1 }, STRONG = { bunker: 1, pillbox: 1, mgnest: 1, tower: 1, outpost: 1, aagun: 1, dline: 1 }, DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const mid = L => { let x = 0, y = 0; for (const s of L) { x += s.x; y += s.y; } const n = L.length || 1; return [x / n, y / n]; };
@@ -135,8 +135,8 @@ export class Drills {
 
   // --- trenches: grenades over the edge, in, roll it up in both directions -------------------------------------------------------
   beads(x, y) { // points along the trench, nearest first: [x, y, index of the one before]
-    const e = this.w.earth, N = e.N, ok = q => e.sdf[q] < 116 && e.dep[q] > 40, f = v => clamp(Math.floor(v / .6), 2, N - 3), ci = f(x), cj = f(y); let s = -1, bd = 1e9; for (let j = Math.max(2, cj - 26); j <= Math.min(N - 3, cj + 26); j++) for (let i = Math.max(2, ci - 26); i <= Math.min(N - 3, ci + 26); i++) { const q = j * N + i, d = (i - ci) ** 2 + (j - cj) ** 2; if (d < bd && ok(q)) { bd = d; s = q; } } if (s < 0) return [];
-    const seen = new Set([s]), Q = [s], P = [], far = 32 / .6; for (let h = 0; h < Q.length && P.length < 34; h++) { let q = Q[h]; const X = q % N, Y = (q / N) | 0; if ((X - ci) ** 2 + (Y - cj) ** 2 > far * far) continue; let b = q; for (const o of [1, -1, N, -N, N + 1, N - 1, -N + 1, -N - 1]) { if (e.sdf[q + o] < e.sdf[b]) b = q + o; if (!seen.has(q + o) && ok(q + o)) { seen.add(q + o); Q.push(q + o); } } q = b; const px = (q % N + .5) * .6, py = (((q / N) | 0) + .5) * .6; let u = -1, ud = 1e9; for (let k = 0; k < P.length; k++) { const d = len(P[k][0] - px, P[k][1] - py); if (d < ud) { ud = d; u = k; } } if (ud >= 2.3) P.push([px, py, u, 0]); } return P;
+    const e = this.w.earth, N = e.N, ok = q => e.sdf[q] < 116 && e.dep[q] > 40, f = v => clamp(Math.floor(v / .6), 2, N - 3), ci = f(x), cj = f(y); let s = -1, bd = 1e9; for (let j = Math.max(2, cj - 26); j <= Math.min(N - 3, cj + 26); j++) for (let i = Math.max(2, ci - 26); i <= Math.min(N - 3, ci + 26); i++) { const q = j * N + i, d = square(i - ci) + square(j - cj); if (d < bd && ok(q)) { bd = d; s = q; } } if (s < 0) return [];
+    const seen = new Set([s]), Q = [s], P = [], far = 32 / .6; for (let h = 0; h < Q.length && P.length < 34; h++) { let q = Q[h]; const X = q % N, Y = (q / N) | 0; if (square(X - ci) + square(Y - cj) > far * far) continue; let b = q; for (const o of [1, -1, N, -N, N + 1, N - 1, -N + 1, -N - 1]) { if (e.sdf[q + o] < e.sdf[b]) b = q + o; if (!seen.has(q + o) && ok(q + o)) { seen.add(q + o); Q.push(q + o); } } q = b; const px = (q % N + .5) * .6, py = (((q / N) | 0) + .5) * .6; let u = -1, ud = 1e9; for (let k = 0; k < P.length; k++) { const d = len(P[k][0] - px, P[k][1] - py); if (d < ud) { ud = d; u = k; } } if (ud >= 2.3) P.push([px, py, u, 0]); } return P;
   }
   trench(sq, o, men, D, t) {
     const w = this.w, T = sq.team, Q = w.squads_; if (D.ph === 'go') { if (!this.near(sq, D, men, 27)) return; const P = this.beads(o.x, o.y); if (!P.length) { this.plain(sq, D); return; } let e = 0, bd = 1e9; P.forEach((p, i) => { const d = len(p[0] - sq.x, p[1] - sq.y) + len(p[0] - o.x, p[1] - o.y) * .35; if (d < bd) { bd = d; e = i; } }); D.P = this.beads(P[e][0], P[e][1]); this.halves(men, .4); this.to(D, 'nade', 'nade'); D.fr = 0; }

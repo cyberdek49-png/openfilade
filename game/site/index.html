@@ -34,6 +34,10 @@ body{margin:0;overflow-x:hidden}a{color:var(--amber)}h1,h2,h3{font-family:Block,
 .b:hover{border-color:var(--ink);background:rgba(40,38,34,.8)}.b.p{background:var(--amber);border-color:var(--amber);color:#17130b;font-weight:700;padding-inline:2.2rem}.b.p:hover{background:var(--amber2);border-color:var(--amber2)}
 :focus-visible{outline:2px solid var(--amber2);outline-offset:3px}
 .fine{color:var(--dim);font-size:.9rem;margin:1.2rem 0 0}
+.top .now{text-shadow:0 0 .6em rgba(0,0,0,.8);display:inline-flex;flex-wrap:wrap;gap:.1em .6em;margin:0 0 1rem;color:var(--ink);text-decoration:none;font-size:1rem;opacity:0;transition:opacity .6s}.top .now.on{opacity:1}.top .now b{font-weight:600;color:var(--amber2)}.top .now:hover{text-decoration:underline;text-underline-offset:.25em}
+/* the war, live: a window of its own (front.html), because the map counts in units of its own */
+.war{padding-top:clamp(3rem,8vh,6rem)}.war .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1rem clamp(1.6rem,4vw,4rem);align-items:end}.war p{margin:0;color:var(--dim);max-width:44em}.war p+p{margin-top:.8em}
+.war iframe{display:block;width:100%;height:max(35rem,min(52.5vw,94vh));margin-top:clamp(1.6rem,4vh,3rem);border:0;border-block:1px solid var(--line);background:#0b0b0c}
 section{padding:clamp(3.5rem,9vh,7rem) 0 0}
 h2{font-size:clamp(1.8rem,4vw,3.3rem)}
 .six{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.4rem,3vw,2.6rem);margin-top:2.4rem}
@@ -47,44 +51,56 @@ pre i{color:#7d786c;font-style:normal}pre s{text-decoration:none;color:#c98a7a}p
 .end{margin-top:clamp(4rem,10vh,8rem);border-top:1px solid var(--line);padding:2.2rem 0 3.5rem;color:var(--dim);font-size:.92rem}.end p{margin:0 0 .8rem;max-width:62em}
 dialog{border:0;padding:0;margin:0;width:100vw;height:100vh;max-width:none;max-height:none;background:#000}dialog::backdrop{background:#000}dialog video{width:100%;height:100%;object-fit:contain;display:block}
 dialog button{position:absolute;right:1.2rem;top:1.2rem;z-index:2}
-@media (max-width:820px){.six,.two{grid-template-columns:minmax(0,1fr)}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.b{flex:1 1 auto;text-align:center}}
+@media (max-width:900px){.war iframe{height:170vw}}
+@media (max-width:820px){.top:after{background:linear-gradient(0deg,#0b0b0c 0,rgba(11,11,12,.9) 40%,rgba(11,11,12,.72) 74%,rgba(11,11,12,.3) 100%)}.six,.two,.war .wrap{grid-template-columns:minmax(0,1fr)}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.b{flex:1 1 auto;text-align:center}}
+.tel .top:after{background:linear-gradient(0deg,#0b0b0c 0,rgba(11,11,12,.93) 34%,rgba(11,11,12,.5) 56%,rgba(11,11,12,.06) 76%,rgba(11,11,12,.3) 100%)}.tel .top .wrap{padding-bottom:1.6rem}.tel .lead{font-size:1.2rem;margin:.9rem 0 1.4rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.shots img{transition:none}}
 </style>
 </head>
 <body>
 <header class="top">
   <img src="media/poster.webp" alt="Tanks and infantry in front of a burning farm at dusk, two helicopters above them" fetchpriority="high">
-  <video id="back" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"><source src="media/back.av1.mp4" type='video/mp4; codecs="av01.0.12M.10"'><source src="media/back.webm" type="video/webm"></video>
+  <video id="back" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"><source src="media/back.av1.mp4" data-small="media/back_s.av1.mp4" type='video/mp4; codecs="av01.0.12M.10"'><source src="media/back.webm" type="video/webm"></video>
   <div class="wrap">
     <h1>OpenFilade</h1>
     <p class="lead">Modern war, one soldier at a time. A real-time strategy game that is free, open source and runs in your browser. Alone, or against people from all over the world.</p>
+    <a class="now" id="now" href="#war"></a>
     <div class="go"><a class="b p" href="play/">Play now</a><button class="b" id="film" type="button">Watch the trailer &middot; 1:04</button><a class="b" href="https://github.com/cyberdek49-png/openfilade">Source code</a></div>
     <p class="fine">Chrome, Edge or Firefox on a computer with a graphics card, mouse and keyboard. No installation, no account, no advertising.</p>
   </div>
 </header>
 
-<main class="wrap">
-<section>
-  <h2>What you do in it</h2>
-  <div class="six">
-    <figure><div class="v"><video data-src="media/dig.webm" poster="media/dig.webp" muted loop playsinline preload="none"></video></div><h3>Dig. Hold.</h3><p>Draw a trench with the mouse, in any shape you like. Your men dig it, spade by spade, and fight from it. Add dugouts, tank pits, wire, mines and machine guns.</p></figure>
-    <figure><div class="v"><video data-src="media/tunnel.webm" poster="media/tunnel.webp" muted loop playsinline preload="none"></video></div><h3>Tunnel.</h3><p>Switch the ground off and build below it: barracks, aid posts, galleries. Vanish in one hatch, climb out behind the enemy, or blow up what stands above you.</p></figure>
-    <figure><div class="v"><video data-src="media/rain.webm" poster="media/rain.webp" muted loop playsinline preload="none"></video></div><h3>Bring the rain</h3><p>Mortars, howitzers, rocket launchers, jets, gunships, fire bombs and one missile silo. Craters stay. Houses come down floor by floor. Woods burn.</p></figure>
-    <figure><div class="v"><video data-src="media/fly.webm" poster="media/fly.webp" muted loop playsinline preload="none"></video></div><h3>Fly it yourself</h3><p>Let the drones hunt on their own, or put on the goggles and steer one onto the engine deck by hand. A live window beside the map shows what it sees.</p></figure>
-    <figure><div class="v"><video data-src="media/behind.webm" poster="media/behind.webp" muted loop playsinline preload="none"></video></div><h3>Nobody gets left behind</h3><p>Every man is hit, bleeds and calls on his own. Comrades drag him into cover, a medic works on him, an ambulance takes him to a bed. Some come back.</p></figure>
-    <figure><div class="v"><video data-src="media/break.webm" poster="media/break.webp" muted loop playsinline preload="none"></video></div><h3>Nothing stays whole</h3><p>Walls, floors, bridges, trees, tanks. What cover is left after ten minutes depends on what you shot at.</p></figure>
+<section class="war" id="war">
+  <div class="wrap">
+    <h2>One war for everybody</h2>
+    <div><p>Three armies, 75 sectors, one month. You choose a side, a name and a sector, fight there against people or generals, and the front moves for everybody. On the first of the month a new map is laid out.</p>
+    <p>You have a name and a rank, and an alliance with a hall of its own if you want one. Battles go from one against one to twenty against twenty. If one is already running, you take over the army of a general.</p></div>
   </div>
+  <iframe id="front" src="front.html" title="How the front stands" loading="lazy"></iframe>
 </section>
 
+<main class="wrap">
 <section class="two">
   <div>
     <h2>Fight other people</h2>
-    <p>Open <b>Multiplayer</b> and you stand in the hall: you see who is here and which games are open. Talk, click a game, and you are in it. Or let the game find you somebody.</p>
+    <p>Without the war too: open <b>Multiplayer</b> and you stand in the hall. You see who is here and which games are open. Talk, click a game, and you are in it, or let the game find you somebody.</p>
     <p>Your friends come with a link into a game that is in no list.</p>
   </div>
   <div>
     <p style="margin-top:.35rem">It costs nothing and needs no account, because no server of ours stands behind it: players find each other on free public notice boards, and the battle runs straight between your computers. The people you play with can therefore see your internet address.</p>
     <p>If the host leaves, the battle goes on. If your connection breaks, your seat is kept for 15 minutes. <a href="https://github.com/cyberdek49-png/openfilade/tree/status">Two test players check four times a day whether it works.</a></p>
+  </div>
+</section>
+
+<section>
+  <h2>What you do in it</h2>
+  <div class="six">
+    <figure><div class="v"><video data-src="media/dig.webm" data-av1="media/dig.av1.mp4" poster="media/dig.webp" muted loop playsinline preload="none"></video></div><h3>Dig. Hold.</h3><p>Draw a trench with the mouse, in any shape you like. Your men dig it, spade by spade, and fight from it. Add dugouts, tank pits, wire, mines and machine guns.</p></figure>
+    <figure><div class="v"><video data-src="media/tunnel.webm" data-av1="media/tunnel.av1.mp4" poster="media/tunnel.webp" muted loop playsinline preload="none"></video></div><h3>Tunnel.</h3><p>Switch the ground off and build below it: barracks, aid posts, galleries. Vanish in one hatch, climb out behind the enemy, or blow up what stands above you.</p></figure>
+    <figure><div class="v"><video data-src="media/rain.webm" data-av1="media/rain.av1.mp4" poster="media/rain.webp" muted loop playsinline preload="none"></video></div><h3>Bring the rain</h3><p>Mortars, howitzers, rocket launchers, jets, gunships, fire bombs and one missile silo. Craters stay. Houses come down floor by floor. Woods burn.</p></figure>
+    <figure><div class="v"><video data-src="media/fly.webm" data-av1="media/fly.av1.mp4" poster="media/fly.webp" muted loop playsinline preload="none"></video></div><h3>Fly it yourself</h3><p>Let the drones hunt on their own, or put on the goggles and steer one onto the engine deck by hand. A live window beside the map shows what it sees.</p></figure>
+    <figure><div class="v"><video data-src="media/behind.webm" data-av1="media/behind.av1.mp4" poster="media/behind.webp" muted loop playsinline preload="none"></video></div><h3>Nobody gets left behind</h3><p>Every man is hit, bleeds and calls on his own. Comrades drag him into cover, a medic works on him, an ambulance takes him to a bed. Some come back.</p></figure>
+    <figure><div class="v"><video data-src="media/break.webm" data-av1="media/break.av1.mp4" poster="media/break.webp" muted loop playsinline preload="none"></video></div><h3>Nothing stays whole</h3><p>Walls, floors, bridges, trees, tanks. What cover is left after ten minutes depends on what you shot at.</p></figure>
   </div>
 </section>
 
@@ -117,15 +133,26 @@ npm run dev      <i># http://localhost:8080</i></pre>
   <p>OpenFilade is an independent project. It has nothing to do with the commercial game Defilade or its developer and contains none of its code, pictures, sounds or texts. Weapon and vehicle names only describe what is shown; no manufacturer is involved.</p>
 </div></footer>
 
-<dialog id="show" aria-label="Trailer"><button class="b" type="button" id="shut">Close</button><video id="movie" controls playsinline preload="none" poster="media/poster.webp"><source src="media/trailer.av1.mp4" type='video/mp4; codecs="av01.0.12M.10"'><source src="media/trailer.mp4" type="video/mp4"></video></dialog>
+<dialog id="show" aria-label="Trailer"><button class="b" type="button" id="shut">Close</button><video id="movie" controls playsinline preload="none" poster="media/poster.webp"><source src="media/trailer.av1.mp4" data-small="media/trailer_s.av1.mp4" type='video/mp4; codecs="av01.0.12M.10"'><source src="media/trailer.mp4" type="video/mp4"></video></dialog>
 
 <script>
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, back = $('back'), D = $('show'), M = $('movie');
-if (still) back.remove(); else { back.preload = 'auto'; back.style.opacity = 0; back.style.transition = 'opacity .6s'; back.addEventListener('playing', () => back.style.opacity = 1, { once: true }); back.play().catch(() => back.remove()); }
+// Films in the size of the screen: up to 1920 pixels across, and on a telephone, the smaller file has every pixel that can be seen, for about half of the download. Whoever saves data gets the still pictures.
+// Most people who follow a link do it on a telephone, and there the game cannot be played: the film comes first, and the link goes to their computer (the game itself shows a card like that too, index.html)
+if (matchMedia('(any-pointer: coarse)').matches && (!matchMedia('(any-pointer: fine)').matches || Math.min(screen.width, screen.height) < 500)) {
+  const go = document.querySelector('.go'), film = $('film'), send = document.createElement('button'), fine = document.querySelector('.fine'), any = document.createElement('a'), code = go.querySelector('a:last-of-type'), url = location.origin + location.pathname; document.documentElement.classList.add('tel'); go.querySelector('.p').remove(); film.classList.add('p'); go.prepend(film); send.type = 'button'; send.className = 'b'; send.textContent = 'Send me the link'; film.after(send); code.className = '';
+  document.querySelector('.lead').textContent = 'Modern war, one soldier at a time. A strategy game, free and open source.';
+  send.onclick = async () => { try { if (navigator.share) await navigator.share({ title: 'OpenFilade', url }); else { await navigator.clipboard.writeText(url); send.textContent = 'Link copied'; } } catch (e) { if (e?.name !== 'AbortError') fine.textContent = url; } };
+  any.href = 'play/'; any.textContent = 'Open it here anyway'; fine.textContent = 'You play it on a computer, with a mouse and a keyboard. Nothing to install, no account. '; fine.append(any, ' \u00b7 ', code);
+}
+const small = matchMedia('(pointer: coarse)').matches || Math.max(screen.width, screen.height) * (devicePixelRatio || 1) < 2200, thrifty = !!navigator.connection?.saveData, av1 = M.canPlayType('video/mp4; codecs="av01.0.08M.10"') === 'probably', fit = v => { if (small) for (const s of v.querySelectorAll('source[data-small]')) s.src = s.dataset.small; v.load(); };
+if (still || thrifty) back.remove(); else { fit(back); back.preload = 'auto'; back.style.opacity = 0; back.style.transition = 'opacity .6s'; back.addEventListener('playing', () => back.style.opacity = 1, { once: true }); back.play().catch(() => back.remove()); }
+// the window with the war map says how things stand and, on a narrow screen, how tall it is
+const war = $('front'); addEventListener('message', e => { if (e.source !== war.contentWindow || e.origin !== location.origin || !e.data?.front) return; const { high, day, line } = e.data.front; war.style.height = high > 0 ? Math.min(6000, Math.ceil(high)) + 'px' : ''; if (line) { const b = document.createElement('b'); b.textContent = String(day).slice(0, 80); $('now').replaceChildren(b, ' ' + String(line).slice(0, 120)); $('now').classList.add('on'); } });
 // the small films run only while they can be seen
-const eye = new IntersectionObserver(L => { for (const { target: v, isIntersecting: on } of L) { if (on) { if (!v.src) v.src = v.dataset.src; if (!still) v.play().catch(() => {}); } else if (v.src) v.pause(); } }, { rootMargin: '120px' });
-document.querySelectorAll('.six video').forEach(v => { if (still) v.controls = true; eye.observe(v); });
-const open = () => { back.pause?.(); D.showModal(); M.currentTime = 0; M.play().catch(() => {}); if (location.hash !== '#trailer') history.replaceState(null, '', '#trailer'); };
+const eye = new IntersectionObserver(L => { for (const { target: v, isIntersecting: on } of L) { if (on) { if (!v.src) { if (av1) v.addEventListener('error', () => { v.src = v.dataset.src; if (!still) v.play().catch(() => {}); }, { once: true }); v.src = av1 ? v.dataset.av1 : v.dataset.src; } if (!still && !thrifty) v.play().catch(() => {}); } else if (v.src) v.pause(); } }, { rootMargin: '120px' });
+document.querySelectorAll('.six video').forEach(v => { if (still || thrifty) v.controls = true; eye.observe(v); });
+const open = () => { back.pause?.(); D.showModal(); if (!M.dataset.fit) { M.dataset.fit = 1; fit(M); } M.currentTime = 0; M.play().catch(() => {}); if (location.hash !== '#trailer') history.replaceState(null, '', '#trailer'); };
 $('film').onclick = open; $('shut').onclick = () => D.close(); D.addEventListener('close', () => { M.pause(); history.replaceState(null, '', location.pathname + location.search); if (back.isConnected) back.play().catch(() => {}); });
 M.addEventListener('ended', () => D.close()); if (location.hash === '#trailer') open();
 for (const [n, a] of [['still1', 'Infantry runs through ripe wheat'], ['still2', 'A tower block is hit'], ['still3', 'Napalm at dusk'], ['still4', 'A medic in the snow'], ['still5', 'The game itself: a base with its cards'], ['still6', 'A helicopter over the desert'], ['still7', 'A wall of fire in the desert'], ['still8', 'A trench line under attack'], ['still9', 'An anti-aircraft tank fires at dusk']]) { const l = document.createElement('a'), i = new Image(); l.href = `media/${n}.webp`; i.src = `media/${n}_s.webp`; i.alt = a; i.loading = 'lazy'; l.append(i); $('shots').append(l); }

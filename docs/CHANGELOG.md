@@ -2,6 +2,42 @@
 
 Newest version first. Battles saved with an older version open in every newer one.
 
+## 0.5.0 - 31 December 2026
+**Enter the war.** Everybody who plays shares one war map. The first season begins on 1 January 2027 at 00:00 UTC.
+- **One front for all.** 75 sectors, three armies, a new country on the first of every month. You choose a side and a sector and fight there against people; generals take the seats that stay free. Every victory moves the grip on that sector, and at zero it changes hands, for everybody. Three hot sectors a day count twice. Before a season begins, battles are practice and count for nobody.
+- **A name, an emblem, a rank.** Your browser makes you a key, and that is you: no account, no mail address, no password. Save it as a file and you are the same person on another computer. Sixteen ranks, points for everything that counts, a rating like in chess, tables of the season and of the seasons before. Four letters behind a name tell you from everybody who calls himself the same.
+- **Alliances.** Found one, ask to be taken in, invite, give rights away. Its letters stand before your name, and it has a hall of its own that nobody else can read.
+- **Friends and letters.** Write to somebody, make him a friend, mute him, block him, report him. What you write to one person can be read by nobody else, not even by the notice boards it goes through.
+- **Every battle is signed by the computers of all who were in it.** One side alone cannot report a victory. A battle counts from three minutes on and in full from eight, the same opponent brings less every time, and playing against yourself earns nothing. The whole reckoning is public: `node tools/referee.mjs` makes the same map out of the same battles on your own computer.
+- **It needs no server of ours.** A job on GitHub counts the battles four times a day and puts the map into the branch `world`. If it does not come, every page works the front out by itself.
+- **Up to forty people in one battle:** 10 against 10, 20 against 20, or four armies of ten, on maps up to 2.9 km wide, where every player has a camp of his own. Twenty against twenty wants a gaming PC.
+- **You can join a battle that is already running** and take over the army of a general. If you leave, a general takes it back. You get points for the time you were there, and no victory for the last two minutes of somebody else's.
+- **Roll call.** Every hall has one hour a day at which everybody comes who wants to fight against people. So nobody waits alone.
+- **Maps from other players.** Publish a map from the editor, and everybody finds it on the page MAPS and can play it.
+- **Giving up together.** When a battle is lost your side can vote. Of two, three or four people a single no is enough to fight on.
+- **Give up means give up.** When the last person of a side presses it, the battle is over. Until now the generals beside him fought on while his men stood still.
+- **To defend pays.** A won defence gives a sector back as much grip as a won attack takes.
+- **You can write during a battle.** Until now nobody could: the game took every letter for a key of its own and threw it away. What people write stands out from the talk of the soldiers, is heard, and stays in the log.
+- **Call somebody into your battle.** A button on his card asks him, he answers yes or no, and yes brings him straight into the lobby, on the side you chose.
+- **Every side wears the colour of its army:** blue West, orange East, green Rebels, on the map, the bars, the flags and the men. Until now your own side was blue whatever it was.
+- **Nobody is stranded.** Whoever has lost his last base and his last digger could only watch. Now his army sends a digger and the price of a forward base, once in five minutes.
+- **It says who is being waited for** when a battle stands still: your own computer, the one of the host, or the server.
+- **A computer whose clock is wrong** plays along. Boards refuse messages from the future, so whoever had a clock that was a quarter of an hour fast was alone in the hall and did not know why. The page now asks its own web server for the time.
+- **Eight ready-made battlefields for large battles**, 2.3 and 2.9 km wide: Iron Winter, Amber Country, Wide Harvest, Palm River, Thirteen Bells, Long Winter, High Summer and Kingdom of Sand.
+- One line for every loss instead of three, and the log no longer jumps while you read. RETREAT pressed twice sends your men to the nearest base, with the button too.
+- **The list of games is there at once** when you come back to it. Whoever had left the multiplayer pages for a minute stood before an empty list, up to a minute and a half for open games and eight minutes for running ones, and codes of private games found nothing. It was in every version since 0.4.0. START is no longer swallowed either while a page is still clearing away the battle before.
+- **Large battles take a fraction of the processor.** 2,400 men, 500 vehicles and 760 buildings after twenty minutes: 15 milliseconds a step instead of 37 in 0.4.
+- **A mistake in one man, tank or house costs only that one** and no longer the whole battle.
+- The page stays awake while a battlefield is being made: ground and ways are worked out beside it.
+- **The web page holds out against a rush.** Its pictures and sounds come from jsDelivr, a free network for open source without a limit, and one by one from our own page when it does not answer. The films on the first page are half as large.
+- **Whoever opens the page on a telephone** gets a card first, before 60 MB are fetched: the war needs a mouse and a keyboard, here is the link for your computer. An invitation stays in that link.
+- The web page tells the browser to run nothing but the scripts of the game. Whatever somebody might smuggle into a name stays dead.
+- A saved battle from somebody else can no longer ask for more memory than it has content.
+- A shell that hits a house throws plaster, brick and tiles out of the wall, and the dust slides down it. Autocannons and tank guns have clouds of their own.
+- The handbook has a chapter on the war online, with drawings.
+- An order to many squads at once was swallowed now and then, when a wounded man lay beside a comrade who had his hands full.
+- New tests: the whole circle from ENTER THE WAR to the front that has moved, with two real browsers (`tools/test/wargame.mjs`), a season with people who cheat (`world_attack`), a referee who stays away for weeks (`world_absent`), the same battle in three JavaScript engines (`engines`), the page in Firefox and in Safari's engine (`browsers`).
+
 ## 0.4.5 - 31 December 2026
 - **Security: nobody can take a lobby or a battle away from its people any more.** When a host goes, the game moves to the page of another player, and a notice says where it is now. That notice was believed whoever had written it, so a changed game could write one for a battle it had nothing to do with, and everybody in it lost his line. Now only somebody who is in the game can say so, and only when no more than half of the others still reach their host. It was in every version with public lobbies.
 - **Security: the check of saved battles in 0.4.4 could be got round** by spelling a name in another way. Then a battle from a stranger could change what all parts of the page have in common. The names are looked at after reading now, however they are spelled.

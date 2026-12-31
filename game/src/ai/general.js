@@ -16,15 +16,16 @@ import { FIRE } from './fire.js';
 import { AIDES } from './aides.js';
 import { ROADS } from './roads.js';
 import { TEAM } from './team.js';
-const own = { strict: false }, LISTS = new WeakMap(); // LISTS: world -> lists of the player who is thinking right now; not part of the state, and gone with its battle
+import { today, army } from './today.js';
+const own = { strict: false };
 
 export class General {
   constructor(w, i, opt = {}) {
     const P = w.players[i]; this.isGeneral = true; this.p = i; this.team = P.team; this.side = P.faction; this.level = clamp(Math.round(opt.level ?? 100), 25, 400); this.seed = (opt.seed ?? w.opt?.seed ?? 1) | 0; this.rng = new Rng(this.seed * 7349 + i * 977 + 5);
     const s = ALIAS[opt.style] || opt.style; this.style = s === 'random' ? this.rng.pick(STYLE_IDS) : STYLES[s] ? s : 'gambit'; this.K = { ...STYLES[this.style] }; for (const k in this.K) if (typeof this.K[k] === 'number' && !['pair', 'hush', 'fake'].includes(k)) this.K[k] *= this.rng.range(.92, 1.08); this.S = skill(this.level); // no two battles with the same man are quite the same
     this.G = opt.land || survey(w); const N = this.G.n * this.G.n; this.risk = [new Float32Array(N), new Float32Array(N), new Float32Array(N)]; this.loss = new Float32Array(N); this.mem = new Map(); this.intel = {};
-    this.u = new Map(); this.F = new Map(); this.nf = 1; this.q = []; this.tok = 4 + this.S.q * 6; this.gap = 0; this.pend = []; this.plans = []; this.log = []; this.errs = 0; this.err = ''; this.sent = 0; this.tally = { att: 0, won: 0, back: 0, storm: 0 }; this.now = w.tick; this.born = w.tick; this.bare = 0;
-    const st = w.map.starts, me = st[this.team] || st[0]; this.home = [me.x, me.y]; this.foes = st.map((s, k) => k === this.team || !w.teams[k] ? null : { t: k, x: s.x, y: s.y, ex: s.ex, ey: s.ey }).filter(Boolean); this.war0(w); this.base0(w); this.works0(w); this.fire0(w); this.road0(); this.team0();
+    this.u = new Map(); this.F = new Map(); this.nf = 1; this.q = []; this.tok = 4 + this.S.q * 6; this.gap = 0; this.pend = []; this.plans = []; this.log = []; this.errs = 0; this.err = ''; this.sent = 0; this.tally = { att: 0, won: 0, back: 0, storm: 0 }; this.now = w.tick; this.born = w.tick; this.bare = 0; this.zone = this.spare = this.tide = this.weak = this.mob = this.few = this.axis0 = this.awayOf = undefined; /* what he gets later: see Soldier */
+    const st = w.map.starts, me = st[this.team] || st[0], C = w.eco?.camps, h = C?.[this.team] && w.str.find(s => s.pl === i && s.kind === 'hq' && !s.gone); this.home = h ? [h.x, h.y] : [me.x, me.y]; this.foes = []; st.forEach((s, k) => { if (k !== this.team && w.teams[k]) for (const c of C?.[k] || [s]) this.foes.push({ t: k, x: c.x, y: c.y, ex: c.ex, ey: c.ey }); }); /* a side of many people starts from several camps (sim/camps.js): everybody knows where they lie */ this.war0(w); this.base0(w); this.works0(w); this.fire0(w); this.road0(); this.team0();
   }
   // --- once a tick ---------------------------------------------------------------------------------------------------
   think(w) {
@@ -36,8 +37,11 @@ export class General {
   }
   // Own squads, vehicles, structures (references, valid for this tick only)
   own(w) {
-    let o = LISTS.get(w); if (!o) LISTS.set(w, o = { t: -1, p: -1, S: [], V: [], B: [] }); if (o.t === w.tick && o.p === this.p) return o; o.t = w.tick; o.p = this.p; o.S = w.squads.filter(q => q.pl === this.p && !q.gone && !q.veh && q.men.length); o.V = w.veh.filter(v => v.pl === this.p && !v.dead); o.B = w.str.filter(s => s.pl === this.p && !s.gone && !s.def.line && !s.def.flat); return o;
+    const D = today(w), L = D.own ||= []; return L[this.p] ||= { S: D.S[this.p], V: D.V[this.p], B: D.B[this.p] };
   }
+  // The sides against him that are still there, each with the camps it started from: one, or several when it has many people
+  rivals(w) { const D = today(w), L = D.rivals ||= []; if (L[this.p]) return L[this.p]; const M = new Map(); for (const f of this.foes) if (!w.teams[f.t].out) { const C = M.get(f.t); if (C) C.push(f); else M.set(f.t, [f]); } return L[this.p] = [...M.values()]; }
+  camp(C, x, y) { let b = C[0]; if (C.length > 1) for (const f of C) if (len(f.x - x, f.y - y) < len(b.x - x, b.y - y)) b = f; return b; }
   unit(w, id) { const o = w.byId.get(id); return o && !o.gone && !o.dead && o.pl === this.p ? o : null; }
   // Notes about every own unit; whoever is missing men has bled here
   census(w) {
@@ -45,11 +49,11 @@ export class General {
     for (const u of U.values()) if (u.t !== t) { this.bleed(u.x, u.y, u.v ? 5 : Math.max(1, u.n)); const F = this.F.get(u.f); if (F) F.lost += u.v ? 1 : u.n; this.fallen(w, u); U.delete(u.id); }
   }
   note(w, o, n, n0, v) {
-    const t = w.tick; let u = this.u.get(o.id); if (!u) { this.u.set(o.id, u = { id: o.id, k: v ? o.kind : o.kind, c: v ? o.def.cls2 : 'inf', v, n, n0, x: o.x, y: o.y, t0: t, t, f: 0, job: '', hurtT: -9999, hurt: 0, busy: 0, px: o.x, py: o.y, pt: -9999, post: null, still: t }); this.arrived(w, o, u); }
+    const t = w.tick; let u = this.u.get(o.id); if (!u) { this.u.set(o.id, u = { id: o.id, k: v ? o.kind : o.kind, c: v ? o.def.cls2 : 'inf', v, n, n0, x: o.x, y: o.y, t0: t, t, f: 0, job: '', hurtT: -9999, hurt: 0, busy: 0, px: o.x, py: o.y, pt: -9999, post: null, still: t, o: undefined, sT: undefined, careT: undefined, pb: undefined, pi: undefined, holdT: undefined, site: undefined, siteT: undefined, leg: undefined, site0: undefined, fireT: undefined, shot: undefined, aidT: undefined, inT: undefined, jobT: undefined, healT: undefined, healO: undefined, tgt: undefined, bus: undefined, road: undefined, roadT: undefined, spot: undefined, skip: undefined, pullT: undefined, lead: undefined, leadT: undefined, flee: undefined, eye: undefined, eyeT: undefined, sx: undefined, sy: undefined, stk: undefined, moved: undefined, lase: undefined, fire: undefined, careO: undefined, careK: undefined }); this.arrived(w, o, u); }
     if (n < u.n - (v ? .02 : 0)) { const d = v ? (u.n - n) * 6 : u.n - n; this.bleed(o.x, o.y, d); if (v && o.run) this.ambushed(w, o.x, o.y); u.hurt = u.hurt * (t - u.hurtT < 400 ? 1 : 0) + d; u.hurtT = t; const F = this.F.get(u.f); if (F) F.lost += d; } if (t - u.hurtT > 600) u.hurt = 0; if (len(o.x - u.x, o.y - u.y) > 1.5) u.still = t; u.n = n; if (n > u.n0 || !v) u.n0 = Math.max(n0, n); u.x = o.x; u.y = o.y; u.t = t;
   }
   // What the game tells this player: refusals, new units
-  news(w) { for (const e of w.ev) if (e.t === 'note' && e.pl === this.p) this.refused(w, e); else if (e.t === 'vdead' && e.by) this.caught(w, e); else if (e.t === 'ping' && e.team === this.team && e.pl !== this.p) this.heard(w, e); else if (e.t === 'siren') this.siren = { t: w.tick, x: e.x, y: e.y, team: e.team, T: e.T || 20 }; }
+  news(w) { for (const e of today(w).news) if (e.t === 'note' && e.pl === this.p) this.refused(w, e); else if (e.t === 'vdead' && e.by) this.caught(w, e); else if (e.t === 'ping' && e.team === this.team && e.pl !== this.p) this.heard(w, e); else if (e.t === 'siren') this.siren = { t: w.tick, x: e.x, y: e.y, team: e.team, T: e.T || 20 }; }
 
   // --- giving orders -------------------------------------------------------------------------------------------------
   // One order (or a chain with q: 1) for units; replaces what is still waiting for the same units
@@ -77,7 +81,7 @@ export class General {
     const beaten = this.bare && t - this.bare > 7200 && str < foe * .5 && T.tickets < top * .85; // six minutes without a single flag and not half as strong as what he has seen
     const weak = w.rules.mode === 'conquest' && t > 16800 && T.tickets < top * .56 && T.flags * 3 <= w.game.flags.length && str < foe * .6; this.weak = weak ? (this.weak || 0) + 1 : 0; // two minutes in a row far behind in everything: a won game need not be played to the last ticket
     // Hopelessly outnumbered: three times his men seen lately (they never all stand in front of him at the same time, so the most he saw fades slowly) or reckoned up from flags and losses, and the others hold all flags or all but one. Ninety seconds in a row, and not before minute 15: the winner wants to see his victory
-    let eyes = 0; for (const m of this.mem.values()) if (!m.gone) eyes += m.c === 'inf' ? (m.e || m.n) * this.trust(w, m) : m.c === 'str' ? 0 : 3 * this.trust(w, m); eyes /= Math.max(1, w.players.filter(P => P.team !== this.team && !w.teams[P.team].out).length); this.mob = Math.max(eyes, (this.mob || 0) * .985); const many = this.reckon(w), mine = w.army(this.p);
+    let eyes = 0; for (const m of this.mem.values()) if (!m.gone) eyes += m.c === 'inf' ? (m.e || m.n) * this.trust(w, m) : m.c === 'str' ? 0 : 3 * this.trust(w, m); eyes /= Math.max(1, w.players.filter(P => P.team !== this.team && !w.teams[P.team].out).length); this.mob = Math.max(eyes, (this.mob || 0) * .985); const many = this.reckon(w), mine = army(w, this.p);
     const theirs = w.teams.reduce((a, o) => Math.max(a, o.i !== this.team && !o.out ? o.flags : 0), 0), few = w.rules.mode === 'conquest' && t > last && T.tickets < top && theirs >= w.game.flags.length - 1 && T.flags <= 1 && (Math.max(4, mine) * 3 <= this.mob || Math.max(8, mine + Math.min(w.players[this.p].men, w.players[this.p].supply / 30)) * 3 <= many); this.few = few ? (this.few || 0) + 1 : 0;
     if (low || lost || crush || dry || beaten) this.doom = (this.doom || 0) + 1; else this.doom = 0; if (this.doom >= (dry ? 16 : 7) || this.weak >= 24 || this.few >= 18) { this.gone = 1; this.plan(w, 'giveup', [this.home]); this.pend.push({ p: this.p, c: 'giveup' }); }
   }

@@ -1,6 +1,7 @@
 // Driving: from a route of the pathfinder to a smooth line on the right side of the road, following it, turning, stopping, crushing, men in the way.
 // Methods are mixed into class Vehicles (this.w = world). Who gives way to whom is decided in traffic.js, bridges in decks.js.
 //   v.goal {x, y, dir, hard, rev}  where it drives to      v.path flat list [x, y, ...] of the way (v.pi = next entry), v.way the same with everything the follower needs (tn = side to which it turns the long way round)
+import { NEAR } from '../near.js';
 import { clamp, sin, cos, atan2, sqrt, len, wrap, PI } from '../gmath.js';
 import { SURF, surfId } from '../surf.js';
 import { STATICS } from '../statics.js';
@@ -166,7 +167,7 @@ export const DRIVE = {
   crush(v) {
     const w = this.w, g = w.grid, trk = v.nk === TRK, [hx, hy] = v.box, c = v.c, s = v.s, f = v.spd < 0 ? -1 : 1, n = Math.ceil(hy * 2 / .55); for (const u of [hx - .1, hx - .7, -hx + .3]) for (let i = 0; i <= n; i++) {
       const b = -hy + .1 + (hy * 2 - .2) * i / n, q = g.idx(v.x + c * u * f - s * b, v.y + s * u * f + c * b); if (q < 0) continue; const o = g.obj[q]; if (o < 0 || !g.alive[o]) continue; const st = w.map.statics, k = STATICS[st.k[o]]; if (k.crush < (trk ? 1 : 2)) continue; g.killStatic(o, 'crush', c * f, s * f); if (k.cls === 'tree' && k.h > 5 || k.cls === 'prop' && k.hp > 90 || k.den > .9 && k.cls === 'line') v.spd *= .6; else if (k.cls !== 'bush') v.spd *= .86; w.ev.push({ t: 'crush', id: v.id, x: st.x[o], y: st.y[o], k: k.id }); }
-    if (trk && (w.tick + v.id) % 4 === 0) { const x = v.x + c * f * (hx - .5), y = v.y + s * f * (hx - .5); for (const o of w.str) if (!o.gone && (o.kind === 'wire' || o.kind === 'sandbags') && (o.team !== v.team || o.built >= 1 && !v.def.dig) /* what the own side is still laying is not run over, and its diggers spare the finished ones too */ && Math.abs(o.x - x) < 5 && Math.abs(o.y - y) < 5 && o.dist(x, y) < hy) { w.build.damage(o, (o.hp || 100) + 50, w.src(v), x, y); w.ev.push({ t: 'crush', id: v.id, x: o.x, y: o.y, k: o.kind }); if (o.kind === 'sandbags') v.spd *= .6; } }
+    if (trk && (w.tick + v.id) % 4 === 0) { const x = v.x + c * f * (hx - .5), y = v.y + s * f * (hx - .5); const B = w[NEAR].buildings(); for (let i = 0; i < B.n; i++) { if (Math.abs(B.X[i] - x) > 5 || Math.abs(B.Y[i] - y) > 5) continue; const o = B.L[i]; if (!o.gone && (o.kind === 'wire' || o.kind === 'sandbags') && (o.team !== v.team || o.built >= 1 && !v.def.dig) /* what the own side is still laying is not run over, and its diggers spare the finished ones too */ && Math.abs(o.x - x) < 5 && Math.abs(o.y - y) < 5 && o.dist(x, y) < hy) { w.build.damage(o, (o.hp || 100) + 50, w.src(v), x, y); w.ev.push({ t: 'crush', id: v.id, x: o.x, y: o.y, k: o.kind }); if (o.kind === 'sandbags') v.spd *= .6; } } }
   },
   // Men near a hull: those in front jump aside and the vehicle slows down for them, those inside the outline are pushed out. Own men are never hurt.
   people(v) {

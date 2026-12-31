@@ -4,16 +4,14 @@
 const OWN = '', NAMED = new URLSearchParams(globalThis.location?.search || '').get('world') || OWN;
 export const WORLD = /^[a-z0-9]{1,12}$/.test(NAMED) ? NAMED : '', TAG = 'openfilade' + (WORLD && '-' + WORLD), RULES = 1;
 export const KIND = {
-  here: 26320, line: 26321, word: 26322, frame: 26323, find: 26325, // I am here | a line of talk in a hall | for one person, sealed | the same for the orders of a battle | looking for a quick match. 26324 is taken: the form in which a battle is signed (src/world/result.js), it never comes here
-  lobby: 36320, profile: 36321, alliance: 36322, map: 36323, result: 4720, report: 4721, letter: 4722, motion: 4723,
+  here: 26320, line: 26321, word: 26322, frame: 26323, find: 26325, // I am here | a line of talk in a hall | for one person, sealed | the same for the orders of a battle | looking for a quick match. 26324 is taken: the form in which a battle is signed (src/world/witness.js), it never comes here
+  lobby: 36320, profile: 36321, alliance: 36322, map: 36323, talk: 36324, result: 4720, report: 4721, letter: 4722, motion: 4723,
 };
 export const NAME = new Map(Object.entries(KIND).map(([k, v]) => [v, k])), KEPT = k => KIND[k] < 20000 || KIND[k] >= 30000;
 // Letters of the content. What two browsers have to tell each other before they have a line (word) is a good deal longer than a line of talk
-export const SIZE = { here: 1024, line: 1024, word: 5600, frame: 16000, find: 1024, lobby: 6000, profile: 8000, alliance: 12000, map: 60000, result: 15600, report: 2000, letter: 4000, motion: 2000 };
-// Work in a message (keys.js, bits): who wants to flood the hall has to pay for every line
-export const WORK = { line: 14 };
-// How much one person may say: so many at once, and so many a second after that
-export const PACE = { here: [6, .2], line: [4, .5], word: [24, 1.5], frame: [90, 12], find: [6, .25], lobby: [12, .5] };
+export const SIZE = { here: 1024, line: 1024, word: 5600, frame: 16000, find: 1024, lobby: 6000, profile: 8000, alliance: 12000, map: 60000, talk: 9600, result: 15600, report: 2000, letter: 4000, motion: 2000 };
+// How many frames may come over the boards from somebody who has called this page and is not let in yet: so many at once, and so many a second after that. How much of everything else a person may say, and how much work has to be in it, is written in src/world/gate.js
+export const FRAMES = [90, 12];
 // Parts of the world. Every one has halls of its own: eu-1, eu-2 ...
 export const REGIONS = ['eu', 'na-e', 'na-w', 'sa', 'as', 'oc'], inWorld = r => (WORLD && WORLD + '.') + r;
 // Guessed from the time zone: Europe with Africa and the near East, North America east and west, South America, Asia, Oceania. off = hours before UTC

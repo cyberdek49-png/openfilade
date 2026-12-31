@@ -23,7 +23,8 @@
 //   game.under, game.setUnder(v)   view of the tunnels: shows the SURFACE button and the dig counter
 // THE PARTS, each with update(now) and, where needed, tick(ev): topbar.js (buttons, unit tiles, tickets, front, supply), minimap.js, cards.js (tabs, build cards, queue), selection.js (cards of what is selected), orderbar.js (orders, drills, trench tools, drone),
 // feed.js (messages, alerts, radio, chat, hints, toast), watch.js (spectators: comparison of the sides, whose eyes), modebar.js (morale, waves, missile silo, reserve), sandbox.js (put units down, switch the computer off, change sides), lesson.js (tutorial: plate with the step, marks, next lesson), scoreboard.js (players), tooltip.js.
-import { installStyle, addCss, uiFactor, onScale, pcol, SIDE, COL } from './style.js';
+import { installStyle, addCss, uiFactor, onScale, pcol, shade, crowded, deep, COL } from './style.js';
+import { byArmy, sideHex } from '../render/warmap.js';
 import { el, cls, show, sty, txt, esc } from './dom.js';
 import { t, has } from './text.js';
 import { nameOf } from '../sim/data/names.js';
@@ -38,6 +39,8 @@ import { SelectionPanel } from './selection.js';
 import { OrderBar } from './orderbar.js';
 import { Feed } from './feed.js';
 import { ScoreBoard } from './scoreboard.js';
+import { Ballot } from './ballot.js';
+import { Relief } from './relief.js';
 import { DronePanel } from './dronepanel.js';
 import { ModeBar } from './modebar.js';
 import { SandBox } from './sandbox.js';
@@ -62,7 +65,7 @@ const CSS = `
 .h-noright .h-right{display:none!important}
 .h-bare>:not(.fps){display:none!important}.fps{position:absolute;left:1.5rem;top:.95rem;font-size:1.25rem;font-weight:600;letter-spacing:.06em;color:#e9e9e5;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none;z-index:2}.hud:not(.h-bare)>.fps{left:auto;right:.9rem;top:auto;bottom:.2rem;font-size:var(--t3);opacity:.75}
 /* snow and sand are bright: denser glass, so that the grey labels stay readable */.h-light .of-pan{background:rgba(14,13,11,.77)}
-/* far out the ground is a paper map (h-paper): all glass becomes nearly solid, else its small letters fade into the light paper */.h-paper{--pan:rgba(14,13,11,.92);--pan2:rgba(11,10,9,.93);--btn:rgba(18,17,15,.92)}.h-paper.h-paper :is(.of-pan,.sp.sv,.pill,.chip,.ob-s,.sp-hd,.tr-i,.tb-btns .of-btn):not(.on,.dr){background:rgba(14,13,11,.92)!important}.h-paper.h-paper .of-pan2{background:var(--pan2)}.h-paper .sv-l span:not(.on){color:#9a9ca1}.h-paper .sv-h .cap{color:#babcc0}.h-paper.h-paper :is(.fdl,.cap-r){background:linear-gradient(90deg,rgba(9,9,8,.93) 82%,rgba(9,9,8,0))!important}
+/* far out the ground is a paper map (h-paper): all glass becomes nearly solid, else its small letters fade into the light paper */.h-paper{--pan:rgba(14,13,11,.92);--pan2:rgba(11,10,9,.93);--btn:rgba(18,17,15,.92)}.h-paper.h-paper :is(.of-pan,.sp.sv,.pill,.chip,.ob-s,.sp-hd,.tr-i,.tb-btns .of-btn):not(.on,.dr){background:rgba(14,13,11,.92)!important}.h-paper.h-paper .of-pan2{background:var(--pan2)}.h-paper .sv-l span:not(.on){color:#9a9ca1}.h-paper .sv-h .cap{color:#babcc0}.h-paper.h-paper :is(.chip,.tb-btns .of-btn).on{background:linear-gradient(var(--actbg),var(--actbg)),rgba(14,13,11,.92)!important}.h-paper .tre.dr{background:rgba(14,13,11,.9)}.h-paper .tre.dr button:not(.on),.h-paper .tre.dr .tr-t{opacity:.86}.h-paper :is(.shn,.fps){background:rgba(14,13,11,.86);border-radius:.3rem;box-shadow:0 0 0 .3rem rgba(14,13,11,.86)}.h-paper.h-paper :is(.fdl,.cap-r){background:linear-gradient(90deg,rgba(9,9,8,.93) 82%,rgba(9,9,8,0))!important}
 .h-lean .rs,.h-lean .tbs{display:none!important}.h-lean .mm{margin-top:1.3rem}
 .h-fpv.h-rec .h-left{top:10.8rem}.h-fpv .hp-b,.h-fpv .h-left>:not(.fd),.h-fpv .h-right,.h-fpv .h-bottom,.h-fpv .h-top>:not(.al):not(.slw),.h-fpv>.hd,.h-fpv>.rv{display:none!important}
 .hud .pill{display:flex;align-items:center;gap:.9rem;height:2.78rem;padding:0 1.15rem;font-size:max(1.1rem,9.6px);font-weight:600;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:#dcdcd8;background:rgba(12,12,11,.8);border-radius:var(--r)}
@@ -81,7 +84,7 @@ export class Hud {
     // the signs over the units (overlay.js) are pictures that need a moment to load: all are asked for now, so that no unit stands without its sign in the first seconds
     for (const k of [...Object.keys(SQUADS), ...Object.keys(VEHICLES), ...Object.keys(STRUCTURES)]) for (const c of ['#f5f3ee', '#ffffff']) iconImage(k, c, 192).catch(() => {});
     // order of creation = order inside the regions
-    this.feed = new Feed(this); this.topbar = new TopBar(this); this.feed.place(); this.map = new MiniMap(this); this.watch = new Watch(this); this.cards = new Cards(this); this.modebar = new ModeBar(this); this.sand = new SandBox(this); this.lesson = new Lesson(this); this.sel = new SelectionPanel(this); this.order = new OrderBar(this); this.board = new ScoreBoard(this); this.drones = new DronePanel(this); R.append(this.tips.box); sty(R, '--side', SIDE[this.faction]); this.parts = [this.topbar, this.sand, this.lesson, this.modebar, this.map, this.watch, this.cards, this.sel, this.order, this.feed, this.board, this.drones];
+    this.feed = new Feed(this); this.topbar = new TopBar(this); this.feed.place(); this.map = new MiniMap(this); this.watch = new Watch(this); this.cards = new Cards(this); this.modebar = new ModeBar(this); this.sand = new SandBox(this); this.lesson = new Lesson(this); this.sel = new SelectionPanel(this); this.order = new OrderBar(this); this.board = new ScoreBoard(this); this.ballot = new Ballot(this); this.relief = new Relief(this); this.drones = new DronePanel(this); R.append(this.tips.box); sty(R, '--side', 'var(--own)'); this.parts = [this.topbar, this.sand, this.lesson, this.modebar, this.map, this.watch, this.cards, this.sel, this.order, this.feed, this.board, this.ballot, this.relief, this.drones];
     this.vis = true; this.hints = game.settings?.get?.('hints') !== false; if (game.settings?.on) this.off.push(game.settings.on('hints', v => { this.hints = v !== false; }) || (() => {})); this.layout();
   }
   // --- what the parts ask for ------------------------------------------------------------------------------------------
@@ -131,14 +134,15 @@ export class Hud {
   cap(id) { const k = this.key$(id); return k ? `<span class="key">${k}</span>` : ''; }
   // Words of the rules: { key, v } -> own text with [keyId] turned into a key cap. A key that the table does not know falls back to the plain English text of the rules
   words(H) { if (!H?.key) return esc(H?.text || ''); const v = {}; for (const k in H.v || {}) v[k] = esc(String(H.v[k] ?? '')); return has(H.key) ? t(H.key, v).replace(/\[(\w+)\]/g, (_, k) => this.cap(k) || k) : esc(H.text || ''); }
-  // Colours: own side blue, enemies red; with more than one enemy team each has the colour of its first player. For a spectator the two sides have the colours of their armies, as on the battlefield (blue and red when both are the same army or a palette for colour blindness is on)
-  teamHex(i) { const w = this.w, T = w.teams, first = k => w.players[T[k].players[0]]; if (i < 0) return COL.neut; if (T.length > 2 && (this.spec || i !== this.team)) return pcol(first(i).color); if (this.spec && this.palette === 'normal' && first(0).faction !== first(1)?.faction) return SIDE[first(i).faction]; return i === this.team ? COL.own : COL.foe; }
+  // The colour of a side, the same one as on the battlefield and on the maps (sideHex)
+  teamHex(i) { return i < 0 || !this.w.teams[i] ? COL.neut : sideHex(this.game, i); }
   teamColor(i) { return i < 0 ? 'var(--neut)' : i === this.team ? 'var(--own)' : this.w.teams.length > 2 ? this.teamHex(i) : 'var(--foe)'; }
   // The variables of the two sides on the root, so that every bar and flag follows
-  tints() { const R = this.root.style; if (this.spec) { const a = this.teamHex(0), b = this.w.teams[1] ? this.teamHex(1) : COL.foe; for (const [k, v] of [['own', a], ['foe', b]]) { R.setProperty('--' + k, v); R.setProperty('--' + k + '2', `color-mix(in srgb,${v} 58%,#000)`); } R.setProperty('--side', a); } else { for (const k of ['own', 'own2', 'foe', 'foe2']) R.removeProperty('--' + k); R.setProperty('--side', this.palette === 'normal' ? SIDE[this.faction] || SIDE.west : 'var(--own)'); /* a palette for colour blindness replaces the colour of the army too */ } }
+  tints() { const R = this.root.style, i = this.spec ? 0 : this.team; if (this.spec || byArmy(this.game)) { const a = this.teamHex(i), b = this.w.teams[1] ? this.teamHex(i ? 0 : 1) : COL.foe; for (const [k, v] of [['own', a], ['foe', b]]) { R.setProperty('--' + k, v); R.setProperty('--' + k + '2', deep(v)); } } else for (const k of ['own', 'own2', 'foe', 'foe2']) R.removeProperty('--' + k); R.setProperty('--side', 'var(--own)'); }
   // Name of a side for somebody who belongs to none: the army, or blue and red when both have the same one; with more than two sides the player
   sideName(i) { const w = this.w, T = w.teams, P = T[i] && w.players[T[i].players[0]]; if (!P) return t('flag.nobody'); if (T.length > 2) return P.name; const f = T.map(q => w.players[q.players[0]].faction); return f[0] !== f[1] ? t('side.' + P.faction) : t(i ? 'hud.red' : 'hud.blue'); }
-  playerColor(P) { const T = this.w.teams; return T[P.team].players.length < 2 && (P.team === this.team || this.spec && T.length < 3) ? this.teamColor(P.team) : pcol(P.color); }
+  // In a crowd everybody wears a shade of what his side looks like to the viewer; else the colour he chose, and who chose the viewer's own blue gets the one the viewer chose
+  playerColor(P) { const w = this.w, T = w.teams, me = this.spec ? null : w.players[this.me], c = pcol(P.color); if (crowded(T)) return P === me ? this.teamHex(P.team) : shade(this.teamHex(P.team), T[P.team].players.indexOf(P.i), !this.spec && P.team === this.team); if (me && P.team !== this.team && T.length > 2 && c === COL.own) return pcol(me.color); return T[P.team].players.length < 2 && (P.team === this.team || T.length < 3) ? this.teamColor(P.team) : pcol(P.color); }
   fullName(s) { let n = this.names.get(s.id); if (!n) this.names.set(s.id, n = nameOf(s.side || this.w.players[s.pl]?.faction || this.faction, s.nm)); return n; } // [first, last]
   nameOf(s) { return this.fullName(s)[1]; }
 
@@ -158,10 +162,12 @@ export class Hud {
   // --- calls from outside ------------------------------------------------------------------------------------------------
   toast(text, kind) { this.feed.toast(text, kind); }
   alert(o) { this.feed.alert(o); }
-  tick(ev) { if (this.w.over && this.watching && !this.shown) { this.shown = 1; const g = this.game; if (g.team !== undefined) g.team = this.P ? this.P.team : -1; } for (const p of this.parts) this.safe(p, 'tick', ev); } // the result belongs to the side of the player, not to the side a spectator looked at last
+  tick(ev) { if (this.w.tick === 2700) this.safe(this, 'signs'); if (this.w.over && this.watching && !this.shown) { this.shown = 1; const g = this.game; if (g.team !== undefined) g.team = this.P ? this.P.team : -1; } for (const p of this.parts) this.safe(p, 'tick', ev); } // the result belongs to the side of the player, not to the side a spectator looked at last
   // A fault in one part of the HUD must not stop the battle: it is reported once, the other parts go on
+  // a battle of the online world that will count for nothing, because somebody's game signs nothing: said once, after two minutes and a quarter: everybody signs every full minute, so one lost message is no reason to frighten anybody
+  signs() { const s = this.game?.shell?.unsigned?.(); if (s) this.feed.line({ icon: 'warn', text: s, kind: 'amb', sec: 14, key: 'signs' }); }
   safe(p, f, ...a) { if (p[f]) try { p[f](...a); } catch (e) { const k = this.parts.indexOf(p) + f + e?.message; if (!this.broken.has(k)) { this.broken.add(k); console.error(`HUD part ${this.parts.indexOf(p)}, ${f}():`, e); } } }
-  update(dt) { const now = this.now = performance.now() / 1000; this.count(now); if (!this.w || !this.vis) return; this.covers(now); const tn = this.spec + this.palette + this.faction; if (tn !== this.tn) { this.tn = tn; this.tints(); this.map.ly.tKey = ''; } const fpv = this.game.mode?.k === 'fpv' || !!this.game.mode?.eye /* the lens of a scope or a gun sight */; cls(this.root, 'h-fpv', fpv); cls(this.root, 'h-rec', fpv && this.game.mode.kd === 'recon'); cls(this.root, 'h-paper', (this.game.ghosts?.far || 0) > .3); for (const p of this.parts) this.safe(p, 'update', now, dt); this.tips.brief = this.hints === false; this.tips.update(dt); }
+  update(dt) { const now = this.now = performance.now() / 1000; this.count(now); if (!this.w || !this.vis) return; this.covers(now); const tn = this.spec + this.palette + this.faction + this.team; if (tn !== this.tn) { this.tn = tn; this.tints(); this.map.ly.tKey = ''; } const fpv = this.game.mode?.k === 'fpv' || !!this.game.mode?.eye /* the lens of a scope or a gun sight */; cls(this.root, 'h-fpv', fpv); cls(this.root, 'h-rec', fpv && this.game.mode.kd === 'recon'); cls(this.root, 'h-paper', (this.game.ghosts?.far || 0) > .3); for (const p of this.parts) this.safe(p, 'update', now, dt); this.tips.brief = this.hints === false; this.tips.update(dt); }
   action(id) {
     if (this.watching && /^tab|^wheel/.test(id)) return id === 'wheel' ? true : this.watch.pick(+id[3] - 2);
     switch (id) {

@@ -1,6 +1,6 @@
 // Buildings as cells: walls with openings, floors, stairs, collapse. Soldiers inside use straight lines between cells.
 import { CELL, STOREY, OPEN, P_NONE, P_WALL, P_WIN, P_DOOR, P_BIGWIN, P_GATE, P_PART, P_PDOOR, P_RAIL, D_OK, D_HOLED, D_BREACH, D_GONE, C_OK, C_HURT, C_DOWN } from './bconst.js';
-import { clamp, sin, cos, atan2, sqrt, PI } from './gmath.js';
+import { clamp, sin, cos, atan2, sqrt, PI, square } from './gmath.js';
 import { F_BLD, F_INF, F_VEH, F_WHL } from './grid.js';
 
 const TOUGH = { block5: 2.2, block9: 2.4, block_tower: 2.4, office: 1.8, factory_hall: 1.7, warehouse: 1.3, church: 1.8, town_hall: 1.6, village_school: 1.5, shed: .35, barn: .6, dacha: .7, garage_row: .9 };
@@ -68,7 +68,7 @@ export class Building {
     for (let s = 0; s < ns; s++) { const dh = h - (s + .5) * STOREY; if (Math.abs(dh) > r + 3) continue; for (let j = 0; j < cd; j++) for (let i = 0; i <= cw; i++) hitP(plan.wu, this.dwu, i + (cw + 1) * (j + cd * s), i * CELL - u, (j + .5) * CELL - v, dh * .8); for (let j = 0; j <= cd; j++) for (let i = 0; i < cw; i++) hitP(plan.wv, this.dwv, i + cw * (j + (cd + 1) * s), (i + .5) * CELL - u, j * CELL - v, dh * .8);
       for (let j = 0; j < cd; j++) for (let i = 0; i < cw; i++) { const c = i + cw * (j + cd * s); if (!plan.room[c] || this.dc[c] === C_DOWN || col[i + cw * j]) continue; const du = Math.max(0, Math.abs((i + .5) * CELL - u) - 1.4), dv = Math.max(0, Math.abs((j + .5) * CELL - v) - 1.4), d = sqrt(du * du + dv * dv + dh * dh * .7); if (d > r) continue; this.hp[c] -= pw * (1 - d / (r + .01)) * (.8 + rnd() * .4); if (this.hp[c] <= 0) { lost.push([i, j, s]); col[i + cw * j] = s ? 1 : 2; } else if (this.hp[c] < this.maxHp * .55 && !this.dc[c]) { this.dc[c] = C_HURT; out.cells++; } } }
     if (lost.length) { let all = 0, gone = 0; for (let c = 0; c < cw * cd; c++) if (plan.room[c]) { all++; if (this.dc[c] === C_DOWN || col[c] === 2) gone++; } if (!this.dead && gone > all * .58 && this.w.build?.falls) { out.fell = 1; out.cells += lost.length; } /* one blow takes the ground floor: nothing vanishes, the storeys come down one after the other (settle, build.js) */ else for (const [i, j, s] of lost) this.drop(i, j, s, out); }
-    if (h > ns * STOREY - 1.5) for (let j = 0; j < cd; j++) for (let i = 0; i < cw; i++) { const c = i + cw * j, d = sqrt(((i + .5) * CELL - u) ** 2 + ((j + .5) * CELL - v) ** 2); if (d > r + 1 || this.dr[c] === C_DOWN) continue; const f = pw * (1 - d / (r + 1)); if (f > 40) { this.dr[c] = C_DOWN; out.cells++; } else if (f > 12) this.dr[c] = Math.min(2, this.dr[c] + 1); }
+    if (h > ns * STOREY - 1.5) for (let j = 0; j < cd; j++) for (let i = 0; i < cw; i++) { const c = i + cw * j, d = sqrt(square((i + .5) * CELL - u) + square((j + .5) * CELL - v)); if (d > r + 1 || this.dr[c] === C_DOWN) continue; const f = pw * (1 - d / (r + 1)); if (f > 40) { this.dr[c] = C_DOWN; out.cells++; } else if (f > 12) this.dr[c] = Math.min(2, this.dr[c] + 1); }
     if (out.cells || out.walls) this.settle(out); return out;
   }
   drop(i, j, s, out) { // this cell and everything above it comes down

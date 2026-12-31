@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenFilade: how the front stands</title>
+<meta name="description" content="One war for everybody. Every battle people fight online moves this front.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="media/icon.png">
+<style>
+@font-face{font-family:Block;src:url(play/assets/ui/filade-block.woff2) format("woff2");font-display:block}
+@font-face{font-family:Inter;src:url(play/assets/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--act:#e2b872;--act2:#f2cd8c;--txt:#ece7db;--dim:#a8a397;--line:rgba(236,231,219,.14);--c0:#5aa9f7;--c1:#ee6a56;--c2:#62d680}
+/* 1rem is ten units of a picture 1920 wide, as in the game: the map counts in it */
+html{font-size:clamp(9px,.5208vw,18px);background:#0b0b0c;color:var(--txt)}
+*{box-sizing:border-box}body{margin:0;font:400 1.6rem/1.5 Inter,system-ui,sans-serif;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) clamp(38rem,24vw,52rem);overflow:hidden;font-variant-numeric:tabular-nums;font-feature-settings:"cv08"}
+.map{position:relative;min-width:0;height:100%;background:radial-gradient(90% 80% at 46% 40%,#2a221a 0,#15110d 58%,#0b0b0c 100%);overflow:hidden}
+.map button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}.in{position:absolute;inset:0}.map:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 9rem 1rem rgba(11,11,12,.85)}
+.wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)}
+/* what is under the pointer */
+.tip{position:absolute;left:2.6rem;bottom:2.6rem;z-index:5;max-width:44rem;padding:1.3rem 1.7rem 1.4rem;background:rgba(14,13,11,.93);border:1px solid var(--line);border-radius:.5rem;pointer-events:none;opacity:0;transform:translateY(.6rem);transition:opacity .15s,transform .15s}.tip.on{opacity:1;transform:none}.tip.fix{pointer-events:auto}
+.tip h2{font:400 2.5rem/1 Block,Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;margin:0 0 .5rem}.tip p{margin:0;color:var(--dim)}.tip p b{font-weight:600}.tip a{display:inline-block;margin-top:.7rem;color:var(--act);font-weight:600;text-decoration:none}.tip a:hover{color:var(--act2);text-decoration:underline}
+[data-o="0"]{--a:var(--c0)}[data-o="1"]{--a:var(--c1)}[data-o="2"]{--a:var(--c2)}em{font-style:normal;font-weight:600;color:var(--a)}
+aside{min-width:0;display:flex;flex-direction:column;padding:3.2rem 3rem 2.8rem;border-left:1px solid var(--line);background:#0f0e0d;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a372f transparent}
+.cap{margin:0;font-size:1.3rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}h1{font:400 3.4rem/1.02 Block,Inter,sans-serif;letter-spacing:.045em;text-transform:uppercase;margin:.7rem 0 1.4rem}
+.when{margin:0;font-size:1.7rem;line-height:1.4;color:var(--dim)}.when b{display:block;color:var(--txt);font-size:2.6rem;font-weight:600;line-height:1.25;letter-spacing:.01em}
+.strip{display:flex;height:.8rem;margin:2.4rem 0 1.4rem;gap:.2rem}.strip i{background:var(--a);border-radius:1px;transition:flex .6s}
+ul,ol{list-style:none;margin:0;padding:0}.arm li{display:grid;grid-template-columns:3.4rem 1fr auto;gap:1.2rem;align-items:center;padding:.75rem 0}.arm .emb{width:3.4rem;height:3.4rem;color:var(--a);display:block}.arm .emb svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor}.arm b{font-weight:600;font-size:1.8rem}.arm span.n{font-size:2.4rem;font-weight:600}.arm small{display:block;font-size:1.35rem;color:var(--dim)}.arm small.up{color:#8fd3a0}.arm small.down{color:#e19a8c}
+.news{margin-top:2.2rem;padding-top:1.8rem;border-top:1px solid var(--line);flex:1 1 auto;min-height:9rem;overflow:hidden}.news li{padding:.55rem 0;line-height:1.35}.news li b{font-weight:600}.news time{display:block;font-size:1.3rem;color:var(--dim)}.news .none{margin:0;color:var(--dim)}.how{margin-top:2rem;padding-top:1.8rem;border-top:1px solid var(--line);counter-reset:s}.how li{counter-increment:s;position:relative;padding:.45rem 0 .45rem 2.6rem;color:var(--dim);line-height:1.4}.how li:before{content:counter(s);position:absolute;left:0;color:var(--txt);font-weight:600}
+.go{display:block;flex:none;margin-top:1.8rem;padding:1.6rem 2rem;background:var(--act);color:#17130b;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:center;text-decoration:none}.go:hover{background:var(--act2)}.addr{margin:1.8rem 0 0;color:var(--act);font-weight:600;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--act2);outline-offset:3px}
+/* narrow: the map above, the report below, the page as long as it wants */
+@media (max-width:900px){html{font-size:clamp(9px,2.35vw,11px)}body{height:auto;min-height:0;display:block;overflow:visible}.map{height:52rem;overflow:auto hidden;scrollbar-width:none}.map:after{display:none}.in{position:relative;inset:auto;height:100%;aspect-ratio:1.52}.wait{position:sticky;left:0;width:100vw;height:100%}aside{border-left:0;border-top:1px solid var(--line);padding:2.4rem 2rem;overflow:visible}.news{overflow:visible}.tip{position:sticky;left:1rem;bottom:1rem;width:calc(100vw - 2rem);max-width:none;margin-top:-14rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="map"><div class="in" id="map"></div><p class="wait" id="wait">Reading the reports from the front</p></div>
+<aside id="side"><noscript><p>The map needs JavaScript.</p></noscript></aside>
+<script type="module" src="front.js"></script>
+</body>
+</html>

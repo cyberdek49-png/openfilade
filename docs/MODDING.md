@@ -123,6 +123,44 @@ const OWN = 'mymod'
 
 For a try without changing anything, put `?world=mymod` behind the address of the game, in two different browsers. They see each other and nobody else.
 
+### A war of your own
+
+Your version can have its own war map, with its own seasons, ranks and alliances, counted by GitHub in your fork, for nothing.
+
+1. Give it a name with `OWN`, as above.
+2. In `src/world/home.js` add a line with this name and the address of your repository:
+   ```js
+   export const HOMES = { ..., mymod: 'https://raw.githubusercontent.com/you/openfilade/world/world.json' }
+   ```
+   Behind it stands `LISTS`, the same for your block list: `mymod: 'https://raw.githubusercontent.com/you/openfilade/main/game/assets/block.json'`. With it you put somebody out without a new release, see [OWNER.md](OWNER.md).
+3. Push it and switch the workflows on under *Actions*: GitHub leaves them off in a fork. *War map* then counts the battles four times a day and writes the branch `world` by itself. *Run workflow* does it at once.
+
+| I want to change … | Look here |
+|---|---|
+| how far a victory moves the front, how long a season has hot sectors | `src/world/front.js` |
+| what a battle is worth, the sixteen ranks | `src/world/rank.js` |
+| the country: names, towns, how large the ground of a sector is | `src/world/land.js` |
+| who is put out | `assets/block.json` |
+
+Every page and the job count with the same files, so change them before a season begins, not in the middle of one. Afterwards run `node tools/test/run.mjs world world_attack world_referee`: they play a month with honest people and with cheats.
+
+### Many visitors
+
+GitHub Pages asks for no more than 100 GB a month, and the pictures and sounds of the game are most of what a visitor fetches. On our page they therefore come from [jsDelivr](https://www.jsdelivr.com), a free network for open source, and one by one from the page itself when it does not answer (`src/depot.js`). If you change nothing in `assets/`, your page can use the same ones: `node tools/site.mjs dist <folder with films> <where to>` builds the whole web page with what `site/depot.json` says, and every file of yours that differs comes from your own page. For a depot of your own:
+
+```bash
+npm run build
+node tools/depot.mjs make dist depot
+```
+
+Push what is in `depot` as a branch of your repository, then write down which commit it was, all forty digits:
+
+```bash
+node tools/depot.mjs note dist <commit>
+```
+
+Keep in mind that a file jsDelivr has once handed out may stay there for good, even if you delete it. Films do not belong there, its rules say so.
+
 ## Pass your version on
 
 ```bash

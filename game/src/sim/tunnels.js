@@ -8,7 +8,7 @@
 //   Every other order for men below (move, attack, man ...): they walk to the hatch that is nearest to the goal, gather, come out all together and carry on with the order.
 // EVENTS   tunnel {k: 'tile' | 'room' | 'hatch' | 'gone', x, y, i, j}   down / up of a man at a hatch: hatch {id, s, on: 1 | 0}   collapse {id, kind, x, y, n}   ambush {x, y, sq}
 // REASONS   hatch (must touch a hatch or a tunnel), water, block, edge
-import { ROLES } from './data/units.js';
+import { TURN } from './fault.js'; import { ROLES } from './data/units.js';
 import { WEAPONS } from './data/weapons.js';
 import { INF } from './nav.js';
 import { F_WATER, F_DEEP } from './grid.js';
@@ -148,9 +148,9 @@ export class Tunnels {
 
   // --- the tick ------------------------------------------------------------------------------------------------------
   step() {
-    const w = this.w, t = w.tick; let n = 0, mask = 0; for (const s of w.sol) if (s.mode === 4 && s.state < 2) { n++; mask |= 1 << s.team; } this.enemies = (mask & mask - 1) !== 0; if (n) for (const s of w.sol) if (s.mode === 4 && !s.state) this.man(s); if (t % 10 === 4) this.doors(); if (t % 20 !== 9) return; for (const s of w.str) if (s.def.under && s.workers && t - s.workT > 25) s.workers = 0;
-    if (n) for (const q of w.squads) { q.low = this.low(q); if (q.low && !q.order) { const L = q.fit.filter(s => s.mode === 4); if (L.length && t - q.contact > 60) this.dig(q, L); const A = q.fit.filter(s => s.mode === 0); if (A.length && L.length && t - q.contact > 200 && !A.some(s => s.legs.length || s.act)) { const h = this.hatches(this.cell(L[0].x, L[0].y)).filter(h => this.usable(h, q.team))[0]; if (h) for (const s of A) { if (len(s.x - h.x, s.y - h.y) < 3.6) s.act = { k: 'hatch', h: h.id, keep: 1, n: 0 }; else w.squads_.send(s, { x: h.x, y: h.y, dir: 0, cover: 0 }); } } } }
-    this.grenades(); if (t % 60 === 29 && this.todo) this.recruit(); if (t % 100 === 69) this.stuck();
+    const w = this.w, t = w.tick; let n = 0, mask = 0; for (const s of w.sol) if (s.mode === 4 && s.state < 2) { n++; mask |= 1 << s.team; } this.enemies = (mask & mask - 1) !== 0; if (n) for (const s of w.sol) if (s.mode === 4 && !s.state) { w[TURN] = s; this.man(s); } w[TURN] = null; if (t % 10 === 4) this.doors(); if (t % 20 !== 9) return; for (const s of w.str) if (s.def.under && s.workers && t - s.workT > 25) s.workers = 0;
+    if (n) for (const q of w.squads) { w[TURN] = q; q.low = this.low(q); if (q.low && !q.order) { const L = q.fit.filter(s => s.mode === 4); if (L.length && t - q.contact > 60) this.dig(q, L); const A = q.fit.filter(s => s.mode === 0); if (A.length && L.length && t - q.contact > 200 && !A.some(s => s.legs.length || s.act)) { const h = this.hatches(this.cell(L[0].x, L[0].y)).filter(h => this.usable(h, q.team))[0]; if (h) for (const s of A) { if (len(s.x - h.x, s.y - h.y) < 3.6) s.act = { k: 'hatch', h: h.id, keep: 1, n: 0 }; else w.squads_.send(s, { x: h.x, y: h.y, dir: 0, cover: 0 }); } } } }
+    w[TURN] = null; this.grenades(); if (t % 60 === 29 && this.todo) this.recruit(); if (t % 100 === 69) this.stuck();
   }
   // A known hatch of the enemy within reach: two grenades close it
   grenades() { const w = this.w; for (const h of w.str) { if (h.kind !== 'tunnel' || h.gone || !h.began || w.tick < (h.nadeT || 0)) continue; for (const s of w.sol) if (s.team !== h.team && !s.state && !s.captive && s.mode === 0 && s.nades > 0 && !s.act && h.seen[s.team] > w.tick && w.tick >= (s.sq?.nadeT || 0) && !s.sq?.hold && s.sq?.order?.t !== 'tunnel') { const d = len(s.x - h.x, s.y - h.y); if (d < 19 && d > 7 && w.inf.throw_(s, 'frag', h.x, h.y)) { h.nadeT = w.tick + 70; break; } } } }
