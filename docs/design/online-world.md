@@ -27,7 +27,9 @@ All messages are signed Nostr events (NIP-01) with the tag `["t","openfilade"]`.
 | 26321 | line | no | `{ x }` a line of chat in a hall | - |
 | 26322 | word | no | encrypted for one person (`p` tag): signalling, knocking, invitations | - |
 | 26323 | frame | no | encrypted: orders of a battle, only where no direct line is possible | - |
-| 36320 | lobby | yes, `d` = code | what the list shows, section 4 | 4 min |
+| 26324 | stamp | never sent to a relay | card, minutes and end of a battle, signed, over the direct lines | - |
+| 26325 | find | no | quick match: somebody looks for a battle; read only by those who look too | - |
+| 36320 | lobby | yes, `d` = word of the game (not its code) | what the list shows, section 4 | 4 min |
 | 36321 | profile | yes, `d` = `me` | section 5 | 400 days |
 | 36322 | alliance | yes, `d` = id | section 6 | 400 days |
 | 36323 | map | yes, `d` = id | section 8 | 400 days |
@@ -36,8 +38,8 @@ All messages are signed Nostr events (NIP-01) with the tag `["t","openfilade"]`.
 | 4722 | letter | yes | encrypted for one person: application, answer, invitation | 14 days |
 | 4723 | motion | yes | an officer's decision for his alliance | 60 days |
 
-Tags for filters: `r` = region (`eu na-e na-w sa as oc`), `h` = hall (`eu-1`), `s` = season (`2027-01`), `v` = version of the rules (1). `expiration` (NIP-40) in everything that is stored.
-Sizes: 2 KB for 263xx except frames (16 KB), 6 KB lobby, 8 KB profile, 12 KB alliance, 60 KB map, 12 KB result. Larger ones are dropped unread.
+Tags for filters: `i` = page (four letters, so that two tabs of one person are two addresses), `r` = region (`eu na-e na-w sa as oc`), `h` = hall (`eu-1`), `s` = season (`2027-01`), `v` = version of the rules (1), `b` = birth of the writer (`["b", born]`, section 5) in everything that strangers may read. `expiration` (NIP-40) in everything that is stored.
+Sizes: 2 KB for 263xx except words (6 KB, the offer of a direct line is long) and frames (16 KB), 6 KB lobby, 8 KB profile, 12 KB alliance, 60 KB map, 12 KB result. Larger ones are dropped unread.
 Time: `created_at` more than 10 minutes in the future or (263xx) 2 minutes in the past: dropped.
 
 ## 3. Being many
@@ -56,7 +58,8 @@ Nothing may cost n messages when n people are there.
 - Up to 40 seats on up to 4 sides. A battle may begin with two people; computer generals play the other seats.
 - **Joining a running battle**: a person takes over the army of a computer general. The state comes as a snapshot over the direct line, then he catches up. **Leaving**: a general takes the army.
 - **Spare host**: two deputies are named at the start. The host is silent for 5 s: the first deputy goes on from the highest frame any survivor has.
-- `known`: only people with 3 finished battles or more. Private lobbies are not written anywhere; one gets in by link.
+- `known`: only people with 3 finished battles or more.
+- **Private lobbies** hang on the relays sealed: AES-GCM with a key stretched from the code, under a print of the stretched code. No region, name, map or code can be read there. One gets in by link or by typing the code, also when another page has gone on with the game.
 
 ## 5. Profile
 
@@ -98,7 +101,12 @@ The map editor's maps are lists of changes to a generated ground, never pictures
 
 ## 9. Under attack
 
-Order of checks, cheapest first: size, shape, time, proof of work, bucket, already seen, block list, signature. Nothing from outside is ever shown as HTML, nothing in a line is a link.
+Order of checks, cheapest first (`src/world/gate.js`): shape, kind, size, already seen, block list, time, tags, bucket of the writer, proof of work (zeros of the number), birth, fingerprint, fire and bucket of all strangers together, signature. What is thrown away costs 0.1 to 0.4 microseconds, 6 where the fingerprint has to be worked out, the signature 1600.
+- *Already seen comes before the buckets*: five of six messages are the same one from another relay, they must not cost their writer anything.
+- *A bucket is only emptied, and a message only remembered, after its signature was right.* Otherwise anybody could use up the allowance of somebody else with broken messages under his name, or hide his real message.
+- *Only messages with real work in them count as fire.* Rubbish that costs nothing cannot close a hall for newcomers. Three broken signatures from one relay within ten minutes: that relay is left, honest ones check them.
+- A stranger without the tag `b` is dropped before the signature.
+Nothing from outside is ever shown as HTML, nothing in a line is a link.
 
 | Limit | Stranger | Known | Tried |
 |---|---|---|---|
@@ -111,7 +119,7 @@ Order of checks, cheapest first: size, shape, time, proof of work, bucket, alrea
 - **Fire on a relay**: others carry on, section 3.
 - **Fire on a host**: a stranger sees no internet address before the host lets him in; too many knocks: `known` is switched on for ten minutes. A row of 3 unanswered direct lines from one key: that key waits.
 - **In the battle**: at most 30 orders and 8 KB a second for each seat, checked by the host and again by every page. An order for somebody else's unit does nothing (the simulation checks it). A state that differs from the majority: one snapshot, the second time a general takes the seat.
-- **People**: mute (this evening), block (for ever, by key), report. A filter for foul words is on, it can be switched off. `block.json` on the web page is kept by the owner of the repository: keys in it are ignored by every page.
+- **People**: mute (this evening), block (for ever, by key), report. A filter for foul words is on, it can be switched off (the words are kept as fingerprints, `tools/foulwords.mjs` makes them from a list and says how to add a language). `block.json` on the web page is kept by the owner of the repository: keys in it are ignored by every page.
 
 ## 10. What is said to the player
 

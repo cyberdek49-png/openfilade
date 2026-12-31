@@ -1,0 +1,34 @@
+// The whole way of a result over the real public boards: four people who do not exist sign two battles in a world of their own (?world=test), the boards keep them, the referee finds them there and counts them. Whoever plays never sees anything of it.
+//   node tools/test/world_real.mjs --relays assets/relays.json [--sizes] [--note file] [--seconds 60]
+//     --sizes   also: which board keeps which kind of message at the size it may have at most (about 130 KB for each board, so not every time)
+// A board counts as good when it says yes to a message AND hands it out again on another line.
+import { execFile } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+globalThis.location = { search: '?world=test' };
+const { APP, DAY, HOUR, KIND, RULE, dayOf, inWorld, seasonOf, short } = await import('../../src/world/base.js'), { open } = await import('../../src/world/front.js'), { BITS, battle, people } = await import('./world_kit.mjs');
+const A = process.argv.slice(2), arg = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, from = arg('relays', 'assets/relays.json'), secs = +arg('seconds', 60), SIZES = A.includes('--sizes'), rest = ms => new Promise(r => setTimeout(r, ms));
+const list = /^wss?:/.test(from) ? from.split(',') : (L => Array.isArray(L) ? L : L.relays)(JSON.parse(readFileSync(from, 'utf8'))), dir = mkdtempSync(join(tmpdir(), 'war-')), note = { when: new Date().toISOString(), good: false, boards: [], battles: 0 };
+let bad = 0, good = 0; const ok = (c, m) => { if (c) good++; else bad++; console.log((c ? '    ' : '  FAILED  ') + m); return !!c; };
+
+// One board: say everything, wait for the answers, then ask for it again on a new line
+function line(url, first, on) { return new Promise(r => { let s, t; const end = why => { clearTimeout(t); try { s?.close(); } catch { /* never open */ } r(why); }; t = setTimeout(() => end('silent'), 14000); try { s = new WebSocket(url); } catch { end('address'); return; } s.onerror = () => end('closed'); s.onclose = () => end('closed'); s.onopen = () => first(s); s.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch { return; } if (on(d)) end(''); }; }); }
+async function board(url, E) {
+  const took = new Map(), gave = new Set(), t0 = Date.now(); let open_ = 0; const why = await line(url, async s => { open_ = Date.now() - t0; for (const e of E) { try { s.send(JSON.stringify(['EVENT', e])); } catch { return; } await rest(120); } }, d => { if (d[0] === 'OK') took.set(d[1], d[2] ? '' : String(d[3] || 'no').slice(0, 60)); return took.size >= E.length; });
+  if (!open_) return { url, open: 0, took, gave, why }; await rest(1500); const why2 = await line(url, s => s.send(JSON.stringify(['REQ', 'r', { ids: E.map(e => e.id) }])), d => { if (d[0] === 'EVENT' && d[2]?.id) gave.add(d[2].id); if (d[0] === 'CLOSED') took.set('question', String(d[2] || '').slice(0, 60)); return d[0] === 'EOSE' || d[0] === 'CLOSED'; }); return { url, open: open_, took, gave, why: why2 || why };
+}
+
+const now = Math.floor(Date.now() / 1000), P = await people(4, 'Test'), G = [battle({ sides: [[P[0]], [P[1]]], at: now - 2400, secs: 1500, won: 0, front: 31, arms: [0, 1] }), battle({ sides: [[P[2], P[0]], [P[3], P[1]]], at: now - 860, secs: 780, won: 1, front: 12, arms: [2, 1] })];
+const sign = (p, kind, tags, content, at = now) => p.K.sign({ kind, created_at: at, tags: [['t', APP], ['v', '1'], ['b', p.born], ...tags, ['expiration', String(now + DAY)]], content }), told = G.map(g => sign(g.who[0], KIND.result, [['s', inWorld(seasonOf(g.at + g.secs))]], JSON.stringify(g.message()), g.at + g.secs + 4));
+const fill = (o, n) => { let s = JSON.stringify(o); return s.length >= n ? s : JSON.stringify({ ...o, x: 'x'.repeat(n - s.length - 7) }); }, more = SIZES ? ['profile', 'alliance', 'map', 'result', 'report', 'letter', 'motion'].map(k => [k, sign(P[0], KIND[k], [['d', 'test-' + k], ['s', inWorld('sizes')]], fill({ v: 1, test: k }, RULE[k].max - 900))]) : [], name = new Map([...told.map((e, i) => [e.id, 'result ' + (i + 1)]), ...more.map(([k, e]) => [e.id, `${k} of ${Math.round(e.content.length / 100) / 10} KB`])]);
+
+console.log(`two battles of four people who do not exist, ${told.map(e => (JSON.stringify(e).length / 1000).toFixed(1) + ' KB').join(' and ')}, on ${list.length} boards`); const B = await Promise.all(list.map(u => board(u, told))), M = SIZES ? await Promise.all(list.map(u => board(u, more.map(m => m[1])))) : [];
+for (const [i, b] of B.entries()) { const n = told.filter(e => b.gave.has(e.id)).length, no = [...b.took].filter(([, w]) => w).map(([id, w]) => `${name.get(id) || id}: ${w}`), X = M[i], big = X ? more.map(([k, e]) => (X.gave.has(e.id) ? k : 'NOT ' + k + (X.took.get(e.id) ? ` (${X.took.get(e.id)})` : ''))).join(', ') : ''; note.boards.push({ url: b.url, open: b.open, keeps: n, why: b.why, no, ...(X && { big: more.map(([k, e]) => [k, e.content.length, X.gave.has(e.id), X.took.get(e.id) || '']) }) }); console.log(`      ${new URL(b.url).host.padEnd(28)} ${b.open ? String(b.open).padStart(5) + ' ms' : '   no   '}  keeps ${n} of ${told.length} ${b.why} ${no.join('; ')}${big && '\n        at full size: ' + big}`); }
+const n = note.boards.filter(b => b.keeps === told.length).length; note.good_boards = n; ok(n >= Math.min(3, list.length), `${n} of ${list.length} boards keep the results of battles and hand them out again`);
+
+// The referee, as he runs for the real world, only in this one
+writeFileSync(join(dir, 'block.json'), JSON.stringify({ keys: [], seeds: [], founders: true, birth: BITS })); const out = join(dir, 'test.json'), x = await new Promise(r => { execFile(process.execPath, [fileURLToPath(new URL('../referee.mjs', import.meta.url)), '--relays', list.join(','), '--world', 'test', '--block', join(dir, 'block.json'), '--out', out, '--seconds', String(secs)], { timeout: secs * 1000 + 30000 }, (e, a, b) => r({ code: e ? e.code ?? 1 : 0, out: a + b })); }); for (const s of x.out.trim().split('\n')) console.log('      ' + s);
+let W = null; try { W = open(readFileSync(out, 'utf8')); } catch { /* nothing written */ } if (ok(!x.code && !!W, 'the referee has written how the world stands')) { note.battles = W.count[0]; ok(W.count[0] >= G.length && P.every(p => W.people.has(short(p.key))), `he has found the battles: ${W.count[0]} in this season of the test world, all four people are in it`); const line2 = P.map(p => W.people.get(short(p.key))?.b ?? '-'); void line2; ok(W.s === seasonOf(now) && W.d === dayOf(W.s, now), `season ${W.s}, day ${W.d + 1}`); }
+rmSync(dir, { recursive: true, force: true }); note.good = !bad; void HOUR; if (arg('note')) writeFileSync(arg('note'), JSON.stringify(note)); console.log(`${good} ok, ${bad} failed`); process.exit(bad ? 1 : 0);

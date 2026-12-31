@@ -9,7 +9,7 @@ export const KIND = {
 };
 export const NAME = new Map(Object.entries(KIND).map(([k, v]) => [v, k])), KEPT = k => KIND[k] < 20000 || KIND[k] >= 30000;
 // Letters of the content. What two browsers have to tell each other before they have a line (word) is a good deal longer than a line of talk
-export const SIZE = { here: 1024, line: 1024, word: 5600, frame: 16000, find: 1024, lobby: 6000, profile: 8000, alliance: 12000, map: 60000, result: 12000, report: 2000, letter: 4000, motion: 2000 };
+export const SIZE = { here: 1024, line: 1024, word: 5600, frame: 16000, find: 1024, lobby: 6000, profile: 8000, alliance: 12000, map: 60000, result: 15600, report: 2000, letter: 4000, motion: 2000 };
 // Work in a message (keys.js, bits): who wants to flood the hall has to pay for every line
 export const WORK = { line: 14 };
 // How much one person may say: so many at once, and so many a second after that
