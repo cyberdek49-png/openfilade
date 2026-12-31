@@ -235,7 +235,7 @@ export class Audio {
 const STRUCT = /wire|sandbag|net|trap|hedgehog|crate|fence|sign|ied|mine/; // light structures a vehicle drives over
 const mine = (a, w, pl) => a.game && pl === a.game.me, pos = (w, id) => w.byId?.get(id);
 export const ON = {
-  hit(a, e, w, T) { a.impact(e, T); }, // a bullet that was on its way for a while arrives (sim/hand.js)
+  hit(a, e, w, T) { a.impact({ ...e, x: e.ex, y: e.ey }, T); }, // a bullet that was on its way for a while arrives (sim/hand.js): it says where it is now, not where it came from
   shot(a, e, w, T) { const W = WEAPONS[e.w]; if (!W) return; if (a.counted.get(e.id) !== w.tick) a.shot(e.id, W, e.x, e.y, e.z, T); a.crack(e, T); a.impact(e, T); a.heat(e.x, e.y, .012); },
   launch(a, e, w, T) { const W = WEAPONS[e.w]; if (!W) return; const cold = W.kind === 'ballistic' && w.combat?.list?.some(p => p.id === e.id && p.boost), pot = W.id === 'smoke' && pos(w, e.src)?.isVeh; if (a.counted.get(e.src) !== w.tick && !cold && !pot) a.shot(e.src || 0, W, e.x, e.y, e.z, T); if (e.T && W.kind !== 'grenade') { a.whistle(e, T); a.voices.shells(e, w); } if (W.kind !== 'cannon' && W.kind !== 'grenade') a.voices.shot(W, e.src, w); a.heat(e.x, e.y, .05); },
   gone(a, e, w, T) { const it = a.fly.get(e.id); if (!it) return; a.fly.delete(e.id); if (T + a.lag(e.x, e.y) > it.stop - .3) return; if (it.s) it.s.kill(.02); else it.t = -1e9; }, // ended early (house, shot down): no whistle to the old end

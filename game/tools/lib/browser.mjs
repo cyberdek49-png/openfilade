@@ -15,12 +15,12 @@ export async function seat() { if (process.env.OF_FIRST) return; const t0 = Date
 // for standing pages: call the returned function at every request; after five quiet minutes end() is called
 export function idle(end, min = 5) { let t = Date.now(); if (!process.env.OF_FIRST) setInterval(() => { if (Date.now() - t > min * 60e3) { console.error(`closed by itself: nobody asked for ${min} minutes`); end(); } }, 5000).unref(); return () => { t = Date.now(); }; }
 export async function openPage(url, { width = 1280, height = 720, dsf = 1, log = true, args = [] } = {}) {
-  await seat(); const browser = await pw.chromium.launch({ args: [...GL_ARGS, ...args] });
+  await seat(); const browser = await pw.chromium.launch({ args: [...GL_ARGS, ...args, ...(process.env.OF_ARGS || '').split(' ').filter(Boolean)] }); // OF_ARGS=--font-render-hinting=full: letters on whole pixels, as on a usual Linux screen
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: dsf });
   page.setDefaultTimeout(180000);
   const errors = [];
   page.on('pageerror', e => { errors.push(String(e.stack || e)); if (log) console.error('PAGEERROR', String(e.stack || e).slice(0, 2000)); });
-  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') { const t = m.text(); if (/GPU stall|Automatic fallback|swiftshader/i.test(t)) return; errors.push(t); if (log) console.error('CONSOLE', m.type(), t.slice(0, 2500)); } });
+  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') { const t = m.text(); if (/GPU stall|Automatic fallback|swiftshader|closed before the connection is established/i.test(t)) return; /* the last one: the page itself gave up a board that was too slow */ errors.push(t); if (log) console.error('CONSOLE', m.type(), t.slice(0, 2500)); } });
   await page.goto(url, { waitUntil: 'load', timeout: 120000 });
   return { browser, page, errors };
 }

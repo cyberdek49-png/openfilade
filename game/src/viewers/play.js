@@ -37,7 +37,7 @@ const opt = { mode: 'skirmish', me: 0, map: { size: Q.get('size') || 'small', th
 const gfx = GL ? plain() : { w: innerWidth, h: innerHeight, post: {}, resize(w, h) { this.w = w; this.h = h; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }, render() { if (drawn) picture(); } }, audio = { log: [], ui(id) { this.log.push(id); } };
 await settings.ready?.catch?.(() => {}); installStyle(); applyPageSettings(); setScale(1);
 window.__units = { SQUADS, VEHICLES };
-const game = window.__game = new Flat({ gfx, canvas: cv, marks: ov, ui: uiEl, audio, settings, shell: { isOpen: false }, base: '/' }, opt, { me: 0, session: new Desk(), rec: false }); Object.assign(game, { sent: [], asked: [], toasts: [] });
+const game = window.__game = new Flat({ gfx, canvas: cv, marks: ov, ui: uiEl, audio, settings, shell: { isOpen: false, library: { put: async e => ({ id: 'kept', name: e.name }) } /* the battle saves itself now and then */ }, base: '/' }, opt, { me: 0, session: new Desk(), rec: false }); Object.assign(game, { sent: [], asked: [], toasts: [] });
 await game.load(); addEventListener('resize', () => game.resize());
 
 // ---------------------------------------------------------------- plain picture: relief, roads, trees, houses, men and vehicles as simple shapes, sorted from back to front

@@ -2,6 +2,13 @@
 
 Newest version first. Battles saved with an older version open in every newer one.
 
+## 0.4.3 - 31 December 2026
+- **A changed game can no longer end a battle for everybody.** Orders come from other computers too, and until now one order that made no sense, a place that is no number or a word that every table knows, stopped the battle on every computer. Now everything goes through `src/sim/sound.js` first: what is not sound is left out, on every computer in the same way. Nobody gives himself free strikes any more either.
+- The bullets of a man you lead by hand are heard again where they hit.
+- Names on the cards are no longer cut off on Linux, where the browser puts every letter on a whole pixel.
+- Saving a long battle, which the host also does when somebody comes back, takes a seventh of the time.
+- The tests run on other people's computers too: those that hold a clock against something run alone.
+
 ## 0.4.2 - 31 December 2026
 - **A battle no longer stops on a bad line.** Between two pages a message could be ticked off that had never arrived. It was never said again, and the battle stood still ("waiting for ..."), often for one side only. It took a lost message and two others that overtook each other, which is everyday life on wireless and mobile lines and rare on good ones. In our laboratory one bad line in twelve stood still within half a minute, now none of 300. It was in 0.4.0 and 0.4.1.
 - New test `tools/test/badline.test.mjs`: lines that lose up to a quarter of all messages and let the others overtake each other.

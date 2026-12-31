@@ -91,7 +91,7 @@ export const WALK = {
   leave(s, H, b, d, v) { if (!this.w.squads_.free(d.x, d.y)) return false; const L = len(d.x - s.x, d.y - s.y) || 1; this.unpost(s); H.door = { b: b.id, in: 0, x0: s.x, y0: s.y, x1: d.x, y1: d.y, L, k: 0, v: d.win ? 1.3 : clamp(v, 1.6, 4.2), a: atan2(d.y - s.y, d.x - s.x) }; return true; },
   // On his way through: a straight line, one half of it outside. all = 1: at once (he is given back in the middle of it)
   through(s, H, all = 0) {
-    const w = this.w, D = H.door, b = w.grid.buildings[D.b], x0 = s.x, y0 = s.y; D.k = all ? 1 : min(1, D.k + D.v * DT / D.L); if (b.dead && s.mode === 0 && D.in) { H.door = null; return; } s.x = D.x0 + (D.x1 - D.x0) * D.k; s.y = D.y0 + (D.y1 - D.y0) * D.k; s.spd = len(s.x - x0, s.y - y0) / DT; s.dir = turn(s.dir, D.a, SWING); s.stance = H.st ? 1 : 0; s.up = true;
+    const w = this.w, D = H.door, b = w.grid.buildings[D.b], x0 = s.x, y0 = s.y; D.k = all ? 1 : min(1, D.k + D.v * DT / D.L); if (b.dead && s.mode === 0 && D.in) { H.door = null; return; } s.x = D.x0 + (D.x1 - D.x0) * D.k; s.y = D.y0 + (D.y1 - D.y0) * D.k; if (all) w.moved(s); s.spd = len(s.x - x0, s.y - y0) / DT; s.dir = turn(s.dir, D.a, SWING); s.stance = H.st ? 1 : 0; s.up = true;
     if (D.k >= .5 && !D.on) { D.on = 1; s.stairH = undefined; if (D.in) { s.mode = 1; s.b = b.id; s.fl = 0; b.men++; b.owner = s.team; } else { s.mode = 0; s.b = -1; b.men--; } } if (D.k >= 1) H.door = null;
   },
   indoors(s, H, ux, uy, v) {

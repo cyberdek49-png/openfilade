@@ -14,7 +14,7 @@ import { TRIP } from '../sim/economy.js';
 const CSS = `
 .tb-btns{display:flex;gap:.8rem;margin-left:.44rem;width:max-content/* wider than the column of the unit tiles; what it must not touch is the plate in the middle, see .h-tk */}
 .tb-btns .of-btn{height:2.73rem;min-height:0;padding:0 1.1rem!important;gap:.76rem;font-size:max(1.02rem,9.2px)!important;letter-spacing:.14em!important}.tb-btns .big{font-size:max(1.1rem,9.8px)!important;padding:0 1.5rem 0 1.65rem!important}.tb-btns .big.soft{padding:0 1.15rem 0 1.3rem!important}
-.tb-btns .of-btn.soft{color:#c9cacb;background:rgba(14,13,12,.62)!important}
+.tb-btns .of-btn.soft{color:#c9cacb;background:rgba(14,13,12,.62)!important}.h-fine .tb-btns .of-btn{letter-spacing:.09em!important;padding:0 .95rem!important}
 .tb-btns .of-btn:first-child{background:rgba(14,13,12,.72)!important;border-color:rgba(226,226,218,.4)!important;color:#fff}
 .tb-btns .k{font-style:normal;font-weight:550;color:#9a9ca0;padding:0 .3rem 0 .43rem}.tb-btns .on .k{color:#b99a63}
 .tb-btns .no{color:#77797e!important}.tb-btns .no::after{content:"";position:absolute;left:.8rem;right:.8rem;top:50%;height:1px;background:#8b8d92}
@@ -71,7 +71,7 @@ const CSS = `
 .pf.own path{fill:var(--own);stroke:var(--ownL)}.pf.foe path{fill:var(--foe);stroke:var(--foeL)}.pf.fight path{stroke:#ffc06a;animation:h-blink .9s infinite}.pf:hover path{stroke:#fff}.rs-f.many span{display:none}
 .rs .fl{position:absolute;top:5.3rem;font-style:normal;font-size:1.35rem;font-weight:600;text-shadow:0 1px 3px #000;animation:rs-fl 1.5s ease-out forwards;pointer-events:none}.fl.up{color:#8fdc9f}.fl.dn{color:#ffb35e}@keyframes rs-fl{0%{opacity:0;transform:translateY(-.4rem)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(1.2rem)}}
 /* the strap hangs below the bar, over the empty corner of the map; in a lesson without the map the tabs keep clear of it */.les:not(.l-map) .rs{margin-bottom:3rem}
-.rs .nol{position:absolute;border:0;left:0;top:5.5rem;height:2.1rem;padding:0 .8rem 0 .6rem;border-radius:.4rem;background:rgba(12,11,10,.8);display:flex;align-items:center;gap:.5rem;font-size:var(--t3);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--amb);text-shadow:0 1px 3px #000;white-space:nowrap}.rs .nol:hover{background:rgba(64,50,22,.92);color:#ffd791}.rs .nol .ic{width:1.4rem;height:1.4rem}.h-tiny .rs .nol{gap:.3rem;padding:0 .3rem 0 .5rem;letter-spacing:.01em}
+.rs .nol{position:absolute;border:0;left:0;top:5.5rem;height:2.1rem;padding:0 .8rem 0 .6rem;border-radius:.4rem;background:rgba(12,11,10,.8);display:flex;align-items:center;gap:.5rem;font-size:var(--t3);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--amb);text-shadow:0 1px 3px #000;white-space:nowrap}.rs .nol:hover{background:rgba(64,50,22,.92);color:#ffd791}.rs .nol .ic{width:1.4rem;height:1.4rem}.h-fine .rs .nol{gap:.3rem;padding:0 .4rem 0 .45rem;letter-spacing:.01em}.h-tiny .rs .nol{padding:0 .3rem 0 .4rem;letter-spacing:0}
 .hd{position:absolute;right:37.75rem;top:2.1rem;width:2.4rem;height:4.6rem;display:grid!important;place-items:center;background:rgba(14,13,12,.72)!important;border:1px solid rgba(222,222,212,.22)!important;border-radius:var(--r)!important}.hud .hd{color:#c6c7c9}.hd:hover{color:#fff;border-color:var(--line3)!important;background:rgba(58,57,52,.8)!important}.hd .ic{width:1.7rem;height:1.7rem}.h-noright .hd{right:.6rem}.h-noright .hd .ic{transform:scaleX(-1)}
 `;
 
