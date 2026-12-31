@@ -2,6 +2,10 @@
 
 Newest version first. Battles saved with an older version open in every newer one.
 
+## 0.3.1 - 31 December 2026
+- GO BACK IN after a lost connection works at the first click. The card was drawn anew twice a second for its clock and swallowed the click. The same went for every list that changes under the mouse: no click is lost there any more.
+- Invented place names that sound like a place where people were murdered, like a holy place, a front of our days or an insult no longer come up.
+
 ## 0.3.0 - 31 December 2026
 - **Drones you fly yourself.** DRONES in the top bar (Shift+D) lists every drone and every pilot with place, battery and radio link: fly it yourself, send it, let it hunt, call it back. A live window beside the map (Shift+P) shows what the chosen drone sees; a click takes the controls, Escape gives them back.
 - New scout drone of the recon team: hovers at 40 to 60 m, zooms, sees heat, points out targets to the guns with its laser and drops two grenades. It can be shot down and jammed. Land drones and one-way drones can be steered by hand too. Mouse, keyboard or gamepad.
