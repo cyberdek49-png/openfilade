@@ -6,6 +6,7 @@ It is an independent fan-made project in the spirit of modern-war strategy games
 
 ## Contained software
 - **three.js** by the three.js authors, MIT licence, https://threejs.org
+- **noble-secp256k1** by Paul Miller, MIT licence, https://github.com/paulmillr/noble-secp256k1 (signatures of the online world)
 
 ## Fonts
 - **Inter**, Copyright 2016 The Inter Project Authors, SIL Open Font License 1.1 (`assets/fonts/CREDITS.md`)

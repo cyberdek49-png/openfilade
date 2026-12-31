@@ -65,7 +65,7 @@ export class Air {
 
   // --- in ----------------------------------------------------------------------------------------------------------
   hear(from, by, text) {
-    if (this.dead || text.length > 5000 || text.includes('__proto__')) return; let F; try { F = JSON.parse(swap(text)); } catch { return; } if (!Array.isArray(F) || F[0] !== this.sign || !Number.isInteger(F[2]) || !F[3] || typeof F[3] !== 'object') return; const now = SYS.now(); this.stats.in++; let n = 0;
+    if (this.dead || text.length > 9000 || text.includes('__proto__')) return; let F; try { F = JSON.parse(swap(text)); } catch { return; } if (!Array.isArray(F) || F[0] !== this.sign || !Number.isInteger(F[2]) || !F[3] || typeof F[3] !== 'object') return; const now = SYS.now(); this.stats.in++; let n = 0;
     for (const [name, H] of Object.entries(F[3])) { if (++n > 40) break; let L = this.lanes.get(name); if (H === 0) { if (L && L.peer === from) { this.lanes.delete(name); this.past.add(name); L.fail(1000); } continue; } if (!Array.isArray(H) || H.length < 5) continue; if (L && L.peer !== from) continue; if (!L) { if (!this.post) { if (this.past.has(name)) { this.over.add(name); this.soon(); } continue; } if (H[5] !== 0 || name.length > 8 || this.lanes.size > 60 || this.past.has(name)) { this.over.add(name); this.soon(); continue; } L = this.lane(name, from, by); this.over.delete(name); this.onlane?.(L); } L.hear(F, H, now); }
   }
 

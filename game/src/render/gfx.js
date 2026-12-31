@@ -24,6 +24,9 @@ export const QUALITY = {
   ultra:  { shadow: 4096, msaa: 4, ao: 16, bloom: 1, soft: true, scale: 1, aniso: 16, grass: 1.5 },
 };
 
+// What every solid thing has in common. Put together once: a material that joined them for itself carried 25 KB of text of its own
+const SOLID_V = COMMON + SOLID_VERT + 'void main(){ solidVertex(); }', SOLID_F = COMMON + 'uniform float uObjDirt, uLit;\n' + LIGHT + SOLID_FRAG, SOLID_D = COMMON + SOLID_DEPTH_FRAG, GRAINS = Array.from({ length: 80 }, (_, i) => { const d = GRAIN[SOLID[i]?.[0]]; return `vec3(${(d ? M[d[0]] : 0).toFixed(1)},${(d ? d[1] : 0).toFixed(2)},${(d ? d[0] === SOLID[i][0] ? 3.7 : SOLID[i][1] / SOLID[M[d[0]]][1] : 1).toFixed(3)})`; }).join();
+
 export class Gfx {
   constructor(canvas, { quality = 'high', preserve = false, pixelRatio = Math.min(2, globalThis.devicePixelRatio || 1) } = {}) {
     this.canvas = canvas; this.q = { ...QUALITY[quality] }; this.quality = quality;
@@ -91,15 +94,15 @@ export class Gfx {
   take(q, o) { this.q = q; this.still = null; if (q.shadow !== o.shadow) this.initShadow(); if (q.msaa !== o.msaa) this.post.rebuild(); this.resize(this.w, this.h); return q.msaa > 0 !== o.msaa > 0 || q.soft !== o.soft; }
 
   // --- materials ---------------------------------------------------------------------------------------------------
-  // Solid model material. inst: instanced with iP/iQ/iT; pivot: moving wheels/rotors; skin: animated soldiers; cut: alpha-tested nets.
-  solid({ inst = false, pivot = false, skin = null, cut = false, dirt = 0.0, snow = 1, double = false, paint = M.camo_west } = {}) {
-    const defines = { GLASS_LIT: M.glass_lit.toFixed(1), GLASS: M.glass.toFixed(1), TRACK: M.track.toFixed(1), RUBBER: M.rubber.toFixed(1), PLASTIC: M.plastic.toFixed(1), GRAIN: Array.from({ length: 80 }, (_, i) => { const d = GRAIN[SOLID[i]?.[0]]; return `vec3(${(d ? M[d[0]] : 0).toFixed(1)},${(d ? d[1] : 0).toFixed(2)},${(d ? d[0] === SOLID[i][0] ? 3.7 : SOLID[i][1] / SOLID[M[d[0]]][1] : 1).toFixed(3)})`; }).join() }; if (inst) defines.INST = 1; if (pivot) defines.PIVOT = 1; if (skin) defines.SKIN = 1; if (cut) { defines.CUT = 1; if (this.q.msaa) defines.A2C = 1; } if (this.q.soft) defines.SOFT_SHADOW = 1;
+  // Solid model material. inst: instanced with iP/iQ/iT; pivot: moving wheels/rotors; skin: animated soldiers; cut: alpha-tested nets. share: whoever asks for the same gets the same one; it stays until the battle is over (sweep), so nobody disposes it himself
+  solid({ inst = false, pivot = false, skin = null, cut = false, dirt = 0.0, snow = 1, double = false, paint = M.camo_west, share = false } = {}) {
+    const key = share && [inst, pivot, cut, dirt, snow, double, paint].join(), L = this.shared ||= new Map(), old = key && L.get(key); if (old && this.mats.has(old)) return old;
+    const defines = { GLASS_LIT: M.glass_lit.toFixed(1), GLASS: M.glass.toFixed(1), TRACK: M.track.toFixed(1), RUBBER: M.rubber.toFixed(1), PLASTIC: M.plastic.toFixed(1), GRAIN: GRAINS }; if (inst) defines.INST = 1; if (pivot) defines.PIVOT = 1; if (skin) defines.SKIN = 1; if (cut) { defines.CUT = 1; if (this.q.msaa) defines.A2C = 1; } if (this.q.soft) defines.SOFT_SHADOW = 1;
     const uniforms = { ...this.U, uObjP: { value: new THREE.Vector4(paint, 0, 0, snow) }, uObjDirt: { value: dirt }, uTeam: { value: new THREE.Vector3(...TEAM[4]) } }; if (skin) uniforms.uAnim = { value: skin };
-    const vert = COMMON + SOLID_VERT + 'void main(){ solidVertex(); }';
-    const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, defines, uniforms, vertexShader: vert, fragmentShader: COMMON + 'uniform float uObjDirt, uLit;\n' + LIGHT + SOLID_FRAG, side: double || cut ? THREE.DoubleSide : THREE.FrontSide });
+    const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, defines, uniforms, vertexShader: SOLID_V, fragmentShader: SOLID_F, side: double || cut ? THREE.DoubleSide : THREE.FrontSide });
     m.lit = 1; if (cut && this.q.msaa) m.alphaToCoverage = true;
-    m.depth = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, defines, uniforms, vertexShader: vert, fragmentShader: COMMON + SOLID_DEPTH_FRAG, side: double || cut ? THREE.DoubleSide : THREE.FrontSide });
-    return this.keep(m);
+    m.depth = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, defines, uniforms, vertexShader: SOLID_V, fragmentShader: SOLID_D, side: double || cut ? THREE.DoubleSide : THREE.FrontSide });
+    if (key) L.set(key, m); return this.keep(m);
   }
   // Any other lit surface: own vertex/fragment code with the shared helpers in scope.
   custom({ vertex, fragment, depthFragment = null, defines = {}, uniforms = {}, side = THREE.FrontSide, transparent = false, depthWrite = true, blending, premultipliedAlpha = false, polygonOffset = 0, light = true, a2c = false }) {
@@ -125,7 +128,7 @@ export class Gfx {
   }
   // Instanced batch of one model part. Write matrices with setMatrixAt and set iP/iQ/iT, then .commit(count).
   batch(model, capacity, opts = {}) {
-    const g = this.geometry(model), a = model.arrays ? model : model, mat = this.solid({ inst: true, pivot: !!g.attributes.aPiv, ...opts }), mesh = new THREE.InstancedMesh(g, mat, capacity);
+    const g = this.geometry(model), a = model.arrays ? model : model, mat = opts.material || this.solid({ inst: true, pivot: !!g.attributes.aPiv, ...opts }), mesh = new THREE.InstancedMesh(g, mat, capacity);
     for (const n of ['iP', 'iQ', 'iT']) { const b = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4).fill(n === 'iT' ? 1 : 0), 4); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); } // iT = 1: no tint, opaque
     if (opts.skin) { const b = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iAn', b); }
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.count = 0; mesh.cap = capacity;

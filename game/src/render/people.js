@@ -172,5 +172,5 @@ export class PeopleLayer {
   pool(s) { const f = this.main.get(s.id)?.fall, q = f ? { x: f.T.P[3] * f.k, z: f.T.P[5] * f.k } : this.spot(s.id) || { x: s.x, z: s.y }; return s.mode === 0 && !s.inT && !(f && f.b >= 0) && !(this.falls?.A.w && this.falls.A.dig(q.x, q.z) > 0) ? q : null; }
   spot(id, out = {}) { const m = this.men.get(id); if (!m) return null; const w = this.falls?.away(m); out.x = m.s.x + (w ? w.x : 0); out.z = m.s.y + (w ? w.z : 0); return out; }
   muzzle(id, rear = false, out = {}) { const m = this.men.get(id); if (!m || this.frame - m.f > 2 || !m.o.clipA || !m.o.weapon) return null; return this.R.muzzle(out, m.o, rear); }
-  dispose() { for (const b of this.R.batches.values()) { this.g.uncast(b.mesh); b.mesh.removeFromParent(); b.mesh.geometry.dispose(); b.mesh.material.dispose(); b.mesh.dispose(); } this.R.batches.clear(); this.R.tex?.dispose(); this.R.detail?.dispose(); this.men.clear(); this.dead.length = 0; }
+  dispose() { for (const b of this.R.batches.values()) { this.g.uncast(b.mesh); b.mesh.removeFromParent(); b.mesh.geometry.dispose(); b.mesh.dispose(); } this.R.mat?.dispose(); this.R.mat?.depth?.dispose(); this.R.mat = null; this.R.batches.clear(); this.R.tex?.dispose(); this.R.detail?.dispose(); this.men.clear(); this.dead.length = 0; }
 }

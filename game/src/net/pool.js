@@ -2,7 +2,7 @@
 // Everybody looks at the same list, oldest search first. Who finds enough people behind him that fit invites them, lets a hub run in his page and looks for the match there; who is invited follows the oldest search that wants him. The rest (match found, fifteen seconds to say yes, setting up, starting) is the business of that hub, as on a server.
 import { SYS, clean } from './wire.js';
 const str = (s, n) => typeof s === 'string' && s.length <= n, before = (a, b) => a.t - b.t || (a.peer < b.peer ? -1 : 1);
-const read = k => { const q = k.q; if (!q || !['1v1', '2v2'].includes(q.s) || !['skirmish', 'front', 'any'].includes(q.m) || !Number.isFinite(q.t) || !str(q.v, 40)) return null; return { peer: k.peer, s: q.s, m: q.m, t: q.t, v: q.v, b: str(q.b, 40) ? q.b : '', g: Array.isArray(q.g) ? q.g.filter(x => str(x, 40)).slice(0, 4) : [], h: str(q.h, 8) ? q.h : '', w: str(q.w, 12) ? q.w : '' }; };
+const read = k => { const q = k.q; if (!q || !['1v1', '2v2'].includes(q.s) || !['skirmish', 'front', 'any'].includes(q.m) || !Number.isFinite(q.t) || !str(q.v, 40)) return null; return { peer: k.peer, s: q.s, m: q.m, t: q.t, v: q.v, b: str(q.b, 60) ? q.b : '', g: Array.isArray(q.g) ? q.g.filter(x => str(x, 60)).slice(0, 4) : [], h: str(q.h, 8) ? q.h : '', w: str(q.w, 12) ? q.w : '' }; };
 
 export class Pool {
   constructor(net, { size, mode }) { this.net = net; this.size = size; this.mode = mode; this.t = SYS.now(); this.b = ''; this.g = []; this.late = new Map(); this.held = false; this.asked = 0; this.shown = ''; this.dead = false; this.beat(); }

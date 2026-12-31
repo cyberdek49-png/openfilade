@@ -17,4 +17,4 @@ export function run(m, sec, { until, each, cmds } = {}) { const { w } = m, n = M
 export function send(m, ...L) { m.w.step(L); for (const e of m.w.ev) m.ev.push([m.w.tick, e]); }
 export const seen = (m, t, f = () => true) => m.ev.filter(([, e]) => e.t === t && f(e));
 export const men = (w, team) => w.sol.filter(s => s.team === team && !s.state).length, cars = (w, team) => w.veh.filter(v => v.team === team && !v.dead && !v.empty).length;
-let good = 0, bad = 0; export const ok = (c, text) => { if (c) good++; else { bad++; console.log('  FAILED  ' + text); } return !!c; }; export const done = () => { console.log(`${good} ok, ${bad} failed`); process.exit(bad ? 1 : 0); };
+let good = 0, bad = 0; export const ok = (c, text) => { if (c) good++; else { bad++; console.log('  FAILED  ' + text); } return !!c; }; export const failed = () => bad; export const done = () => { console.log(`${good} ok, ${bad} failed`); process.exit(bad ? 1 : 0); };

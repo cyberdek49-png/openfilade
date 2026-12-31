@@ -1060,6 +1060,13 @@ drift.t|Noch einmal von den anderen
 drift|Dein Rechner hatte diese Schlacht anders ausgerechnet als die anderen. Er bekommt sie so, wie sie bei ihnen steht, und von da geht es weiter.
 watch.t|Du siehst zu
 watch|Diese Schlacht läuft schon, alle Seiten sind vergeben. Du siehst alles und kannst mitreden, aber du gibst keine Befehle.
+who.free|Verbunden. Mitspielen kann jeder, der das Spiel offen hat, auf der ganzen Welt.
+why.meet|Keiner der öffentlichen Treffpunkte antwortet. Vielleicht ist deine Verbindung weg, oder dieses Netz lässt niemanden durch. Mit Codes, die ihr euch gegenseitig schickt, geht es auch ohne sie.
+codes|Mit Codes spielen
+first.t|Online gehen
+first|Dein Browser findet andere Spieler über öffentliche Treffpunkte: freie Server, die nicht uns gehören. Ein paar weitere zeigen ihm den Weg aus deinem Netz in ihres. Die Gefechte laufen dann direkt zwischen euren Rechnern. Wer mit dir spielt, kann deshalb deine Internetadresse sehen, und diese Server auch. Was du in der Halle schreibst, kann jeder lesen.
+first.yes|Online gehen
+first.no|Jetzt nicht
 #wave
 who|Wer da kommt
 wave|Welle
@@ -2556,7 +2563,7 @@ paste.t|Füge hier den ganzen Code ein. Er beginnt mit OFR1.
 #cre
 sub|Wer das gemacht hat, und die freien Werke darin.
 what|OpenFilade ist ein Strategiespiel über Gräben, Ruinen und Nachschub, das im Browser läuft. Es ist freie Software: Du darfst es spielen, lesen, ändern und weitergeben, nach der GNU General Public License, Version 3.
-free|Es hat keinen Laden, kein Konto und keine Werbung, und es schickt nirgendwohin etwas über dich.
+free|Es hat keinen Laden, kein Konto und keine Werbung. Solange du allein spielst, schickt es nirgendwohin etwas. Online spricht dein Browser mit freien öffentlichen Servern, die ihm andere Spieler finden helfen, und direkt mit denen, die mit dir spielen.
 own|Programm, Kartengenerator, Bilder, Klänge und Texte wurden für dieses Spiel gemacht, wenn eine Liste rechts nichts anderes sagt.
 parts|Werke anderer
 none|Die Quellenlisten gehören nicht zu dieser Kopie. Sie liegen im Ordner assets des Quelltexts.
@@ -4637,4 +4644,15 @@ k.dpad|Steuerkreuz
 k.aim|Der Zeiger zielt, am Rand dreht sich die Sicht
 #weapon
 vog|Drohnengranate
+#hall
+t|Halle
+say|Sag allen etwas, Enter schickt es ab
+none|Noch hat niemand etwas gesagt.
+hide|Ausblenden
+show|Einblenden
+hide.h|Das Gespräch der Halle, da oder weg. Solange es weg ist, hörst du dort niemanden.
+mute|{name} stumm schalten
+muted|{name} ist stumm. Von diesem Spieler liest du nichts mehr.
+no.fast|Eine Zeile alle drei Sekunden.
+no.server|Diese Zeile ging nicht hinaus. Versuch es gleich noch einmal.
 `;

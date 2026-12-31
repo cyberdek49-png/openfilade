@@ -135,7 +135,7 @@ export class Falls {
       const clip = face === 'back' ? 'downed_lie' : 'downed_front', p = R.lieAt(f, clip, f.fr || 0), g = f.env.ground, y = g(p.hx, p.hz), pitch = this.tilt(g, p.hx, p.hz, p.yaw); p.y = y; p.pitch = pitch; m.lie = { x: p.x - s.x, z: p.z - s.y, y: y - s.h, sx: s.x, sy: s.y, g };
       m.yaw = p.yaw; m.pitch = pitch; m.ease = { row: -1, P: R.from({ clipA: clip, frameA: 0, live: f, scale: f.k }, p), u: 0, d: held ? .4 : .9, t: 0, gun: null }; m.laid = R.laid(f) || m.laid; R.let_(f); m.fall = null; m.a.lay(face, clip, f.fr || 0); Object.assign(o, m.a.update(0, L.st)); o.yaw = m.yaw;
     }
-    const Q = m.lie; if (Q) { if (hypot(s.x - Q.sx, s.y - Q.sy) > .12 || s.mode === 5 || !s.state && m.v > .25) { const l = hypot(Q.x, Q.z), k = l < .02 ? 0 : 1 - min(1, dt * max(s.drag || s.mode === 5 ? 1.4 : .3, m.v * .4, l * (s.drag || s.mode === 5 ? 3 : .5)) / l); Q.x *= k; Q.z *= k; Q.y *= exp(-dt * 4); if (!k) m.lie = null; } o.x += Q.x; o.z += Q.z; o.y += Q.y; }
+    const Q = m.lie; if (Q) { if (hypot(s.x - Q.sx, s.y - Q.sy) > .12 || s.mode === 5 || !s.state && m.v > .25) { const l = hypot(Q.x, Q.z), k = l < .02 ? 0 : 1 - min(1, dt * max(s.drag || s.mode === 5 ? 1.4 : .3, m.v * .4, l * (s.drag || s.mode === 5 ? 3 : .5)) / l); Q.x *= k; Q.z *= k; const y = abs(Q.y); Q.y *= y > .01 ? max(exp(-dt * 4), 1 - dt * 3 / y) : 0; if (!k && !Q.y) m.lie = null; } o.x += Q.x; o.z += Q.z; o.y += Q.y; }
     // whoever looks after such a man kneels beside the place where he really lies
     const A = s.act, T = s.task, id = A && /^(revive|treat|medic|loot)$/.test(A.k) ? A.id : T && /^(revive|amb|bear)$/.test(T.k) ? T.id : 0, q = id ? L.main.get(id) : null, t = q && this.away(q); if (t || m.near) { const W = m.near ||= { x: 0, z: 0 }, u = t ? min(1, max(0, 1.2 - hypot(q.s.x - s.x, q.s.y - s.y) / 7)) : 0, dx = (t ? t.x * u : 0) - W.x, dz = (t ? t.z * u : 0) - W.z, l = hypot(dx, dz), k = l < 1e-4 ? 1 : min(1, dt * max(t ? .5 : .06, m.v * .3) / l); W.x += dx * k; W.z += dz * k; o.x += W.x; o.z += W.z; if (!t && hypot(W.x, W.z) < .02) m.near = null; }
   }
@@ -144,7 +144,7 @@ export class Falls {
   // From the pose in which he came to rest into the clips, and the rifle from the ground back into his hands
   ease(s, m, dt, o) {
     if (!m.ease && s.state === 1 && m.a.old && !o.live && this.px > 24) m.ease = { row: -1, P: null, u: 1, d: 1, t: 0, gun: null }; const E = m.ease; if (!E || o.live) { if (m.laid && !(E && E.gun)) o.laid = m.laid; return; } E.u = min(1, E.u + dt / E.d); if (m.laid) { if (s.state && s.mode !== 5 && !HELD.test(o.clipA)) o.laid = m.laid; else if (o.weapon) { if (!/^downed/.test(clipOf(o))) { E.gun = m.laid; E.t += dt; } else o.laid = m.laid; } else this.leave(m, o); }
-    const laid = o.laid, taken = !E.gun || E.t > .95; if (E.gun && taken) m.laid = E.gun = null; if (E.u >= 1 && taken && !m.a.old || !this.R.blend(o, E)) this.eased(m); if (laid) o.laid = laid;
+    const laid = o.laid, taken = !E.gun || E.t > .95; if (E.gun && taken) m.laid = E.gun = null; if (E.u >= 1 && !m.a.old) E.over = (E.over || 0) + dt; if (E.u >= 1 && taken && !m.a.old && !E.late || !this.R.blend(o, E, dt)) this.eased(m); if (laid) o.laid = laid;
   }
   // He rolls from his back to his belly or the other way round; the clip he goes to begins where he lies. o = what the last picture showed
   roll(s, m, o) {
@@ -156,7 +156,7 @@ export class Falls {
   again(s, th, T, team) { const m = this.L.main.get(s.id), o = m?.o; if (!o?.body || !(m.fall || m.lie || m.ease)) return false; if (m.fall) o.live = m.fall; o.heat = th ? th.man(s, T, team, m.heat ||= [0, 0, 0]) : null; this.L.shown++; this.R.push(o); return true; }
   // The body of a dead man is taken up (sim/medic/fallen.js): his weapon stays where it lies, and he is lifted out of the pose in which he lay
   part(d, o) { const f = d.fall, G = f ? this.R.laid(f) : o.laid; if (G) for (const item of [].concat(o.weapon)) if (item) this.R.loose.push({ item, x: G.x, y: G.y, z: G.z, q: G.q, side: o.side, still: true }); }
-  lifted(c, o, dt) { const W = c.was; if (W) { c.was = null; c.ease = { row: -1, P: this.R.from(W.o, o), u: 0, d: .8, t: 0, gun: null }; this.free(W.d); } const E = c.ease; if (!E) return; E.u += dt / E.d; if (E.u >= 1 || !this.R.blend(o, E)) { if (E.row >= 0) this.R.free.push(E.row); c.ease = null; } }
+  lifted(c, o, dt) { const W = c.was; if (W) { c.was = null; c.ease = { row: -1, P: this.R.from(W.o, o), u: 0, d: .8, t: 0, gun: null }; this.free(W.d); } const E = c.ease; if (!E) return; E.u += dt / E.d; if (E.u >= 1) E.over = (E.over || 0) + dt; if (E.u >= 1 && !E.late || !this.R.blend(o, E, dt)) { if (E.row >= 0) this.R.free.push(E.row); c.ease = null; } }
   lost(c) { if (c?.was) this.free(c.was.d); if (c?.ease?.row >= 0) this.R.free.push(c.ease.row); if (c) c.was = c.ease = null; }
   // The rifle of a man who is carried off stays behind
   leave(m, o) { const G = m.laid; m.laid = null; if (m.arms) for (const item of [].concat(m.arms)) this.R.loose.push({ item, x: G.x, y: G.y, z: G.z, q: G.q, side: o.side, still: true }); }

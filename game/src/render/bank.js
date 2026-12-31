@@ -26,6 +26,8 @@ export class ModelBank {
   next(w) { if (w.job) return; const q = this.pick(); if (!q) return; w.job = q.n; w.postMessage({ n: q.n, job: q.job }); }
   // Without worker threads: one model after the other on the page, with pauses so that it can draw
   async run() { if (this.busy) return; this.busy = 1; const { buildArt } = await import('./artbuild.js'); for (let q; (q = this.pick());) { const p = this.wait.get(q.n); this.wait.delete(q.n); try { p.yes(await buildArt(q.job)); } catch (e) { p.no(e); } this.done++; await new Promise(r => setTimeout(r, 0)); } this.busy = 0; }
+  // Nobody needs this model any more: the next one who asks for it has it made anew
+  drop(job) { this.cache.delete(JSON.stringify([job.kind, job.id, job.args, job.lods])); }
   get left() { return this.queue.length + this.wait.size; }
   dispose() { for (const w of this.pool) w.terminate(); this.pool.length = 0; }
 }
@@ -39,7 +41,7 @@ export const lodOf = (pxm, n = 5) => Math.min(n - 1, pxm > 30 ? 0 : pxm > 13 ? 1
 export class Batch {
   constructor(gfx, lods, cap = 8, opts = {}) {
     this.gfx = gfx; this.opts = opts; this.lods = chain(lods); this.cap = cap; this.n = 0; this.lod = 0; this.geo = []; const m = new Float32Array(cap * 16);
-    this.at = { m: null, iP: null, iQ: null, iT: null }; this.mat = opts.material || gfx.solid({ inst: true, pivot: !!this.lods[0].piv, ...opts }); this.mesh = new THREE.InstancedMesh(this.geom(0), this.mat, cap); this.mesh.instanceMatrix = new THREE.InstancedBufferAttribute(m, 16); this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.arrays(cap);
+    this.at = { m: null, iP: null, iQ: null, iT: null }; this.mat = opts.material || gfx.solid({ inst: true, pivot: !!this.lods[0].piv, share: true, ...opts }); this.mesh = new THREE.InstancedMesh(this.geom(0), this.mat, cap); this.mesh.instanceMatrix = new THREE.InstancedBufferAttribute(m, 16); this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.arrays(cap);
     this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.mesh.count = 0; this.mesh.visible = false; (opts.scene || gfx.scene).add(this.mesh); if (opts.shadow !== false) gfx.cast(this.mesh);
   }
   geom(i) { const a = this.lods[i], j = this.lods.indexOf(a); if (!this.geo[j]) { this.geo[j] = this.gfx.geometry(a); if (this.at.iP) this.bind(this.geo[j]); } return this.geo[j]; }
@@ -50,7 +52,7 @@ export class Batch {
   // m = Matrix4 elements (16 numbers), p = [paint, burn, left belt, right belt], q = [rolled, steer, rotor, light up], t = [r, g, b, alpha]
   add(m, p, q, t) { if (this.n >= this.cap) this.grow(); const i = this.n++, A = this.mesh.instanceMatrix.array; for (let k = 0; k < 16; k++) A[i * 16 + k] = m[k]; const P = this.at.iP.array, Q = this.at.iQ.array, T = this.at.iT.array, j = i * 4; for (let k = 0; k < 4; k++) { P[j + k] = p[k]; Q[j + k] = q[k]; T[j + k] = t[k]; } }
   end() { const n = this.n; this.mesh.count = n; this.mesh.visible = n > 0; if (!n) return; for (const a of [this.mesh.instanceMatrix, this.at.iP, this.at.iQ, this.at.iT]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } }
-  dispose() { this.gfx.uncast(this.mesh); this.mesh.parent?.remove(this.mesh); for (const g of this.geo) g?.dispose(); this.mesh.dispose(); if (!this.opts.material) { this.mat.dispose(); this.mat.depth?.dispose(); } }
+  dispose() { this.gfx.uncast(this.mesh); this.mesh.parent?.remove(this.mesh); for (const g of this.geo) g?.dispose(); this.mesh.dispose(); } // the material belongs to all
 }
 export { LAYER_SHADOW };
 

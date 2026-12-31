@@ -1,6 +1,6 @@
 // From browser to browser: for every copy of the game that no server of OpenFilade has handed out and that is no published page, so for a file on this disk and for any other web server. The hub (hub.js) runs in the page of whoever opens a game, each of the others has a line of his own to that page (WebRTC, one data channel).
 // Two browsers can only talk once each of them knows where the other one is, and nobody is here who could tell them: the players send each other two codes (code.js) over whatever they talk with anyway. The host sends an invitation, his friend sends back an answer, the host puts it in. One invitation is for one person.
-// The only foreign computers that are asked are two public STUN servers: they tell a browser how its own address looks from outside, nothing of the game goes there.  ?stun=host:port names another one, ?stun= none at all (a house without internet)
+// The only foreign computers that are asked are public STUN servers: they tell a browser how its own address looks from outside, nothing of the game goes there (link.js names them, and how to use others)
 //   const net = new DirectNet({ version, name })     the same calls and events as Net (ui/lobby.js describes them), net.way = 'direct', without a list and without quick match: there is no place where strangers could meet. Instead:
 //   net.invite(more) -> { code, n }                  the host: a code for one more person, more = another one although the last is not used yet        net.answer(text) -> { ok } | { ok: false, why: 'code' | 'mine' | 'used' | 'way' }        what came back
 //   net.take(text) -> { ok, code } | { ok: false, why: 'code' | 'answer' | 'older' | 'newer' | 'other' | 'way' }      the guest: takes an invitation, code = the answer to send back. Then it goes on by itself: net.on('room')
@@ -11,9 +11,9 @@ import { inside } from './room.js';
 import { facts, lineOf, read, sdp, write } from './code.js';
 import { PAGE_KIT, pick, print, sha } from './secret.js';
 import { SYS } from './wire.js';
+import { servers } from './link.js';
 import { wakeful } from './clock.js';
-const STUN = ['stun.l.google.com:19302', 'stun.cloudflare.com:3478'], HOME = { perIp: 99, roomsPerIp: 9, rooms: 3, clients: 40 }, LONG = 40000, PART = 60000, WAIT = 30e3, utf8 = new TextEncoder(), words = new TextDecoder();
-const servers = () => { const q = new URLSearchParams(globalThis.location?.search || '').get('stun'), L = q === null ? STUN : q.split(',').filter(Boolean); return L.length ? [{ urls: L.map(s => 'stun:' + s) }] : []; };
+const HOME = { perIp: 99, roomsPerIp: 9, rooms: 3, clients: 40 }, LONG = 40000, PART = 60000, WAIT = 30e3, utf8 = new TextEncoder(), words = new TextDecoder();
 // The version in four bytes: three numbers and a fingerprint of the rest
 const mark = v => { const [a = 0, b = 0, c = 0] = String(v).split('+')[0].split('.').map(Number); return [a & 255, b & 255, c & 255, sha(String(v))[0]]; };
 

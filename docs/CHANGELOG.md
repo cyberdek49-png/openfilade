@@ -2,6 +2,19 @@
 
 Newest version first. Battles saved with an older version open in every newer one.
 
+## 0.4.0 - 31 December 2026
+- **Play with people you do not know yet, free, without an account and without a server of ours.** *Multiplayer* on the web page shows who is here and which games are open. One click takes you in, *Find a match* looks for somebody of your size. Players find each other on free public notice boards, the battles run straight from computer to computer.
+- **The hall:** talk with everybody who is here. 200 letters a line, one line every three seconds, one click mutes somebody, and the whole hall can be hidden.
+- **Private games** are in no list. *Copy invitation* gives you a link that leads your friend straight into your lobby. What hangs on the boards about such a game is sealed.
+- When the host closes his page the battle goes on with another host.
+- Before the first time a card says who can see your internet address and who can read the hall. Nothing outside is contacted before that, and nothing at all as long as you play alone.
+- If no notice board can be reached the way with codes still works.
+- A long battle takes less memory: 594 MB instead of 720 after twenty minutes. Building sites stayed in it for ever.
+- Men no longer jump from one pose into another, and whoever falls over a step, a rim or a roof lies there as he fell.
+- A language of your own shows up in the options by itself.
+- A changed version of the game can keep to a world of its own, so that its players only meet each other: `OWN` in `src/net/kinds.js`, or `?world=name` behind the address.
+- New test `tools/test/freegame.mjs`: several real browsers meet and play, on six boards of its own or on the real ones.
+
 ## 0.3.1 - 31 December 2026
 - GO BACK IN after a lost connection works at the first click. The card was drawn anew twice a second for its clock and swallowed the click. The same went for every list that changes under the mouse: no click is lost there any more.
 - Invented place names that sound like a place where people were murdered, like a holy place, a front of our days or an insult no longer come up.

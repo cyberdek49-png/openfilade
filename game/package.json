@@ -1,12 +1,15 @@
 {
   "name": "openfilade",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "OpenFilade - a free, open-source isometric RTS about trenches, combined arms and soldiers who think.",
   "type": "module",
   "license": "GPL-3.0-or-later",
   "private": false,
   "homepage": "https://cyberdek49-png.github.io/openfilade/",
-  "repository": { "type": "git", "url": "git+https://github.com/cyberdek49-png/openfilade.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cyberdek49-png/openfilade.git"
+  },
   "bugs": "https://github.com/cyberdek49-png/openfilade/issues",
   "scripts": {
     "dev": "node tools/serve.mjs",
@@ -15,6 +18,7 @@
     "relay": "node server/relay.mjs"
   },
   "devDependencies": {
+    "@noble/secp256k1": "^3.3.0",
     "esbuild": "^0.28.2",
     "three": "^0.188.0"
   }

@@ -14,7 +14,7 @@ import { detailMaps } from '../art/soldiers/detail.js';
 import { soldierMesh, steps, keep } from '../art/soldiers/mesh.js';
 export { bodyName, hatOf, bends };
 
-const { sin, cos, PI, min, max, abs, floor, atan2 } = Math, RAD = PI / 180, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ease = t => t * t * (3 - 2 * t), wrap = a => a - 2 * PI * Math.round(a / (2 * PI)), mix = (a, b, k) => a + (b - a) * k;
+const { sin, cos, PI, min, max, abs, floor, atan2 } = Math, RAD = PI / 180, SWING = 8.5 /* rad/s: a leg that falls over */, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ease = t => t * t * (3 - 2 * t), wrap = a => a - 2 * PI * Math.round(a / (2 * PI)), mix = (a, b, k) => a + (b - a) * k;
 const ONE = [1, 1, 1], DYE = new Map([[M.cloth_snow, [.5, .52, .56]], [M.cloth_west, [.76, .69, .56]], [M.cloth_east, [.64, .62, .52]]]); // tone of the uniform cloths under the strong low sun; white suits are never brighter than the snow
 const ROPE = [.42, .36, .27], LASER = [[1.6, .1, .06], [.12, 1.5, .2]]; // colour of ropes; beams: red, East green
 const SIDE = b => b[0] === 'w' ? 0 : b[0] === 'e' ? 1 : b[0] === 'r' ? 2 : 0; // side number of a body: 0 West, 1 East, 2 Rebels
@@ -62,11 +62,13 @@ export class SoldierRenderer {
   // Orders a finest model ahead of time, e.g. while the match begins: for (const b of ['west', 'west_b']) R.ask('body', b). With maker = async (kind, name, lod) => soldierMesh(...) in a worker, the page has nothing to do at all.
   ask(kind, name) { const k = `${kind}/${name}/3`; if (this.jobs.has(k) || this.arrays.has(k)) return; const own = () => this.jobs.set(k, steps(kind, name, 3, this.ao)); if (!this.maker) { own(); return; } this.jobs.set(k, null); this.maker(kind, name, 3).then(a => { this.jobs.delete(k); this.arrays.set(k, keep(kind, name, 3, a, this.ao)); }, own); }
   work(ms) { const t = performance.now(); for (const [k, it] of this.jobs) while (it) { if (performance.now() - t > ms) return; const r = it.next(); if (r.done) { this.jobs.delete(k); this.arrays.set(k, keep(...k.split('/').slice(0, 2), 3, r.value, this.ao)); break; } } }
+  // All figures and all they carry share one material; its colour and its depth share uniforms and defines
+  figure(model, cap, o = {}) { const mesh = this.gfx.batch(model, cap, { skin: this.tex, snow: 0, material: this.mat, ...o }); if (!this.mat) { const u = this.mat = mesh.material; u.uniforms.uFold = { value: this.detail }; Object.assign(u.defines, SURFACES); } return mesh; }
   batch(kind, name) {
     const lod = this.level(kind, name), T = (this.quick[kind] ||= [])[lod] ||= new Map(); let b = T.get(name); if (b && b.n < b.mesh.cap) return b; const k = `${kind}/${name}/${lod}`; b = this.batches.get(k);
-    const cap = b ? b.mesh.cap * 2 : lod === 3 ? 48 : kind === 'body' ? this.cap : max(32, this.cap >> 1), mesh = this.gfx.batch(this.model(kind, name, lod), cap, { skin: this.tex, snow: 0, shadow: kind === 'item' || lod === 0 || lod === 3 }), g = mesh.geometry.attributes, u = mesh.material; u.uniforms.uFold = { value: this.detail }; Object.assign(u.defines, SURFACES); mesh.name = k; mesh.frustumCulled = false; // colour and depth material share uniforms and defines
+    const cap = b ? b.mesh.cap * 2 : lod === 3 ? 48 : kind === 'body' ? this.cap : max(32, this.cap >> 1), mesh = this.figure(this.model(kind, name, lod), cap, { shadow: kind === 'item' || lod === 0 || lod === 3 }), g = mesh.geometry.attributes; mesh.name = k; mesh.frustumCulled = false;
     const nb = { mesh, n: 0, tris: this.model(kind, name, lod).tris, mat: mesh.instanceMatrix.array, P: g.iP.array, Q: g.iQ.array, T: g.iT.array, A: g.iAn.array };
-    if (b) { nb.n = b.n; for (const a of ['mat', 'P', 'Q', 'T', 'A']) nb[a].set(b[a]); this.gfx.scene.remove(b.mesh); this.gfx.uncast(b.mesh); b.mesh.geometry.dispose(); b.mesh.material.dispose(); b.mesh.material.depth?.dispose(); b.mesh.dispose(); }
+    if (b) { nb.n = b.n; for (const a of ['mat', 'P', 'Q', 'T', 'A']) nb[a].set(b[a]); this.gfx.scene.remove(b.mesh); this.gfx.uncast(b.mesh); b.mesh.geometry.dispose(); b.mesh.dispose(); }
     this.gfx.scene.add(mesh); this.batches.set(k, nb); T.set(name, nb); return nb;
   }
   // lod: undefined = by zoom, 0 = close-up, 1 = normal, 2 = far
@@ -107,7 +109,7 @@ export class SoldierRenderer {
   // One figure throws the shadows of all bodies while the models are the normal or the far ones: saves a drawing order for each kind of body
   shades() {
     let n = 0; for (const [k, b] of this.batches) if (b.n && k.startsWith('body/')) n += b.n; if (!n) return; let s = this.batches.get('gear/shade');
-    if (!s || s.mesh.cap < n) { if (s) { this.gfx.scene.remove(s.mesh); this.gfx.uncast(s.mesh); s.mesh.geometry.dispose(); s.mesh.material.dispose(); s.mesh.material.depth?.dispose(); s.mesh.dispose(); } const mesh = this.gfx.batch(this.model('body', 'west', 2), max(this.cap, n + 32), { skin: this.tex, snow: 0 }), g = mesh.geometry.attributes; mesh.layers.disable(0); mesh.name = 'gear/shade'; this.gfx.scene.add(mesh); this.batches.set('gear/shade', s = { mesh, n: 0, tris: 0, mat: mesh.instanceMatrix.array, P: g.iP.array, Q: g.iQ.array, T: g.iT.array, A: g.iAn.array }); }
+    if (!s || s.mesh.cap < n) { if (s) { this.gfx.scene.remove(s.mesh); this.gfx.uncast(s.mesh); s.mesh.geometry.dispose(); s.mesh.dispose(); } const mesh = this.figure(this.model('body', 'west', 2), max(this.cap, n + 32)), g = mesh.geometry.attributes; mesh.layers.disable(0); mesh.name = 'gear/shade'; this.gfx.scene.add(mesh); this.batches.set('gear/shade', s = { mesh, n: 0, tris: 0, mat: mesh.instanceMatrix.array, P: g.iP.array, Q: g.iQ.array, T: g.iT.array, A: g.iAn.array }); }
     for (const [k, b] of this.batches) if (b.n && k.startsWith('body/')) { s.mat.set(b.mat.subarray(0, b.n * 16), s.n * 16); for (const a of ['P', 'Q', 'T', 'A']) s[a].set(b[a].subarray(0, b.n * 4), s.n * 4); s.n += b.n; }
   }
   end() { const z = this.gfx.U.uPxM.value; if (z > 8) for (const q of this.loose) this.drop(q); if (z > 28) this.cases(z); if (this.lod) this.shades(); this.tris = 0; for (const b of this.batches.values()) { b.mesh.commit(b.n); this.tris += b.n * b.tris; } }
@@ -183,8 +185,14 @@ export class SoldierRenderer {
   laid(f) { const P = f.T.P, Q = f.T.Q, k = f.k; return f.T.gun ? { x: P[GUN * 3] * k, y: P[GUN * 3 + 1] * k, z: P[GUN * 3 + 2] * k, q: [...Q.subarray(GUN * 4, GUN * 4 + 4)] } : null; }
   // The pose of push(o) with its two clips turned into each other bone by bone: the straight mix of the graphics card shrinks an arm that swings far
   two(o, E) { const t = o.clipB ? clamp(o.blend || 0, 0, 1) : 0; if (!t) return this.pose(o); const k = o.clipA + '>' + o.clipB; if (E.pair !== k) { E.pair = k; E.turn = []; } return blendPose(this.pose({ ...o, clipB: null, blend: 0 }), this.pose({ ...o, clipA: o.clipB, frameA: o.frameB, clipB: null, blend: 0, still: null }), t, new Pose(), E.turn); }
-  // A pose put together for this picture: what the clips show, mixed with the pose E.P he comes from (E.u 0..1), and a hand that takes his rifle up from the ground: E.gun { x, y, z, q }, E.t = seconds since he began to. Changes o so that push() shows it. false = no room
-  blend(o, E) {
+  // No bone turns faster than a limb that falls, seen from the picture before (E.last). Two blends at once, or one that has to change its way round because the pose it goes to has turned on, would throw a leg about in one picture. E.late = something has not yet arrived; E.over = seconds since all blends have ended, from then on it may go faster. held = the rifle goes with the hand
+  calm(P, o, E, dt, held) {
+    const a = euler(-(o.yaw || 0) / RAD, -(o.pitch || 0) / RAD, 0), L = E.last || E.P && { a, q: E.P.q }, H = B.handR, W = B.wpn; E.late = false;
+    if (L) { const t = qmul(qinv(a), L.a), most = min(3, SWING * dt * (1 + 4 * (E.over || 0))) / 2, c = cos(most), h = P.x[H], q0 = P.q[H]; for (let b = 0; b < W; b++) { const q = qmul(t, L.q[b]), p = P.q[b], d = abs(q[0] * p[0] + q[1] * p[1] + q[2] * p[2] + q[3] * p[3]); if (d < c) { P.q[b] = slerp(q, p, most / Math.acos(d)); E.late = true; } } if (E.late) { P.place(0); if (held && P.sw > .5) { const d = qmul(P.q[H], qinv(q0)), v = rot(d, P.x[W].map((x, i) => x - h[i])); P.x[W] = v.map((x, i) => x + P.x[H][i]); P.q[W] = qmul(d, P.q[W]); } } }
+    E.last = { a, q: P.q.map(q => [...q]) };
+  }
+  // A pose put together for this picture: what the clips show, mixed with the pose E.P he comes from (E.u 0..1), and a hand that takes his rifle up from the ground: E.gun { x, y, z, q }, E.t = seconds since he began to. Changes o so that push() shows it. dt = time since the last picture. false = no room
+  blend(o, E, dt) {
     if (!(E.row >= 0) && (E.row = this.room()) < 0) return false; let P = this.two(o, E); const k = o.scale || 1, y = (o.y || 0) + (o.dy || 0); if (E.u < 1 && E.P) { const w = P.sw, x = P.x[B.wpn], q = P.q[B.wpn], a = E.P.x[B.wpn]; const e = ease(E.u); P = !E.mid ? blendPose(E.P, P, e, new Pose(), E.way ||= []) : e < .5 ? blendPose(E.P, E.mid, e * 2, new Pose(), E.way ||= []) : blendPose(E.mid, P, e * 2 - 1, new Pose(), E.wa2 ||= []); if (E.mid) for (const x of P.x) x[1] += .4 * e * (1 - e); P.sw = w; P.x[B.wpn] = x; P.q[B.wpn] = q; if (!E.gun && E.P.sw > .5) { const u = ease(E.u); P.x[B.wpn] = a.map((v, i) => mix(v, x[i], u)); P.q[B.wpn] = slerp(E.P.q[B.wpn], q, u); } }
     if (E.gun) {
       const G = E.gun, i = qinv(euler(-(o.yaw || 0) / RAD, -(o.pitch || 0) / RAD, 0)), g = rot(i, [(G.x - o.x) / k, (G.y - y) / k, (G.z - o.z) / k]), gq = qmul(i, G.q), W = B.wpn, H = B.handR, S = P.x[B.armR], a = ease(clamp(E.t / .42, 0, 1)), b = ease(clamp((E.t - .42) / .5, 0, 1)), far = len(g.map((v, j) => v - S[j])), pull = far > .5 ? (1 - .5 / far) * a : 0; // out of reach: he draws it nearer by the sling
@@ -192,6 +200,7 @@ export class SoldierRenderer {
       const at = g.map((v, j) => mix(mix(v, j === 1 ? v : S[j], pull), P.x[W][j], b) + (j === 1 ? .1 * b * (1 - b) : 0)), q = slerpBy(gq, P.q[W], b, T, 40), hold = b > 0 || a >= 1 ? 1 : a; P.x[W] = at; P.q[W] = q;
       if (hold > 0 && b < 1) { const X = P.clone(), t = rot(q, G0.x).map((v, j) => mix(v + at[j], hx[j], b)), pole = norm(rot(P.q[B.chest], [-.3, -.4, .85]).map((v, j) => mix(v, el[j] / (len(el) || 1), b))); armIK(X, 'R', t, slerpBy(qmul(q, G0.q), hq, b, T, 41), pole); for (const n of ['clavR', 'armR', 'foreR', 'handR']) { const n1 = B[n]; P.q[n1] = slerpBy(P.q[n1], X.q[n1], hold, T, n1); } P.place(B.clavR); }
     }
+    this.calm(P, o, E, dt, !E.gun || E.t >= .42);
     skin(P, this.anim.data, E.row * NB * 12); this.sendRow(E.row); o.live = E; E.at = E.at || {}; E.at.x = o.x; E.at.y = y; E.at.z = o.z; E.at.yaw = o.yaw; E.at.pitch = o.pitch || 0; E.w = o.build || 1; o.mix = undefined; o.laid = undefined; return true;
   }
   // Half way between two poses that lie on opposite sides: on his side, all limbs turned the same way about the line from the hips to the head

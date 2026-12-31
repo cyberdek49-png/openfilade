@@ -1,0 +1,95 @@
+# Two real browsers that know nothing of each other meet on the real public relays: hall, talk, list of games, lobby, battle.
+# Runs four times a day and whenever the network code changes. The result, with the whole log, lies in the branch "status".
+# The two people of the test are in a world of their own (?world=test), nobody who plays ever sees them.
+name: Multiplayer
+
+on:
+  push:
+    branches: [main]
+    paths: ['game/src/net/**', 'game/assets/relays.json', 'game/tools/test/freegame.mjs', '.github/workflows/multiplayer.yml']
+  schedule:
+    - cron: '23 4,10,16,22 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: multiplayer
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      log: ${{ steps.pack.outputs.log }}
+      note: ${{ steps.pack.outputs.note }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Build tools and a browser
+        working-directory: game
+        run: |
+          {
+            npm ci --no-audit --no-fund
+            npm install --no-save --no-audit --no-fund playwright@1.63.0
+            npx playwright install --with-deps chromium
+          } > "$RUNNER_TEMP/setup.txt" 2>&1 || { tail -40 "$RUNNER_TEMP/setup.txt" | tee "$RUNNER_TEMP/log.txt"; exit 1; }
+      - name: Two strangers meet and fight
+        working-directory: game
+        run: |
+          for go in 1 2; do
+            echo "attempt $go" | tee -a "$RUNNER_TEMP/log.txt"
+            if timeout 480 node tools/test/freegame.mjs --relays assets/relays.json --people 2 --seconds 60 --note "$RUNNER_TEMP/note.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
+          done
+          # a relay that is down for an hour is no reason for four mails a day: the truth is in the branch "status"
+          [ "$GITHUB_EVENT_NAME" = schedule ]
+      - id: pack
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP"; touch log.txt note.json
+          echo "log=$(tail -c 60000 log.txt | gzip -9 | base64 -w0)" >> "$GITHUB_OUTPUT"
+          echo "note=$(base64 -w0 note.json)" >> "$GITHUB_OUTPUT"
+
+  # Only this part may write to the repository, and it runs nothing that comes from outside
+  note:
+    needs: play
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Put the result into the branch "status"
+        env:
+          LOG: ${{ needs.play.outputs.log }}
+          NOTE: ${{ needs.play.outputs.note }}
+          TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir out && cd out && git init -q -b status
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin status; then git show FETCH_HEAD:history.tsv > history.tsv || true; fi
+          printf '%s' "$LOG" | base64 -d | gunzip > log.txt || true
+          printf '%s' "$NOTE" | base64 -d > multiplayer.json || true
+          jq -e . multiplayer.json > /dev/null 2>&1 || echo '{"good": false, "why": "the test did not get as far as a result, see log.txt"}' > multiplayer.json
+          [ -s history.tsv ] || printf 'when\tgood\tconnected s\tseen s\ttalk s\tlisted s\tjoined s\tdirect line s\tticks a second\trelays that work\n' > history.tsv
+          jq -r '[.when // (now | todate), .good, .connected, .seen, .talk, .listed, .joined, .line, ((.ticks // []) | map(tostring) | join(" ")), ((.boards // []) | map(select(.state == "on")) | length)] | map(if . == null then "" else . end) | @tsv' multiplayer.json >> history.tsv
+          { head -1 history.tsv; tail -n +2 history.tsv | tail -400; } > h && mv h history.tsv
+          {
+            echo '# Does the multiplayer work on the real relays?'; echo
+            if jq -e .good multiplayer.json > /dev/null; then echo '**Yes.**'; else echo '**Not everything.** The log says what.'; fi
+            echo "Checked $(date -u '+%d %B %Y, %H:%M') UTC, [the run]($RUN). Two browsers that know nothing of each other meet in the hall, open a game and fight. Earlier results: [history.tsv](history.tsv)."; echo
+            echo '```'; cat log.txt; echo '```'
+          } > README.md
+          git add . && git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Multiplayer on the real relays, $(date -u '+%d %B %Y, %H:%M') UTC"
+          git push -q -f origin HEAD:status
