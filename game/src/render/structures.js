@@ -4,14 +4,14 @@
 import { Batch, lodOf, mat, mul, pose, put } from './bank.js';
 import { M, TEAM } from '../art/mats.js';
 const { PI, sin, cos, min, atan2, hypot, floor } = Math, HALF = PI / 2, clamp = (x, a, b) => x < a ? a : x > b ? b : x, smooth = x => (x = clamp(x, 0, 1), x * x * (3 - 2 * x)), hash = (a, b) => { const s = sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - floor(s); };
-const LODS = [0, .06, .14, .3], SIDE = { west: 0, east: 1, rebel: 2 };
+const LODS = [0, .06, .14, .3, -.42], SIDE = { west: 0, east: 1, rebel: 2 };
 // How the simulation's kinds are drawn. [kind of job, model, options]. line: pieces of a stroke, their model runs along X
 const ART = {
   hq: ['str', 'hq'], fob: ['str', 'fob'], barracks: ['str', 'barracks'], factory: ['str', 'factory'], research: ['str', 'research'], helipad: ['str', 'helipad'], medic: ['str', 'medic'], silo: ['str', 'silo'], tunnel: ['str', 'tunnel'],
   outpost: ['def', 'outpost', { sink: 1 }], mgnest: ['def', 'mgnest', { v: 3 }], tower: ['def', 'tower', { v: 2 }], dump: ['def', 'supply_dump', { v: 2 }], bunker: ['def', 'bunker_log', { v: 2 }], pillbox: ['def', 'bunker_concrete'], aagun: ['str', 'aagun', { alt: ['veh', 'gun_cram'] }],
   sandbags: ['def', 'sandbag_wall', { line: 1, v: 4 }], twall: ['def', 'twall', { line: 1, v: 3 }], wire: ['def', 'wire_triple', { line: 1, v: 3, flat: 1 }], hedgehogs: ['def', 'tanktrap_row', { line: 1, v: 3 }], camonet: ['def', 'camonet_vehicle', { v: 3, fit: [7.2, 7.2] }], mines: ['def', 'mine', { v: 2 }], ied: ['def', 'ied', { v: 2 }],
 };
-const UNDER = new Set(['tile', 'charge', 'aidpost', 'tbarracks']), STAGES = 7;
+const UNDER = new Set(['tile', 'charge', 'aidpost', 'tbarracks']), STAGES = 7, LOOSE = new Set(['wire', 'mines', 'camonet', 'ied', 'tunnel', 'hedgehogs', 'twall', 'sandbags', 'dline']); // LOOSE: grass and corn go on growing between them
 
 export class StructureLayer {
   constructor(gfx, bank, { map, theme = 'autumn', terrain = null } = {}) { this.g = gfx; this.bank = bank; this.map = map; this.theme = theme; this.terrain = terrain; this.models = new Map(); this.vis = new Map(); this.time = 0; this.frame = 0; this.R = mat(); this.L = mat(); this.W = []; this.p = [0, 0, 0, 0]; this.q = [0, 0, 0, 0]; this.t = [1, 1, 1, 1]; }
@@ -30,7 +30,7 @@ export class StructureLayer {
   // s = structure of the simulation. show: visible for this player (0 hides it), hl: lit up 0..1
   draw(s, { show = true, hl = 0, tick = 0, alpha = 1 } = {}) {
     if (!show || UNDER.has(s.kind) || !this.inView(s.x, s.y, s.hx + s.hy)) return; const A = ART[s.kind]; if (!A) return; const o = A[2] || {}; let V = this.vis.get(s.id); if (!V) { V = { m: null, f: 0, st: -2, open: 0, spin: hash(s.id, 1) * 6, aim: {} }; this.vis.set(s.id, V); } V.f = this.frame; V.s = s; V.k = alpha; V.tick = tick;
-    const n = o.v || 1, v = s.seed % n, base = this.args(A, s.side, v); let m = null; const begun = s.began || s.built > 0; if (!begun || s.razed) return; // only a plan: ghosts.js draws it. A plan given up and a building taken down in good order leave clear ground, no ruin
+    const n = o.v || 1, v = s.seed % n, base = this.args(A, s.side, v); let m = null; const begun = s.began || s.built > 0; if (!begun || s.razed) return; if (!V.mown) { V.mown = 1; if (!LOOSE.has(s.kind)) this.clearing?.(s); } // only a plan: ghosts.js draws it. A plan given up and a building taken down in good order leave clear ground, no ruin
     if (s.gone) { if (o.line || s.kind === 'mines') return this.gone(s, V, A, o, base); m = this.model('ruin', A[1], base); if (m.bad) return this.gone(s, V, A, o, base); }
     else if (s.built < 1 && !o.line && A[0] !== 'def') { const st = clamp(floor(s.built * STAGES), 0, STAGES - 1); m = this.model('site', A[1], { ...base, progress: (st + .6) / STAGES }, 5); if (m.bad) m = this.model(A[0], A[1], base); }
     else { m = this.model(A[0], A[1], base, 4); if (m.bad && o.alt) m = this.model(o.alt[0], o.alt[1], {}); }
@@ -57,5 +57,9 @@ export class StructureLayer {
   }
   def(s) { return this.vis.get(s.id)?.m?.def || null; }
   point(s, at, out = {}) { const V = this.vis.get(s.id); return V?.W ? put(V.W, at, out) : null; }
+  // The heavy gun on the post of this man as it was drawn last: its pivot, the angle it points to, how far it is raised. null = there is none
+  heavy(s, man, out = {}) { const V = this.vis.get(s?.id), D = V?.m?.def, M = D?.mounts; if (!V?.W || !M || !s.posts) return null; const j = s.posts.filter(p => p.gun).findIndex(p => p.by === man.id); if (j < 0) return null; const n = j ? 'gun2' : M.gun1 ? 'gun1' : 'gun', at = M[n]; if (!at) return null; put(V.W, at, out); out.a = V.aim[n] ?? man.aim; out.e = man.tgt ? man.pitch || 0 : -.03; return out; }
+  // Mouth of its barrel
+  mouth(s, man, out = {}) { const q = this.heavy(s, man, out); if (!q) return null; const L = man.side === 'west' ? 1.2 : man.side === 'east' ? 1.32 : 1.25, c = cos(q.e), l = L * c - .13 * sin(q.e); q.x += cos(q.a) * l; q.z += sin(q.a) * l; q.y += L * sin(q.e) + .13 * c; return q; }
   dispose() { for (const m of this.models.values()) for (const p of m.parts) p.b.dispose(); this.models.clear(); this.vis.clear(); }
 }

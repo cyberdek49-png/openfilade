@@ -78,12 +78,12 @@ export class Audio {
     for (const s of w.sol || []) if (!s.state) for (const g of s.w || []) arm(g.W?.id || g); for (const s of w.str || []) if (fresh(s.kind)) for (const g of [s.gun, ...(s.guns || [])]) arm(g?.W?.id); for (const p of w.air?.planes || []) if (fresh(p.kind)) for (const k of p.small ? ['drone_buzz', 'oneway_loop', 'expl_bomb'] : ['jet_loop', 'jet_flyby', 'expl_airburst']) B.want(k); if (w.drones?.list?.length && fresh('drones')) { B.want('drone_buzz'); arm('fpv'); }
   }
   attach(game) { this.leave(true); this.bank.soft = !this.offline; this.game = game; this.w = game.w; if (game.on && game !== this.sub) { this.sub = game; game.on('tick', ev => this.tick(ev?.length !== undefined ? ev : game.w.ev, game.w)); game.on('select', sel => { if (this.game === game) this.select(sel); }); } if (game.settings?.get) this.applySettings(game.settings); this.ev = this.w.ev; if (this.loaded !== game.w && !this.offline) this.load(game.w); this.voices.begin(); if (!this.offline && this.voices.live) this.voices.preload(this.voices.set); this.listen(); }
-  leave(quiet) { this.mix?.hush(); this.loops.stop(); this.voices.stop(); this.leaving = true; if (!quiet) this.tune.play(null); this.leaving = false; const soft = this.bank.soft; this.clear(); this.bank.soft = soft && quiet; this.game = this.w = null; this.speed = 1; if (this.paused) { this.paused = false; this.mix?.gate(true); } }
+  leave(quiet) { this.mix?.hush(); this.loops.stop(); this.voices.stop(); this.leaving = true; if (!quiet) this.tune.play(null); this.leaving = false; const soft = this.bank.soft; this.clear(); this.bank.soft = soft && quiet; this.game = this.w = null; if (!quiet) this.sub = this.loaded = null; /* nothing of the battle stays */ this.speed = 1; if (this.paused) { this.paused = false; this.mix?.gate(true); } }
 
   // --- the ear ------------------------------------------------------------------------------------------------------------
   listen() {
     const g = this.game, c = g?.cam, v = g?.gfx?.view, L = this.ear; if (!c && !v) return; const span = c?.span ?? v.span ?? 90, yaw = (c?.yaw ?? v.yaw ?? 45) * RAD, w = c?.w || g.gfx?.w || 16, h = c?.hpx || g.gfx?.h || 9; L.x = c?.x ?? v.x; L.y = c?.y ?? v.z; L.z = c?.h ?? v?.y ?? 0; L.span = span; L.W = span * w / h; L.sa = Math.sin(yaw); L.ca = Math.cos(yaw); L.half = L.W / 2; L.under = !!g.under;
-    const d = g.mode?.k === 'fpv' ? g.mode.body?.() : null; L.own = 0; if (d) { L.own = d.id; L.x = d.x; L.y = d.y; L.z = d.h; L.W = 46; L.half = 23; L.sa = -Math.sin(d.dir); L.ca = -Math.cos(d.dir); L.under = false; } // whoever flies a drone himself hears the battle from the drone, left and right as it looks
+    const d = g.mode?.k === 'fpv' ? g.mode.body?.() : g.mode?.ear?.(); L.own = 0; if (d) { L.own = d.id; L.x = d.x; L.y = d.y; L.z = d.h; L.W = 46; L.half = 23; L.sa = -Math.sin(d.dir); L.ca = -Math.cos(d.dir); L.under = false; } // whoever flies a drone himself hears the battle from the drone, left and right as it looks
     L.h2 = (L.W * .45) ** 2; L.low2 = L.W * L.W; L.far = 25 + .6 * L.W + .0045 * L.W * L.W; if (d) { L.h2 = Math.max(9, d.alt || 0) ** 2; L.far = 4; } L.width = .75 - .27 * smooth(40, 400, L.W); L.near = 1 - smooth(40, 130, L.W); // measured: see the mix reference in docs/design/audio-bible.md
   }
   // How a sound arrives from a place: q = { D: distance, db: loss, pan, lp: treble limit, send: echo, w: width of its stereo picture }
@@ -91,8 +91,8 @@ export class Audio {
     const L = this.ear, q = this.q, dx = x - L.x, dy = y - L.y, r2 = dx * dx + dy * dy, up = z - L.z, D = Math.sqrt(r2 + L.h2 + (up > 15 ? up * up * .25 : 0)), u = (dx * L.sa - dy * L.ca) / L.half, far = Math.sqrt(r2 + L.low2) / 120, big = d.cat === 'boom'; q.D = D; q.u = u; const ref = big ? d.ref * .8 : d.ref; q.db = D > ref ? -20 * d.roll * Math.log10(D / ref) : 0; if (big && D > 100) q.db -= (D - 100) / 130;
     q.pan = clamp(u / (1 + .6 * Math.abs(u)), -1, 1) * L.width * (ASIDE[d.cat] || 1); q.lp = 21000 / (1 + Math.pow(far, 1.25)) * (TREBLE[d.cat] || 1); q.send = big ? Math.min(.45, .14 + D / 1200) : Math.min(.5, .15 + D / 800); q.w = (WIDE[d.cat] || .7) * (1 - .7 * smooth(50, 420, D)); if (L.dust > .02 && D > 40) { q.lp *= 1 - .45 * L.dust; q.db -= 3 * L.dust; } return q; // a sandstorm swallows what is not close by
   }
-  // Sound needs its time: 343 m/s from the place to the camera above the view
-  lag(x, y, z = 0) { if (!this.lagOn) return 0; const L = this.ear, dx = x - L.x, dy = y - L.y; return Math.min(2.5, Math.sqrt(dx * dx + dy * dy + L.far * L.far + z * z * .25) / AIR) / this.speed; }
+  // Sound needs its time: 343 m/s. But what happens in the middle of the picture is heard at once, however high the camera stands: only the way it is further off than that takes time. At 60 m of picture height the edge comes .03 s later, a blast 340 m away .7 s
+  lag(x, y, z = 0) { if (!this.lagOn) return 0; const L = this.ear, dx = x - L.x, dy = y - L.y; return Math.min(2.5, (Math.sqrt(dx * dx + dy * dy + L.far * L.far + z * z * .25) - L.far) / AIR) / this.speed; }
   get team() { const g = this.game, P = g?.w?.players?.[g.me]; return P && g.live !== false ? P.team : -1; }
   sees(x, y) { const t = this.team; return t < 0 || !this.w?.visible || this.w.visible(t, x, y); }
   // Closed places with an echo of their own: tunnels (the man in it knows), halls inside a mountain (the map knows)
@@ -235,6 +235,7 @@ export class Audio {
 const STRUCT = /wire|sandbag|net|trap|hedgehog|crate|fence|sign|ied|mine/; // light structures a vehicle drives over
 const mine = (a, w, pl) => a.game && pl === a.game.me, pos = (w, id) => w.byId?.get(id);
 export const ON = {
+  hit(a, e, w, T) { a.impact(e, T); }, // a bullet that was on its way for a while arrives (sim/hand.js)
   shot(a, e, w, T) { const W = WEAPONS[e.w]; if (!W) return; if (a.counted.get(e.id) !== w.tick) a.shot(e.id, W, e.x, e.y, e.z, T); a.crack(e, T); a.impact(e, T); a.heat(e.x, e.y, .012); },
   launch(a, e, w, T) { const W = WEAPONS[e.w]; if (!W) return; const cold = W.kind === 'ballistic' && w.combat?.list?.some(p => p.id === e.id && p.boost), pot = W.id === 'smoke' && pos(w, e.src)?.isVeh; if (a.counted.get(e.src) !== w.tick && !cold && !pot) a.shot(e.src || 0, W, e.x, e.y, e.z, T); if (e.T && W.kind !== 'grenade') { a.whistle(e, T); a.voices.shells(e, w); } if (W.kind !== 'cannon' && W.kind !== 'grenade') a.voices.shot(W, e.src, w); a.heat(e.x, e.y, .05); },
   gone(a, e, w, T) { const it = a.fly.get(e.id); if (!it) return; a.fly.delete(e.id); if (T + a.lag(e.x, e.y) > it.stop - .3) return; if (it.s) it.s.kill(.02); else it.t = -1e9; }, // ended early (house, shot down): no whistle to the old end
@@ -306,5 +307,5 @@ export const ON = {
   flag(a, e, w) { if (a.team >= 0 && e.k === 'taken') { if (e.team === a.team) a.ui('flag_taken'); else if (e.from === a.team) a.ui('flag_lost'); } a.voices.on(e, w); },
   over(a, e, w) { if (a.over) return; a.over = true; const won = e.team === a.team || a.team < 0; a.voices.on(e, w); a.tune.play(won ? 'victory' : 'defeat', { wait: .4, fade: .3, or: won ? 'sting_victory' : 'sting_defeat' }); }, // the short signal only when the piece is missing: two melodies at once would clash
   say(a, e, w) { a.voices.on(e, w); }, out(a, e, w) { a.voices.on(e, w); }, rank(a, e, w) { a.voices.on(e, w); },
-  drone(a, e, w, T) { if (e.k === 'lost' && e.id === a.ear.own) a.ui('ui_radio_off', { db: 7, rate: .8 }); else if (e.k === 'net') a.at('wood_break', e.x, e.y, e.z, { t: T, db: -8, rate: 1.3 }); }, // the link of the own drone breaks, a net caught one
+  drone(a, e, w, T) { if (e.k === 'lost' && e.id === a.ear.own) a.ui('ui_radio_off', { db: 7, rate: .8 }); else if (e.k === 'net') a.at('wood_break', e.x, e.y, e.z, { t: T, db: -8, rate: 1.3 }); else if (e.k === 'falls' || e.k === 'down' && e.kind === 'recon') a.at('wood_break', e.x, e.y, e.z, { t: T, db: -7, rate: 1.7 }); }, // the link of the own drone breaks, a net caught one, one is shot
 };

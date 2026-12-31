@@ -27,6 +27,7 @@ export const SCHEMA = [
   D('flash', 'video', 'pick', 'full', { values: ['full', 'soft', 'off'] }),
   D('shake', 'video', 'bar', 50, { min: 0, max: 100, step: 10 }),
   D('tilt', 'video', 'flag', false),
+  D('far', 'video', 'pick', 'real', { values: ['real', 'paper'] }),
   D('weather', 'video', 'flag', true),
   D('calm', 'video', 'flag', !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
   D('fullscreen', 'video', 'flag', false, { live: 1 }),
@@ -48,6 +49,10 @@ export const SCHEMA = [
   D('zoom', 'keys', 'bar', 50, { min: 10, max: 100, step: 10 }),
   D('dragpan', 'keys', 'pick', 'grab', { values: ['grab', 'push'] }),
   D('zoomto', 'keys', 'flag', true),
+  D('handsens', 'keys', 'bar', 50, { min: 0, max: 100, step: 5 }), // steering by hand: drones (pilot.js), lens and single man
+  D('handinvert', 'keys', 'flag', false),
+  D('pad', 'keys', 'flag', true),
+  D('padsens', 'keys', 'bar', 50, { min: 0, max: 100, step: 5 }),
   // game
   D('lang', 'game', 'pick', 'en', { values: ['en', 'de', 'zh'] }),
   D('name', 'game', 'text', '', { max: 20 }),

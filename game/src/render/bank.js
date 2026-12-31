@@ -32,8 +32,8 @@ export class ModelBank {
 
 // lods as they come from artbuild ('same' = use the finer one before)
 export const chain = lods => { const o = []; for (const a of lods) o.push(a === 'same' ? o[o.length - 1] : a); return o; };
-// The drawing level for the present zoom: device pixels per metre -> index into [full, 5 cm, 12 cm, 30 cm]
-export const lodOf = (pxm, n = 4) => Math.min(n - 1, pxm > 30 ? 0 : pxm > 13 ? 1 : pxm > 6 ? 2 : 3);
+// The drawing level for the present zoom: device pixels per metre -> index into [full, 5 cm, 12 cm, 30 cm, half a metre (most of the map in the picture)]
+export const lodOf = (pxm, n = 5) => Math.min(n - 1, pxm > 30 ? 0 : pxm > 13 ? 1 : pxm > 6 ? 2 : pxm > 3.6 ? 3 : 4);
 
 // Many copies of one part. All levels of detail share the same list of places.
 export class Batch {

@@ -7,15 +7,16 @@
 //   - an ammunition bearer (s.crate = 1) puts his crate down when the others run low, everybody within 8 m takes from it. He fetches the next one from up to 170 m away
 //   - whoever is short takes the rounds of a fallen comrade (3 s)
 // SUPPORT SQUAD   without an order its men serve everybody within 120 m who asks: squads, mortars, gun posts, outposts. They fetch from up to 260 m
-// RUNNER          belongs to an outpost (q.home) and carries crates from the nearest base to it, bent down when he is shot at
+// RUNNER          belongs to an outpost (q.home) and carries crates from the nearest base to it, through the trench between them, bent down as long as the enemy is near or shoots
 // MAN        s.act {k: 'rearm', id} | {k: 'loot', id} | {k: 'crate', id, n} picks crates up | {k: 'putdown', to}      s.task {k: 'ammo', st: 'go' | 'do' | 'bring' | 'home', id: source, n: crates, to: squad or structure, m: man}      s.carry = 'crate' while he has one in his arms, s.am 0..1 his own share, s.ls that of the weapon he has least for
 // COMMANDS   rearm {ids, v}   thrift {ids, v} (the two switches)      ORDER  rearm {s: structure or truck; without it the nearest source} everybody goes there, fills up and waits
 // EVENTS     box {id, x, y, z, by}   boxgone {id, x, y}   rearm {id, x, y, z}   loot {id, of, x, y, z}   crates {id: structure, x, y, z}      NOTES  outpostdry, basedry (economy.js), nosource
 // VEHICLES   standing beside a base or an ammunition truck they fill up as well (vehicles.service)
 import { ROLES } from './data/units.js';
+import { INF } from './nav.js';
 import { atan2, sin, cos, len, turn, PI } from './gmath.js';
 export const PER_CRATE = 5, REARM = 2.5;
-const LOW = .7, ASK = .42, WALK = 45, LINKED = 120, FETCH = 170, SERVE = 120, STORE = 260, RUN = 520, LOAD = 1.8, DOWN = 1.1, LOOT = 3, BOMBS = 12, OLD = 14400, TRUCK = 26;
+const LOW = .7, ASK = .42, WALK = 45, LINKED = 120, FETCH = 170, SERVE = 120, STORE = 260, RUN = 520, LOAD = 1.8, DOWN = 1.1, LOOT = 3, BOMBS = 12, OLD = 14400, TRUCK = 26, LOWT = 400, FEAR = 130;
 // left = what the bar of the interface shows, rest = share of the pouches without the magazine in the weapon: that is what decides when somebody goes for more
 const left = G => Math.min(1, (G.ammo + G.mag) / (G.W.ammo + (G.W.mag || 1))), rest = G => G.ammo / G.W.ammo, bearer = s => ROLES[s.role].crate && s.role !== 'loader', idleWork = s => s.task?.k === 'work';
 
@@ -87,7 +88,11 @@ export class Supply {
 
   // --- one man on his way ----------------------------------------------------------------------------------------------
   go(s, e, o) { const w = this.w; if (idleWork(s)) w.works.free(s); s.keepGoal = s.goal || w.squads_.here(s, s.dir); s.act = null; s.task = { k: 'ammo', st: 'go', id: e.id, n: 0, to: 0, m: 0, loot: 0, t0: w.tick, t1: w.tick, c: 0, ...o }; this.walk(s, this.stand(s, e)); }
-  walk(s, p) { this.w.medical.goTo(s, p); }
+  // Runners keep to the trench that ties their outpost to its base: open ground counts double for them
+  walk(s, p) {
+    const w = this.w; w.medical.goTo(s, p); const g = s.goal; if (s.sq?.def.auto !== 'runner' || s.mode !== 0 || !g || g.b0 !== undefined || !w.byId.get(s.sq.home)?.linked || len(g.x - s.x, g.y - s.y) < 12) return;
+    const N = w.nav, D = new Uint8Array(N.n), R = N.rep[INF], e = w.earth.sdf; for (let q = 0; q < N.n; q++) if (R[q] >= 0 && e[R[q]] >= 128) D[q] = 16; s.legs.length = 0; N.request(s, INF, [[s.x, s.y]], g.x, g.y, { urgent: true, flat: 1, danger: D });
+  }
   quit(s, run = 0) { this.w.medical.quit(s, null, run); }
   trip(s, T) {
     const w = this.w, t = w.tick, sq = s.sq, onWay = s.legs.length || s.tn || w.nav.pending(s) || s.goal?.then; if (s.act) return; if (T.st === 'home') { if (!onWay) { s.task = null; w.medical.hands(s); } return; } if (T.st === 'do') { this.done(s, T); return; }
@@ -142,7 +147,7 @@ export class Supply {
       else { const e = this.source(s, STORE, 1, c && !c.isSquad ? c.id : 0); if (e) this.go(s, e, { n: 1, to: c?.id || 0 }); } }
   }
   runner(sq, men) {
-    const w = this.w, t = w.tick, hot = t - sq.under < 100; sq.st = hot ? 'crouch' : 'auto'; if (t < (sq.amT || 0)) return; sq.amT = t + 24; let H = w.byId.get(sq.home); if (!H || H.gone || H.team !== sq.team || H.kind !== 'outpost') { let bd = 300; H = null; for (const id of this.stores[sq.team]) { const s = w.byId.get(id); if (s && s.kind === 'outpost' && !s.gone && s.pl === sq.pl) { const d = len(s.x - sq.x, s.y - sq.y); if (d < bd) { bd = d; H = s; } } } if (H) sq.home = H.id; else return; }
+    const w = this.w, t = w.tick, hot = t - sq.under < LOWT || t < (sq.lowT || 0); sq.st = hot ? 'crouch' : 'auto'; if (t < (sq.amT || 0)) return; sq.amT = t + 24; let H = w.byId.get(sq.home); if (!H || H.gone || H.team !== sq.team || H.kind !== 'outpost') { let bd = 300; H = null; for (const id of this.stores[sq.team]) { const s = w.byId.get(id); if (s && s.kind === 'outpost' && !s.gone && s.pl === sq.pl) { const d = len(s.x - sq.x, s.y - sq.y); if (d < bd) { bd = d; H = s; } } } if (H) sq.home = H.id; else return; } const c = w.build.crewOf(H); if (c && t - c.under < 200 || w.works.danger(sq.team, sq.x, sq.y, FEAR) || w.works.danger(sq.team, H.x, H.y, FEAR)) sq.lowT = t + 200; // his head stays below the edge while the enemy is about
     for (const s of men) {
       if (s.act || s.task || s.legs.length || s.mode > 1 || s.away || w.nav.pending(s) || (s.amN || 0) > t) continue; if (s.crate > 0) { s.carry = 'crate'; s.haul = .86; s.keepGoal = null; s.task = { k: 'ammo', st: 'bring', id: 0, n: s.crate, to: H.id, m: 0, loot: 0, t0: t, t1: t, c: 0 }; this.walk(s, this.stand(s, H)); continue; }
       if (H.crates + this.way(H.id) < H.def.crates - 1) { const e = this.nearest(s, this.around(s.team, H.x, H.y, RUN, 1, 0).filter(e => e.kind !== 'outpost'), RUN); if (e) { this.go(s, e, { n: 2, to: H.id }); s.keepGoal = null; continue; } }

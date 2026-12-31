@@ -22,8 +22,9 @@ Every note is a recording of a real instrument. There is no synthesizer in the m
   https://github.com/sgossner/VSCO-2-CE (used at commit 52ceb8232052f43e60090dbdccc6eff7d0252ac2)
   Versilian Studios / Sam Gossner and Ivy Audio / Simon Dalzell; sample cutting by Elan Hickler (Soundemote).
   Homepage: http://vis.versilstudios.net/vsco-community.html
-  Used: string sections, solo contrabass, horn, trombones, tuba, trumpet, upright piano, organ pedals, marimba, timpani,
-  bass drum, large ethnic drum, tenor drum, snares, gong, cymbals, anvil, brake drum, struck metal.
+  Used in the game: string sections, solo contrabass, horn, trombones, tuba, trumpet, upright piano, organ pedals, marimba,
+  timpani, bass drum, large ethnic drum, tenor drum, snares, gong, cymbals, anvil, brake drum, struck metal.
+  Used in the trailer as well: solo violin, tubular bells, slapstick, shaker.
 
 ## Tools (nothing of them is contained in the files)
 

@@ -15,4 +15,6 @@ export function kind(ai) { if (!ai) return null; const style = ai.general ?? ai.
 export function prepare(opt) { for (const T of opt.teams || []) for (const p of T.players || []) { const k = kind(p.ai); if (k && p.ai.supply === undefined) p.ai.supply = k.supply; } return opt; }
 export function makeGenerals(w) { const L = []; let land = null; for (const P of w.players) { const k = kind(P.ai); if (!k || w.game.drives?.(P.i)) continue; // some modes move the units themselves (sim/modes/)
     if (P.ai.supply === undefined) P.ai.supply = k.supply; land ||= survey(w); L.push(new General(w, P.i, { style: k.style, level: k.level, seed: w.opt?.seed ?? 1, land })); } return L; }
-export function thinkAll(w, L) { const out = []; for (const g of L) for (const c of g.think(w)) out.push(c); return out; }
+// What a general is up to is told to the other generals of his side (team.js), as people do over the radio
+export function tell(w, L, cmds) { for (const c of cmds) { if (c.c !== 'plan') continue; const team = w.players[c.p].team; for (const g of L) if (g.p !== c.p && g.team === team) g.heard?.(w, { t: 'plan', pl: c.p, team, k: c.k, pts: c.pts, units: c.units, f: c.f }); } }
+export function thinkAll(w, L) { const out = []; for (const g of L) for (const c of g.think(w)) out.push(c); if (L.length > 1) tell(w, L, out); return out; }

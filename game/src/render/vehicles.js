@@ -9,11 +9,11 @@ import { M, TEAM } from '../art/mats.js';
 import * as SUPPORT from '../art/vehicles/support.js';
 
 const { PI, sin, cos, min, max, abs, round } = Math, TAU = PI * 2, DEG = PI / 180, wrap = a => a - TAU * round(a / TAU), mix = (a, b, k) => a + (b - a) * k, turn = (a, b, k) => a + wrap(b - a) * k, clamp = (x, a, b) => x < a ? a : x > b ? b : x, smooth = x => (x = clamp(x, 0, 1), x * x * (3 - 2 * x));
-export const LODS = [0, .045, .11, .28];
+export const LODS = [0, .045, .11, .28, -.4];
 const SIDE = { west: 0, east: 1, rebel: 2 };
 // Recoil of the barrel in metres, and how hard the shot rocks the hull (radians per second)
 const KICK = { l55: [.42, .34], d125: [.38, .34], a100: [.24, .16], m119: [.8, .2], bushmaster: [.09, .03], a30: [.08, .03], kpvt: [.07, .02], gepard35: [.1, .03], cram: [.05, 0], m230: [.05, .004] };
-const BLADES = { ah64: [4, 7.3], uh60: [4, 8.18], hind: [5, 8.65], ka52: [3, 7.25] }; // number of rotor blades, radius
+const TAIL = 4.7, OPEN = 1 / 120; // how much faster the tail rotor turns; seconds that the shutter is open for the blur of the rotors (half of a picture, as with film cameras)
 
 // Which model shows this vehicle?
 export function modelOf(v) {
@@ -22,33 +22,40 @@ export function modelOf(v) {
 }
 export const paintOf = (side, theme) => side === 'rebel' ? M.camo_rebel : theme === 'desert' ? M.camo_desert : side === 'east' ? M.camo_east : M.camo_west;
 
-// Rotor blur: a disc with the shadow of every blade smeared out behind it
-const DISC_V = `in vec4 iA; in vec4 iB; in vec4 iC; in vec4 iD; out vec2 vP; flat out vec4 vD; out vec3 vW; void main(){ vP = position.xz; vD = iD; vec3 p = iA.xyz * position.x * iD.x + iB.xyz * position.y + iC.xyz * position.z * iD.x + vec3(iA.w, iB.w, iC.w); vW = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
-const DISC_F = `in vec2 vP; flat in vec4 vD; in vec3 vW; out vec4 o; void main(){ float r = length(vP); if (r > 1.0) discard; float a = atan(-vP.y, vP.x), n = vD.z, s = fract((vD.y - a) * n / 6.2831853); float smear = pow(1.0 - s, 2.2) * smoothstep(0.0, 0.04, s); float w = smoothstep(1.0, 0.985, r) * smoothstep(0.03, 0.12, r); float tip = smoothstep(0.93, 0.965, r); float k = (0.055 + 0.30 * smear * mix(1.0, 0.6, r)) * w * vD.w; vec3 c = mix(vec3(0.020, 0.021, 0.022), vec3(0.42, 0.36, 0.12), tip * 0.55) * (uSunCol * 0.35 + 0.35); o = vec4(c, k); }`;
+// Rotor blur: what the blades leave behind them while the shutter is open. iB: the angle they turn meanwhile (negative = clockwise), their width as a part of the radius (a disc is flat, so nobody needs its height here)
+const DISC_V = `in vec4 iA; in vec4 iB; in vec4 iC; in vec4 iD; out vec2 vP; flat out vec4 vD; flat out vec2 vE; void main(){ vP = position.xz; vD = iD; vE = iB.xy; vec3 p = (iA.xyz * position.x + iC.xyz * position.z) * iD.x + vec3(iA.w, iB.w, iC.w); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
+const DISC_F = `in vec2 vP; flat in vec4 vD; flat in vec2 vE; out vec4 o; void main(){
+  float r = length(vP); if (r > 1.0) discard; float q = 6.2831853 / vD.z, s = abs(vE.x), w = vE.y / max(r, 0.04), u = mod(sign(vE.x) * (vD.y + atan(vP.y, vP.x)) + w * 0.25, q), c = 0.0; // w: angle that a blade covers here, u: angle behind the front edge of the next one (a quarter of the blade is ahead of its axis)
+  for (int i = 0; i < 4; i++) { c += max(0.0, min(u, s) - max(u - w, 0.0)); u += q; } c = pow(min(c / s, 1.0), 0.8); // how long this blade and the ones ahead of it were over this place
+  vec3 a = mix(vec3(0.030, 0.031, 0.028), vec3(0.43, 0.32, 0.07), smoothstep(0.955, 0.970, r) * 0.8) * (uSunCol * 0.42 + uSkyCol * 0.70); o = vec4(a, (0.03 + 0.97 * c) * smoothstep(1.0, 0.985, r) * smoothstep(0.05, 0.12, r) * vD.w);
+}`;
 
 export class VehicleLayer {
   constructor(gfx, bank, { theme = 'autumn', map = null, accent = null } = {}) {
-    this.g = gfx; this.bank = bank; this.theme = theme; this.map = map; this.accent = accent || (e => TEAM[SIDE[e.side] ?? 4]); this.models = new Map(); this.vis = new Map(); this.time = 0; this.dt = 0; this.frame = 0; this.seen = 0; this.R = mat(); this.L = mat(); this.p = [0, 0, 0, 0]; this.q = [0, 0, 0, 0]; this.t = [1, 1, 1, 1]; this.discs = this.makeDiscs(24); this.zero = [0, 0, 0];
+    this.g = gfx; this.bank = bank; this.theme = theme; this.map = map; this.accent = accent || (e => TEAM[SIDE[e.side] ?? 4]); this.models = new Map(); this.vis = new Map(); this.time = 0; this.dt = 0; this.frame = 0; this.seen = 0; this.R = mat(); this.L = mat(); this.p = [0, 0, 0, 0]; this.q = [0, 0, 0, 0]; this.t = [1, 1, 1, 1]; this.discs = this.makeDiscs(48); this.zero = [0, 0, 0];
   }
   makeDiscs(cap) {
     const g = new THREE.InstancedBufferGeometry(), n = 48, P = [0, 0, 0], I = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU; P.push(cos(a) * 1.02, 0, sin(a) * 1.02); if (i) I.push(0, i, i + 1); } g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(I); const at = {};
     for (const k of ['iA', 'iB', 'iC', 'iD']) { at[k] = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); at[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, at[k]); } g.instanceCount = 0;
     const m = new THREE.Mesh(g, this.g.custom({ vertex: DISC_V, fragment: DISC_F, uniforms: {}, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.frustumCulled = false; m.renderOrder = -5; this.g.fxScene.add(m); return { m, g, at, cap, n: 0 };
   }
-  disc(w, at, R, angle, blades, k) { const D = this.discs, i = D.n; if (i >= D.cap || k <= .01) return; D.n++; const P = put(w, at, this._d ||= {}); D.at.iA.array.set([w[0], w[1], w[2], P.x], i * 4); D.at.iB.array.set([w[4], w[5], w[6], P.y], i * 4); D.at.iC.array.set([w[8], w[9], w[10], P.z], i * 4); D.at.iD.array.set([R, angle, blades, k], i * 4); }
+  // w: matrix of the hull, at: middle of the disc on it, [n, R, c, a0, dir]: the rotor (art/vehicles/air.js turns), angle: how far it has turned, sweep: angle while the shutter is open, up: stands upright like a tail rotor
+  disc(w, at, [n, R, c, a0, dir], angle, sweep, k, up) { const D = this.discs, i = D.n; if (i >= D.cap || k <= .01) return; D.n++; const P = put(w, at, this._d ||= {}), z = up ? 4 : 8, f = up ? -1 : 1; D.at.iA.array.set([w[0], w[1], w[2], P.x], i * 4); D.at.iB.array.set([max(.02, sweep) * dir, c / R, 0, P.y], i * 4); D.at.iC.array.set([w[z] * f, w[z + 1] * f, w[z + 2] * f, P.z], i * 4); D.at.iD.array.set([R, (angle * dir + a0 * DEG) % TAU, n, k], i * 4); }
+  // 1: a blur can be seen here, 0: not, for the ground behind it lies in the mist beyond the edge of the map, which covers all that writes no depth (post.js). There the blades stay solid
+  clear(x, y, z) { const g = this.g, E = g.post?.params?.edge, D = g.viewDir, M = this.map; if (!E || !D || !M || g.U.uPersp.value > .5) return 1; const k = (y - E[2]) / D.y, a = x - D.x * k, b = z - D.z * k, S = M.size; return 1 - smooth((max(-a, -b, a - S, b - S) - E[0] + 24) / 14); }
 
   // --- models --------------------------------------------------------------------------------------------------------
   model(id, kind = 'veh', args = {}) {
     let m = this.models.get(id); if (m) return m; m = { id, ok: false, bad: false, parts: [], def: {} }; this.models.set(id, m);
     m.p = this.bank.load({ kind, id, args, lods: LODS }, 6).then(r => {
-      m.def = r.def; const S = r.parts.map(p => p.name), done = new Set(), add = i => { if (done.has(i)) return; const p = r.parts[i], up = p.parent ? S.indexOf(p.parent) : -1; if (up >= 0) add(up); done.add(i); if (/disc$/.test(p.name)) { m.disc = 1; return; } m.parts.push({ ...p, up: up >= 0 ? m.parts.findIndex(q => q.name === p.parent) : -1, lods: null, b: new Batch(this.g, p.lods, 4, { cut: p.cut, snow: .5, dirt: kind === 'veh' && (p.name === 'hull' || p.name === 'main') ? r.def.dirt ?? .5 : 0 }) }); };
+      m.def = r.def; const S = r.parts.map(p => p.name), done = new Set(), add = i => { if (done.has(i)) return; const p = r.parts[i], up = p.parent ? S.indexOf(p.parent) : -1; if (up >= 0) add(up); done.add(i); m.parts.push({ ...p, thin: /_blades$/.test(p.name), up: up >= 0 ? m.parts.findIndex(q => q.name === p.parent) : -1, lods: null, b: new Batch(this.g, p.lods, 4, { cut: p.cut, snow: .5, dirt: kind === 'veh' && (p.name === 'hull' || p.name === 'main') ? r.def.dirt ?? .5 : 0 }) }); };
       r.parts.forEach((_, i) => add(i)); m.has = new Set(m.parts.map(p => p.name)); m.ok = true; return m;
     }).catch(e => { m.bad = true; console.warn('model', id, e.message); return m; }); return m;
   }
   preload(ids, kind) { return Promise.all(ids.map(k => this.model(k, kind).p)); }
 
   // --- frame ---------------------------------------------------------------------------------------------------------
-  begin(dt) { this.dt = min(dt, .1); this.time += dt; this.frame++; this.seen = 0; const lod = this.lod = lodOf(this.g.U.uPxM.value); for (const m of this.models.values()) if (m.ok) for (const p of m.parts) p.b.begin(lod); this.discs.n = 0; const v = this.g.view, a = this.g.w / this.g.h; this.reach = .5 * Math.hypot(v.span * a, v.span * 1.74) + 16; if (this.g.fpv) this.reach = 420; }
+  begin(dt) { this.dt = min(dt, .1); this.time += dt; this.frame++; this.seen = 0; this.th = this.g.U.uHeat.value > .5 ? this.g.heat : null; /* thermal picture (thermal.js) */ const lod = this.lod = lodOf(this.g.U.uPxM.value); for (const m of this.models.values()) if (m.ok) for (const p of m.parts) p.b.begin(lod); this.discs.n = 0; const v = this.g.view, a = this.g.w / this.g.h; this.reach = .5 * Math.hypot(v.span * a, v.span * 1.74) + 16; if (this.g.fpv) this.reach = 420; }
   end() {
     for (const m of this.models.values()) if (m.ok) for (const p of m.parts) p.b.end(); const D = this.discs; D.g.instanceCount = D.n; D.m.visible = D.n > 0; if (D.n) for (const a of Object.values(D.at)) { a.clearUpdateRanges(); a.addUpdateRange(0, D.n * 4); a.needsUpdate = true; }
     if (this.frame % 120 === 0) for (const [id, S] of this.vis) if (this.frame - S.f > 600) this.vis.delete(id);
@@ -64,9 +71,9 @@ export class VehicleLayer {
 
   // Draws a model whose root stands at matrix `root`. move(part, S, out) fills [yaw, pitch, roll, dx, dy, dz] or returns false to leave the part out.
   draw(S, m, root, move, tone) {
-    const t = this.t, p = this.p, q = this.q, o = this.o ||= [0, 0, 0, 0, 0, 0], L = this.L; S.m = m; t[0] = tone[0]; t[1] = tone[1]; t[2] = tone[2]; t[3] = S.fade; p[1] = S.burn; p[2] = S.air ? -1e4 : S.wl; p[3] = S.wr; /* -1e4: flies, so no snow lies on it (shaders.js) */ q[0] = (S.wl + S.wr) / 2; q[1] = S.steer || 0; q[2] = S.rot; q[3] = S.hl || 0;
+    const t = this.t, p = this.p, q = this.q, o = this.o ||= [0, 0, 0, 0, 0, 0], L = this.L; S.m = m; t[0] = tone[0]; t[1] = tone[1]; t[2] = tone[2]; t[3] = S.fade; p[1] = S.burn; p[2] = S.air ? -1e4 : S.wl; p[3] = S.wr; /* -1e4: flies, so no snow lies on it (shaders.js) */ q[0] = (S.wl + S.wr) / 2; q[1] = S.steer || 0; q[2] = S.rot; q[3] = S.hl || 0; const H = this.th && S.heat;
     for (let i = 0; i < m.parts.length; i++) {
-      const P = m.parts[i], W = S.W[i] ||= mat(); o[0] = P.yaw; o[1] = o[2] = o[3] = o[4] = o[5] = 0; const r = move ? move(P, S, o) : true, up = P.up < 0 ? root : S.W[P.up]; S.off ||= []; S.off[i] = r === false || P.up >= 0 && S.off[P.up]; if (r === null) { S.off[i] = 0; P.b.add(W, p, q, t); continue; } // null: the part flies on its own, W is filled already
+      const P = m.parts[i], W = S.W[i] ||= mat(); if (H) this.th.part(t, H, P, m); t[3] = P.thin && S.blur ? S.fade * (1 - S.blur) : S.fade; /* blades at speed: only their shadow is left of them (the shadow pass does not look at this number), disc() draws the rest */ o[0] = P.yaw; o[1] = o[2] = o[3] = o[4] = o[5] = 0; const r = move ? move(P, S, o) : true, up = P.up < 0 ? root : S.W[P.up]; S.off ||= []; S.off[i] = r === false || P.up >= 0 && S.off[P.up]; if (r === null) { S.off[i] = 0; P.b.add(W, p, q, t); continue; } // null: the part flies on its own, W is filled already
       pose(L, P.at[0] + o[3], P.at[1] + o[4], P.at[2] + o[5], o[0], o[1], o[2]); mul(W, up, L); if (!S.off[i]) P.b.add(W, p, q, t);
     }
   }
@@ -80,20 +87,20 @@ export class VehicleLayer {
     const w = v.wheel || 0; if (S.dir === null || abs(w - S.w) > 6) { S.w = w; S.lw = w; } else { const d = w - S.w, a = wrap(dir - S.dir) * hw; S.wl += d + a; S.wr += d - a; S.w = w; if (S.wl > 4800 || S.wl < -4800) { S.wl %= 1.2; S.wr %= 1.2; } }
     // springs: the hull dips when it brakes, sinks back when it starts, rocks after a shot
     if (!heli) { const acc = S.sp0 === undefined || !dt ? 0 : clamp((v.spd - S.sp0) / .05, -9, 9); if (S.tk !== tick) { S.acc = mix(S.acc || 0, acc, .3); S.sp0 = v.spd; S.tk = tick; } const wh = v.nk ? 1 : .6, tp = (S.acc || 0) * .011 * wh, tr = clamp((v.steer || 0) * v.spd * .012, -.04, .04) * wh; for (let n = 0; n < 2; n++) { const e = dt / 2; S.vp += ((tp - S.rp) * 90 - S.vp * 7) * e; S.vr += ((tr - S.rr) * 90 - S.vr * 7) * e; S.rp += S.vp * e; S.rr += S.vr * e; } if (v.dead) { S.rp *= .9; S.rr *= .9; } }
-    else { S.air = !v.dead && this.map && h - this.map.hAt(x, z) > 1.5 ? 1 : 0; S.rp = S.rr = 0; const f = v.rot ?? 0; S.rot += dt * f * (v.kind === 'uh60' ? 25.5 : 27.2); S.sp = f; if (S.rot > 1e4) S.rot %= TAU; }
-    const dead = v.dead ? (tick + k - v.deadT) * .05 : 0; S.dead = dead; S.burn = v.dead ? v.how === 'crash' && dead < .2 ? .3 : smooth(dead / 5) * .98 + .02 : v.fireT > 0 ? .28 : 0; S.dir = dir;
+    else { S.air = !v.dead && this.map && h - this.map.hAt(x, z) > 1.5 ? 1 : 0; S.rp = S.rr = 0; const f = v.rot ?? 0, rate = f * (v.kind === 'uh60' ? 25.5 : 27.2); S.rot += dt * rate; S.sweep = rate * OPEN; S.blur = v.dead ? 0 : smooth((f - .15) / .25) * this.clear(x, h, z); if (S.rot > 1e4) S.rot %= TAU * 10; /* ten turns are 47 of the tail rotor */ }
+    const dead = v.dead ? (tick + k - v.deadT) * .05 : 0; S.dead = dead; if (this.th) S.heat = this.th.car(v, tick, S.heat || [0, 0, 0]); S.burn = v.dead ? v.how === 'crash' && dead < .2 ? .3 : smooth(dead / 5) * .98 + .02 : v.fireT > 0 ? .28 : 0; S.dir = dir;
     S.pit = pit + S.rp; S.rol = rol + S.rr; pose(this.R, x, h - (v.dead && !heli ? .06 : 0), z, -dir, S.pit, S.rol); this.draw(S, m, this.R, this.move, this.accent(v));
-    if (m.disc && !v.dead && S.sp > .12) { const [n, R] = BLADES[v.kind] || [4, 7], K = smooth((S.sp - .12) / .5) * S.fade, M0 = m.def.mounts || {}; if (M0.rotor) this.disc(S.W[0], M0.rotor, R, S.rot, n, K); if (M0.rotor2) this.disc(S.W[0], M0.rotor2, R, -S.rot, n, K); }
+    if (S.blur) for (const n in m.def.turns) { const k = n === 'tail' ? TAIL : 1; this.disc(S.W[0], m.def.mounts[n], m.def.turns[n], S.rot * k, S.sweep * k, S.blur * S.fade, k > 1); }
   }
   move = (P, S, o) => {
     const v = S.v, k = S.k, G = v.guns, n = P.name, mount = part => { for (let i = 0; i < G.length; i++) if (G[i].part === part) return G[i]; return null; }, A = g => turn(g.pa ?? g.a, g.a, k), E = g => mix(g.pe ?? g.e, g.e, k);
     switch (n) {
       case 'hull': case 'main': return true;
       case 'turret': { const g = mount('turret') || mount('roof') || mount('bed') || mount('hull') || G[0]; if (v.dead && v.toss !== null && v.toss !== undefined && !v.def.towed) return this.blown(P, S); if (g) o[0] -= A(g); return true; }
-      case 'gun': { const g = mount('nose') || mount('turret') || mount('roof') || mount('bed') || G[0]; if (!g) return true; if (P.up <= 0 && v.cls === 'heli') o[0] -= A(g); let e = E(g); if (v.dead) e = mix(e, -.07, smooth(S.dead)); o[1] += e; let r = 0; for (const q of G) if (q.part === g.part && q.rec > r && KICK[q.W.id]) { r = q.rec; o[3] = -KICK[q.W.id][0] * q.rec * cos(e); o[4] = -KICK[q.W.id][0] * q.rec * sin(e); } return true; }
+      case 'gun': { const g = mount('nose') || mount('turret') || mount('roof') || mount('bed') || G[0]; if (!g) return true; if (P.up <= 0 && v.cls === 'heli') o[0] -= A(g); let e = E(g); if (v.def.towed && g.rl > 0) { const r = g.rl + (1 - k) * .05; e = mix(e, min(e, .2), smooth((9.3 - r) / 1.4) * smooth((r - 3) / 1.6)); } /* goes down to be loaded, people.js serve() */ if (v.dead) e = mix(e, -.07, smooth(S.dead)); o[1] += e; let r = 0; for (const q of G) if (q.part === g.part && q.rec > r && KICK[q.W.id]) { r = q.rec; o[3] = -KICK[q.W.id][0] * q.rec * cos(e); o[4] = -KICK[q.W.id][0] * q.rec * sin(e); } return true; }
       case 'roof': { const g = mount('roof'), t = mount('turret'); if (g) { o[0] -= A(g) - (t ? A(t) : 0); } return true; }
       case 'radar': o[0] += v.dead ? 1 : this.time * (v.kind === 'gepard' ? 5.2 : 1.5) + v.id; return true;
-      case 'rotor': o[0] = S.rot; return !v.dead || S.dead < 1.5 || v.how !== 'crash'; case 'rotor2': o[0] = -S.rot; return !v.dead || S.dead < 1.5; case 'tail': o[1] = S.rot * 4.7; return true;
+      case 'rotor': o[0] = S.rot * (S.m.def.turns?.rotor[4] ?? 1); return !v.dead || S.dead < 1.5 || v.how !== 'crash'; case 'rotor2': o[0] = -S.rot; return !v.dead || S.dead < 1.5; case 'tail': o[1] = S.rot * TAIL; return true;
       case 'gunR': case 'gunL': case 'gun_r': case 'gun_l': { const r = n === 'gunR' || n === 'gun_r', g = mount(r ? 'gunR' : 'gunL'); if (g && !v.dead) { o[0] -= A(g); o[1] = E(g) - (g.tgt ? 0 : .35); } else { o[0] += r ? -PI / 2 : PI / 2; o[1] = -.35; } return true; }
       case 'door_r': case 'door_l': { const g = mount(n === 'door_r' ? 'gunR' : 'gunL'), up = this.map ? v.h - this.map.hAt(v.x, v.y) : 0, open = v.dead || up < 14 || g && (g.tgt || g.busy); S[n] = clamp((S[n] ?? 1) + (open ? 1 : -1) * this.dt * .9, 0, 1); o[3] = 1.81 * (1 - smooth(S[n])); return true; } // shut on the way, open for the gunner and before landing
       case 'rockets': { const g = G[0]; return !g || g.mag > 0; }
@@ -130,10 +137,10 @@ export class VehicleLayer {
 
   // --- aircraft with wings, drones, loose things ---------------------------------------------------------------------
   plane(p, tick, k, { show = true } = {}) {
-    const S = this.state(p.id), x = mix(p.px, p.x, k), z = mix(p.py, p.y, k), h = mix(p.ph, p.h, k), dir = turn(p.pdir, p.dir, k); S.fade = show ? 1 : 0; if (!show || !this.inView(x, z, max(0, h - (this.map ? this.map.hAt(x, z) : 0)) * .8)) { S.dir = null; return; } let m = this.model(p.kind); if (m.bad && p.look) m = this.model(p.look); if (!m.ok) return; this.p[0] = paintOf(p.side, this.theme); S.dir = dir; S.burn = p.burn > .5 ? .25 : 0; S.hl = 0; S.air = 1; S.rot += this.dt * 40; pose(this.R, x, h, z, -dir, mix(p.ppitch, p.pitch, k), mix(p.proll, p.roll, k)); S.v = p; this.draw(S, m, this.R, this.spin, this.accent(p));
+    const S = this.state(p.id), x = mix(p.px, p.x, k), z = mix(p.py, p.y, k), h = mix(p.ph, p.h, k), dir = turn(p.pdir, p.dir, k); S.fade = show ? 1 : 0; if (!show || !this.inView(x, z, max(0, h - (this.map ? this.map.hAt(x, z) : 0)) * .8)) { S.dir = null; return; } let m = this.model(p.kind); if (m.bad && p.look) m = this.model(p.look); if (!m.ok) return; this.p[0] = paintOf(p.side, this.theme); S.dir = dir; S.burn = p.burn > .5 ? .25 : 0; (S.heat ||= [.95, 0, 0])[2] = p.burn > .5 ? .7 : 0; S.hl = 0; S.air = 1; S.rot += this.dt * 40; pose(this.R, x, h, z, -dir, mix(p.ppitch, p.pitch, k), mix(p.proll, p.roll, k)); S.v = p; this.draw(S, m, this.R, this.spin, this.accent(p));
   }
   spin = (P, S, o) => { const n = P.name; if (/^(rotor|prop|fan)/.test(n)) o[n[0] === 'r' ? 0 : 2] += S.rot; else if (n === 'bay_l' || n === 'bay_r') { S.bay = clamp((S.bay || 0) + (S.v?.drop || S.v?.bay ? 1 : -1) * this.dt * .35, 0, 1); o[2] += (n === 'bay_l' ? 1 : -1) * 85 * DEG * smooth(S.bay); } return true; };
-  drone(d, tick, k, { show = true, hl = 0 } = {}) { const S = this.state(d.id), x = mix(d.px, d.x, k), z = mix(d.py, d.y, k), h = mix(d.ph, d.h, k), dir = turn(d.pdir ?? d.dir, d.dir, k); S.fade = 1; if (!show || !this.inView(x, z, 12)) return; const m = this.model(d.kind === 'recon' ? 'drone_recon' : 'drone_fpv'); if (!m.ok) return; this.p[0] = M.camo_west; S.dir = dir; S.hl = hl; S.air = 1; S.rot += this.dt * 70; S.v = d; pose(this.R, x, h, z, -dir, mix(d.ppitch ?? d.pitch, d.pitch, k), mix(d.proll ?? d.roll, d.roll, k), max(1, 11 / this.g.U.uPxM.value)); this.draw(S, m, this.R, this.spin, this.accent(d)); }
+  drone(d, tick, k, { show = true, hl = 0 } = {}) { const S = this.state(d.id), x = mix(d.px, d.x, k), z = mix(d.py, d.y, k), h = mix(d.ph, d.h, k), dir = turn(d.pdir ?? d.dir, d.dir, k); S.fade = 1; if (!show || !this.inView(x, z, 12)) return; const m = this.model(d.kind === 'recon' ? 'drone_recon' : 'drone_fpv'); if (!m.ok) return; this.p[0] = M.camo_west; S.dir = dir; S.hl = hl; S.air = 1; S.heat ||= [.6, 0, 0]; S.rot += this.dt * 70; S.v = d; pose(this.R, x, h, z, -dir, mix(d.ppitch ?? d.pitch, d.pitch, k), mix(d.proll ?? d.roll, d.roll, k), max(1, 11 / this.g.U.uPxM.value)); this.draw(S, m, this.R, this.spin, this.accent(d)); }
   // One model without moving parts: shells, bombs, parachutes, crates. o = {yaw, pitch, roll, s, kind, args, side, burn}
   thing(id, x, y, z, o = {}) { if (!o.near && !this.inView(x, z, max(0, y - (this.map ? this.map.hAt(x, z) : 0)))) return; const m = this.model(id, o.kind || 'ammo', o.args); if (!m.ok) return; const S = this._t ||= { W: [], wl: 0, wr: 0, rot: 0, off: [] }; this.p[0] = o.paint ?? (o.side ? paintOf(o.side, this.theme) : M.camo_west); S.fade = o.a ?? 1; S.burn = o.burn || 0; S.hl = o.hl || 0; S.air = o.air ?? (this.map && y - this.map.hAt(x, z) > 1 ? 1 : 0); pose(this.R, x, y, z, o.yaw || 0, o.pitch || 0, o.roll || 0, o.s || 1); this.draw(S, m, this.R, null, o.tone || (o.side ? TEAM[SIDE[o.side] ?? 4] : TEAM[4])); }
   dispose() { for (const m of this.models.values()) for (const p of m.parts) p.b.dispose(); this.discs.m.removeFromParent(); this.discs.g.dispose(); this.discs.m.material.dispose(); this.models.clear(); this.vis.clear(); }

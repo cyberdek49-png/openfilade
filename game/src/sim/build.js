@@ -2,11 +2,11 @@
 // Helpers made here and stepped by the world like every other module: works.js (who builds, digs, repairs), training.js (queues, prices, off-map support), economy.js (lorries, income), and trench.js, supply.js, tunnels.js if they are not loaded yet.
 //
 // COMMANDS {p, c, ...}
-//   build {kind, x, y, dir, at: [[x, y], ...], ids}   at = middles of the sections of a line (wire, walls, mines, sandbags, tank traps, defence line) or tiles of a tunnel; or x2, y2 for a straight line. ids = diggers or squads that shall do it. dir = front of the thing
+//   build {kind, x, y, dir, at: [[x, y], ...], ids}   without dir it faces the enemy. at = middles of the sections of a line (wire, walls, mines, sandbags, tank traps, defence line) or tiles of a tunnel; or x2, y2 for a straight line. ids = diggers or squads that shall do it. dir = front of the thing
 //   sell {id | ids}       a plan nobody has begun: all of the price back, at once. A finished one: taken down at once by its own people, half of the price (tower: all) times what is left of it
 //   pulldown {ids}        the same as work for diggers and soldiers: structures, line pieces, trench pieces. Order 'pulldown' {s} sends a squad to do it
 //   pausebuild {id, v}    repair {ids}  repair now (diggers and engineers do it by themselves when it is quiet)     blow {id}  roadside bomb
-//   training.js: train, cancel, rally, buystrike      economy.js: give      trench.js: dig, digundo, digcancel, undig      works.js: work
+//   training.js: train, cancel, rally, buystrike      outpost.js: people for an outpost, staff(s, kind) -> {n, max}      economy.js: give      trench.js: dig, digundo, digcancel, undig      works.js: work
 // FUNCTIONS FOR UI AND AI (change nothing)
 //   legal(pl, kind, x, y, dir, path) -> {ok, why, snap: {x, y, dir}, value (supply per delivery), road: [[x, y], ...]}    why = far near block steep water road edge enemy house trench unit need limit notyet
 //   price(pl, kind)   offer(pl, card) -> {ok, why, need, lock, cost}   locked(pl, card) -> null or reason   zones(pl, kind) -> [{x, y, r, k: 'in' | 'out'}]   strikeLegal / dropLegal(pl, kind, x, y)   spot(pl, kind, x, y, R, dir) -> {x, y, dir} or null
@@ -26,13 +26,14 @@ import { Economy } from './economy.js';
 import { Trench, TNUM } from './trench.js';
 import { Supply } from './supply.js';
 import { Tunnels } from './tunnels.js';
+import { OUTPOST } from './outpost.js';
 import { F_INF, F_VEH, F_WHL, F_WATER, F_DEEP, F_WIRE, F_BLD, F_DECK } from './grid.js';
 import { INF, TRK, WHL } from './nav.js';
 import { clamp, smooth, sin, cos, atan2, sqrt, len, wrap, PI } from './gmath.js';
 const MINE_MEN = { ...WEAPONS.mine, blast: [150, 1.5, 4.4], crater: .6 }; // what a man sets off is the small mine of the section, vehicles meet the big one
 const DT = .05, KEEP = F_WATER | F_DEEP | F_WIRE | F_BLD | F_DECK, CK = 16, MEMO = new WeakMap(), NO = why => ({ ok: false, why });
-// Metres: buildings stand this close to an own base; an outpost can be tied to a base over this distance; ground a base keeps free of enemies
-export const ZONE = 54, LINK = 150, FOE_BASE = 120, FOE_POST = 80, HQ_PRICE = 600, CAP_BASE = 30, CAP_HOUSE = 15, CAP_POST = 4;
+// Metres: buildings stand this close to an own base; an outpost can be tied to a base over this distance; ground a base keeps free of enemies; a new headquarters may stand closer to the own forward bases than they to each other
+export const ZONE = 54, LINK = 150, FOE_BASE = 120, FOE_POST = 80, HQ_ROOM = 72, CAP_BASE = 30, CAP_HOUSE = 15, CAP_POST = 4;
 // Ground in front of gates and doors that stays open: [forward, half length, half width]
 const LANE = { hq: [[18.4, 3.3, 3.1], [-18.2, 3.1, 2.9]], fob: [[14.4, 3.3, 2.9]], factory: [[13.4, 3.3, 3.4]], silo: [[12.8, 2.7, 2.8]], medic: [[8.6, 2, 2]], barracks: [[9.4, 1.3, 1.6]] };
 // Things that lean on a trench: [how near the pointer must be, how far their middle stands in front of the middle of the trench]
@@ -64,8 +65,11 @@ export class Build {
     w.game.bases = true; this.tally();
   }
   crewStart(pl, h) {
-    const w = this.w, c = h.c, s = h.s, at = (u, v) => [h.x + c * u - s * v, h.y + s * u + c * v]; let [x, y] = at(8, 1); const g = w.squads_.create(pl, 'hqguard', x, y, { dir: h.dir }); h.guard = g.id; g.guard = 1; this.rest(h, g, 1); [x, y] = at(27, -7); w.squads_.create(pl, 'rifle', x, y, { dir: h.dir, roles: w.training.roles(pl, 'rifle') }); if (!w.vehicles.create) return; [x, y] = at(8, 21.5); /* beside the wall, not in front of the gate: lorries pass there */ const q = w.nav.nearest(x, y, TRK, 0, 10); if (q >= 0) [x, y] = w.nav.pt(q, TRK); w.vehicles.create(pl, 'digger', x, y, h.dir);
+    const w = this.w, c = h.c, s = h.s, at = (u, v) => [h.x + c * u - s * v, h.y + s * u + c * v]; this.guardFor(h, 1); let [x, y] = at(27, -7); w.squads_.create(pl, 'rifle', x, y, { dir: h.dir, roles: w.training.roles(pl, 'rifle') }); if (!w.vehicles.create) return; [x, y] = at(8, 21.5); /* beside the wall, not in front of the gate: lorries pass there */ const q = w.nav.nearest(x, y, TRK, 0, 10); if (q >= 0) [x, y] = w.nav.pt(q, TRK); w.vehicles.create(pl, 'digger', x, y, h.dir);
   }
+  guardFor(h, now = 0) { const w = this.w, [x, y] = h.world(8, 1), g = w.squads_.create(h.pl, 'hqguard', x, y, { dir: h.dir }); h.guard = g.id; g.guard = 1; this.rest(h, g, now); }
+  // A headquarters that was lost and built again has its guard like the first one, and a mode that is decided by headquarters (modes/front.js, defend.js) counts it
+  founded(h) { this.guardFor(h); const m = this.w.game.m, L = m?.hq; if (Array.isArray(L) && (m.team ?? h.team) === h.team && !L.some(o => o.id === h.id)) L.push({ id: h.id, team: h.team, k: 0, foe: 0 }); }
   // The guard stands in the open yard. When enemies come in sight or it is shot at it mans the walls, half a minute after the last alarm it comes back. An order of the player ends that: from then on it is a squad like any other.
   rest(h, q, now = 0) {
     const S = this.w.squads_, L = LAYOUT[h.kind].guard, free = (x, y) => { if (S.free(x, y)) return [x, y]; const c = this.w.nav.nearest(x, y, INF, 0, 3); return c < 0 ? null : this.w.nav.pt(c, INF); }; if (!L) return; q.fit.forEach((s, i) => { const [u, v, a] = L[i % L.length], p = free(...h.world(u, v)), dir = h.dir + a; if (!p) return; if (now) { s.x = s.px = p[0]; s.y = s.py = p[1]; s.dir = s.pdir = s.aim = s.paim = dir; s.goal = S.here(s, dir); } else S.send(s, { x: p[0], y: p[1], dir, cover: 0 }); });
@@ -97,9 +101,10 @@ export class Build {
   // Reasons that are the same for every spot. The green tint on the ground asks for thousands of spots in one frame.
   bar(pl, kind) { const w = this.w; let M = MEMO.get(w); if (!M || M.t !== w.tick) MEMO.set(w, M = { t: w.tick, m: new Map() }); const k = pl + kind; let r = M.m.get(k); if (r === undefined) M.m.set(k, r = this.barred(pl, kind)); return r; }
   barred(pl, kind) { const D = STRUCTURES[kind], P = this.w.players[pl]; if (this.off || !D.side.includes(P.faction) || D.hidden && kind !== 'hq') return 'notyet'; if (kind === 'hq') return this.w.str.some(s => s.pl === pl && s.kind === 'hq' && !s.gone) ? 'limit' : ''; if (!this.w.rules.sandbox?.tech && this.w.training.need(pl, kind)) return 'need'; if (D.base && this.bases(pl) >= this.maxBases || D.unique && this.w.str.some(s => s.pl === pl && s.kind === kind && !s.gone)) return 'limit'; return ''; }
+  room(kind) { return kind === 'hq' ? Math.min(HQ_ROOM, this.apart) : this.apart; }
   // Distances to own and enemy bases
   range(P, D, kind, x, y) {
-    const w = this.w, t = P.team; if (D.base) { for (const s of w.str) if (!s.gone && s.def.base) { const d = len(s.x - x, s.y - y); if (s.team === t ? d < this.apart : d < FOE_BASE && (s.kind === 'hq' || w.knows(t, s))) return s.team === t ? 'near' : 'enemy'; } return ''; }
+    const w = this.w, t = P.team; if (D.base) { const R = this.room(kind); for (const s of w.str) if (!s.gone && s.def.base) { const d = len(s.x - x, s.y - y); if (s.team === t ? d < R : d < FOE_BASE && (s.kind === 'hq' || w.knows(t, s))) return s.team === t ? 'near' : 'enemy'; } return ''; }
     if (kind === 'outpost') { for (const s of w.str) if (!s.gone && s.team !== t && s.def.base && len(s.x - x, s.y - y) < FOE_POST && (s.kind === 'hq' || w.knows(t, s))) return 'enemy'; const b = this.base(P.i, x, y, 1); return b && b[1] < LINK || w.trench.linkedNear?.(t, x, y, 60) ? '' : 'far'; }
     if (D.tab === 'base') { const b = this.base(P.i, x, y); return b && b[1] <= ZONE ? '' : 'far'; } for (const s of w.str) if (!s.gone && s.team !== t && s.def.base && len(s.x - x, s.y - y) < 42 && w.knows(t, s)) return 'enemy'; return '';
   }
@@ -123,7 +128,7 @@ export class Build {
     let bd = F[0], px = 0, py = 0, a = 0, ok = 0; for (const s of this.w.trench.near(x, y, F[0])) { if (s.fill || s.str || s.st > 1 || s.t === 'tank' || s.t === 'dugout' || s.t === 'pit') continue; for (let k = 1; k < s.p.length; k++) { const [ax, ay] = s.p[k - 1], dx = s.p[k][0] - ax, dy = s.p[k][1] - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1), d = len(ax + dx * t - x, ay + dy * t - y); if (d < bd) { bd = d; px = ax + dx * t; py = ay + dy * t; a = atan2(s.p[s.p.length - 1][1] - s.p[0][1], s.p[s.p.length - 1][0] - s.p[0][0]); ok = 1; } } } if (!ok) return null; a += PI / 2; if (cos(a - dir) < 0) a += PI; a = wrap(a); return { x: px + cos(a) * F[1], y: py + sin(a) * F[1], dir: a, tr: 1 };
   }
   // Circles for the map: where the thing may stand ('in') and where not ('out')
-  zones(pl, kind) { const w = this.w, D = STRUCTURES[kind], P = w.players[pl], out = []; if (!D || !P) return out; for (const s of w.str) { if (s.gone || !s.def.base) continue; const own = s.team === P.team; if (D.base) { if (own) out.push({ x: s.x, y: s.y, r: this.apart, k: 'out' }); else if (s.kind === 'hq' || w.knows(P.team, s)) out.push({ x: s.x, y: s.y, r: FOE_BASE, k: 'out' }); } else if (kind === 'outpost') { if (own && s.built >= 1) out.push({ x: s.x, y: s.y, r: LINK, k: 'in' }); } else if (D.tab === 'base' && s.pl === pl && s.built >= 1) out.push({ x: s.x, y: s.y, r: ZONE, k: 'in' }); } return out; }
+  zones(pl, kind) { const w = this.w, D = STRUCTURES[kind], P = w.players[pl], out = []; if (!D || !P) return out; for (const s of w.str) { if (s.gone || !s.def.base) continue; const own = s.team === P.team; if (D.base) { if (own) out.push({ x: s.x, y: s.y, r: this.room(kind), k: 'out' }); else if (s.kind === 'hq' || w.knows(P.team, s)) out.push({ x: s.x, y: s.y, r: FOE_BASE, k: 'out' }); } else if (kind === 'outpost') { if (own && s.built >= 1) out.push({ x: s.x, y: s.y, r: LINK, k: 'in' }); } else if (D.tab === 'base' && s.pl === pl && s.built >= 1) out.push({ x: s.x, y: s.y, r: ZONE, k: 'in' }); } return out; }
   strikeLegal(pl, k, x, y) { const A = this.w.air; return A?.strikeOk ? A.strikeOk(pl, k, x, y) : { ok: true, why: '' }; }
   dropLegal(pl, k, x, y) { const A = this.w.air; return A?.dropOk ? A.dropOk(pl, x, y) : { ok: true, why: '' }; }
   // A good spot near a point, for the AI and for bases that stand from the start. any = distance rules do not count
@@ -137,7 +142,7 @@ export class Build {
 
   // --- placing -------------------------------------------------------------------------------------------------------
   cmdBuild(c) {
-    const w = this.w, D = STRUCTURES[c.kind], pl = c.p, dir = Number.isFinite(c.dir) ? c.dir : 0; if (!D) return; let at = Array.isArray(c.at) ? c.at.slice(0, 130).filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) : null, a = dir;
+    const w = this.w, D = STRUCTURES[c.kind], pl = c.p; if (!D) return; let at = Array.isArray(c.at) ? c.at.slice(0, 130).filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) : null; const q = at?.[0] || [c.x, c.y]; if (!Number.isFinite(q[0] + q[1])) return; const foe = Number.isFinite(c.dir) ? null : w.enemyBase(w.players[pl].team, q[0], q[1]), dir = Number.isFinite(c.dir) ? c.dir : foe ? atan2(foe.y - q[1], foe.x - q[0]) : 0; let a = dir;
     if (!at && D.line && Number.isFinite(c.x2 + c.y2)) { const L = len(c.x2 - c.x, c.y2 - c.y), n = clamp(Math.round(L / D.size[1]), 1, 60), u = atan2(c.y2 - c.y, c.x2 - c.x); at = []; for (let i = 0; i < n; i++) at.push([c.x + cos(u) * D.size[1] * (i + .5), c.y + sin(u) * D.size[1] * (i + .5)]); if (c.dir === undefined || Math.abs(cos(u - dir)) > .5) { a = u - PI / 2; const b = w.enemyBase(w.players[pl].team, c.x, c.y); if (b && cos(atan2(b.y - c.y, b.x - c.x) - a) < 0) a += PI; } } at ||= [[c.x, c.y]];
     if (D.under) { w.tunnels.order(c, at, a); return; } if (c.kind === 'dline') { this.defenceLine(c, at, a); return; } const ids = []; let why = '';
     for (const [x, y] of at) { const r = this.legal(pl, c.kind, x, y, a); if (!r.ok) { why ||= r.why; continue; } const n = this.price(pl, c.kind); if (!this.charge(pl, n)) { why ||= 'poor'; break; } const s = r.snap, t = this.place(pl, c.kind, s ? s.x : x, s ? s.y : y, s ? s.dir : a, { cost: n, on: s?.on, tr: s?.tr }); ids.push(t.id); }
@@ -149,7 +154,7 @@ export class Build {
     if (!T.ok) { w.note(pl, T.why, { x: L[0][0], y: L[0][1] }); return; } this.charge(pl, n * k); const p = w.trench.order(pl, T, c.ids); if (w.trench.plans.includes(p)) { p.cost = p.paid = Math.round(n * k * .5); } for (const [x, y] of L) { const X = x + cos(a) * 9, Y = y + sin(a) * 9; if (this.legal(pl, 'wire', X, Y, a).ok) this.place(pl, 'wire', X, Y, a, { cost: Math.round(n * .5) }); }
   }
   place(pl, kind, x, y, dir = 0, o = {}) {
-    const w = this.w, s = new Structure(w, pl, kind, x, y, wrap(dir)); if (o === 1 || o === true) o = { done: 1 }; s.cost = o.cost || 0; if (o.tr) s.tr = 1; if (o.on) { const b = w.byId.get(o.on); if (b && !b.gone) { s.on = b.id; b.up2 = s.id; s.z = s.h = s.ph = s.z + WALL; } } w.str.push(s); w.byId.set(s.id, s); this.put(s); MEMO.delete(w);
+    const w = this.w, s = new Structure(w, pl, kind, x, y, wrap(dir)); if (o === 1 || o === true) o = { done: 1 }; s.cost = o.cost || 0; if (o.tr) s.tr = 1; if (o.on) { const b = w.byId.get(o.on); if (b && !b.gone) { s.on = b.id; b.up2 = s.id; s.z = s.h = s.ph = s.z + WALL; } } w.str.push(s); w.byId.set(s.id, s); this.put(s); MEMO.delete(w); if (s.def.base && w.tick) s.far = w.eco.metres(s.team, s.x, s.y); /* a load will be worth what the blueprint said, whatever happens to the roads */
     if (s.def.under) { w.tunnels.add(s, o.done || this.instant); if (!o.done && !this.instant) w.ev.push({ t: 'plan', id: s.id, pl, k: 'build', kind, x: s.x, y: s.y }); return s; } if (s.def.stealth) s.seen.fill(0); if (o.done || this.instant) { this.begin(s); this.finish(s, 1); } else { w.ev.push({ t: 'plan', id: s.id, pl, k: 'build', kind, x: s.x, y: s.y }); this.makeWay(s); } return s;
   }
   // Own vehicles that stand idle on the site drive off it
@@ -170,10 +175,9 @@ export class Build {
   }
   finish(s, quiet = 0) {
     const w = this.w, D = s.def, P = w.players[s.pl]; s.built = 1; s.hp = quiet ? s.max : Math.max(s.hp, s.max * .85); s.workers = 0; s.lastLoad = w.tick; s.paused = 0; this.stamp(s); if (!s.dug) this.pits(s); s.crates = D.crates || 0; if (s.m) s.m.forEach((m, i) => this.mineIn(s, i)); if (P) { P.stat.built++; if (D.base) P.stat.bases++; }
-    w.ev.push({ t: 'built', id: s.id, pl: s.pl, team: s.team, kind: s.kind, x: s.x, y: s.y, quiet, snd: D.line || D.flat || quiet ? undefined : 'build_complete', z: s.z }); MEMO.delete(w); if (D.crew) this.crewIn(s); if (D.arm) this.arm(s); if (!D.line) this.tally(); if (s.kind === 'tunnel') w.tunnels.hatch(s); if (s.kind === 'research') w.ev.push({ t: 'research', pl: s.pl }); if (D.crew) this.tie(s); if (D.base) for (const o of w.str) if (o.kind === 'outpost' && o.team === s.team && !o.gone && o.built >= 1 && !o.linked && !o.tie) this.tie(o);
+    w.ev.push({ t: 'built', id: s.id, pl: s.pl, team: s.team, kind: s.kind, x: s.x, y: s.y, quiet, snd: D.line || D.flat || quiet ? undefined : 'build_complete', z: s.z }); MEMO.delete(w); if (D.crew) this.crewIn(s); if (D.arm) this.arm(s); if (s.kind === 'hq' && !quiet) this.founded(s); if (!D.line) this.tally(); if (s.kind === 'tunnel') w.tunnels.hatch(s); if (s.kind === 'research') w.ev.push({ t: 'research', pl: s.pl }); if (D.crew) this.tie(s); if (D.base) for (const o of w.str) if (o.kind === 'outpost' && o.team === s.team && !o.gone && o.built >= 1 && !o.linked && !this.tying(o) && len(o.x - s.x, o.y - s.y) < LINK + 20) this.tie(o);
   }
   // Men who belong to an outpost walk in through the back
-  crewIn(s) { const w = this.w, [x, y] = s.at('door'), q = w.squads_.create(s.pl, 'outpostcrew', x, y, { dir: s.dir, spread: 1.2 }); q.home = s.id; s.crew = q.id; s.crewed = 1; w.squads_.give(q, { t: 'man', s: s.id }); }
   // Own link trench from an outpost to the nearest base or to a trench that leads there
   tie(s) { const w = this.w, [x, y] = s.at('door'), L = w.trench.link(s.pl, x, y, s.x - s.c * 30, s.y - s.s * 30, LINK + 20); s.tieT = w.tick; if (!L || L.length < 2) { w.note(s.pl, 'nolink', s); return; } const p = w.trench.plan(s.pl, 'comm', 'line', L, { own: s.id, str: 1, face: s.dir }); if (p.ok) { const q = w.trench.order(s.pl, p, null, s.id); s.tie = w.trench.plans.includes(q) ? q.id : 0; } }
   // The parts of it that lie in the ground
@@ -246,7 +250,7 @@ export class Build {
   posts() {
     const w = this.w; for (const s of w.sol) {
       const p = s.state ? null : s.post?.ref, G = p?.g; if (s.w0 && (!G || s.gp !== p || s.mode)) this.unarm(s); else if (G && !s.w0 && !s.mode && w.tick >= (s.gq || 0) && (!p.lift || s.lift > p.lift - .1)) { s.w0 = s.w; s.gp = p; s.w = [G]; s.wi = 0; s.setup = 0; this.swap(s); } else if (s.w0 && s.tgt) { const e = w.byId.get(s.tgt); if (e && Math.abs(wrap(atan2(e.y - s.y, e.x - s.x) - p.dir)) > 1.25) { this.unarm(s); s.gq = w.tick + 70; } }
-      if (p?.lift && !(s.lift > p.lift - .1) && !s.mode && s.act?.k !== 'postin' && s.act?.k !== 'throw') { if (len(s.x - p.x, s.y - p.y) < 2.2 || s.lift > 0) { s.ladder = [p.x, p.y]; s.goal = s.post = { ...s.post, x: p.tx, y: p.ty }; s.legs.length = 0; s.act = { k: 'postin', keep: 1 }; } } else if (s.lift > 0 && !p?.lift && s.act?.k !== 'climbdown' && s.act?.k !== 'postin') { if (s.state === 1) { if (w.tick - (s.downT || 0) > 60) { s.lift = 0; if (s.ladder) [s.x, s.y] = s.ladder; } } else if (!s.state) s.act = { k: 'climbdown', keep: 1 }; } }
+      if (p?.lift && !(s.lift > p.lift - .1) && !s.mode && s.act?.k !== 'postin' && s.act?.k !== 'throw') { if (len(s.x - p.x, s.y - p.y) < 2.2 || s.lift > 0) { s.ladder = [p.x, p.y]; s.goal = s.post = { ...s.post, x: p.tx, y: p.ty }; s.legs.length = 0; s.act = { k: 'postin', keep: 1 }; } } else if (s.lift > 0 && !p?.lift && s.act?.k !== 'climbdown' && s.act?.k !== 'postin' && s.act?.k !== 'ladder') { if (s.state === 1) { if (w.tick - (s.downT || 0) > 60) { s.lift = 0; if (s.ladder) [s.x, s.y] = s.ladder; } } else if (!s.state) s.act = { k: 'climbdown', keep: 1 }; } }
     for (const t of w.str) if (!t.gone && t.posts.length) t.crewed = t.posts.some(p => p.by >= 0 && w.byId.get(p.by)?.state === 0) ? 1 : 0;
   }
   swap(s) { s.rl = 0; s.jamT = 0; s.rlw = 0; s.burst = 0; s.aimT = Math.max(s.aimT, .5); s.wv = undefined; s.tgt = 0; }
@@ -265,7 +269,7 @@ export class Build {
   }
   trip(s, m, v) { const w = this.w; m[2] = 0; s.ver++; for (let t = 0; t < w.teams.length; t++) if (t !== s.team && w.visible(t, m[0], m[1])) s.seen[t] = w.tick + 3000; w.ev.push({ t: 'mine', id: s.id, x: m[0], y: m[1] }); w.combat.explode(m[0], m[1], w.map.hAt(m[0], m[1]) + .05, v ? WEAPONS.mine : MINE_MEN, { id: s.id, team: s.team, pl: s.pl, x: m[0], y: m[1], mine: 1 }, v); if (!s.gone && !s.m.some(m => m[2])) this.vanish(s); }
   blowUp(s) { const w = this.w; if (s.gone) return; this.vanish(s); w.ev.push({ t: 'mine', id: s.id, x: s.x, y: s.y, k: 'ied' }); w.combat.explode(s.x, s.y, s.z + .1, WEAPONS.ied, { id: s.id, team: s.team, pl: s.pl, x: s.x, y: s.y, mine: 1 }); }
-  nets() { const w = this.w, t = w.tick; for (const v of w.veh) if (v.net) { v.net = 0; v.stealthK = v.def.stealth || 1; } for (const s of w.str) { if (s.kind !== 'camonet' || s.gone || s.built < 1) continue; for (const m of w.sol) if (m.state < 2 && !m.mode && Math.abs(m.x - s.x) < 5.2 && Math.abs(m.y - s.y) < 5.2 && s.inside(m.x, m.y, .2)) m.netT = t + 15; for (const v of w.veh) if (!v.dead && !v.net && s.inside(v.x, v.y, .8) && Math.abs(v.spd || 0) < 1) { v.net = 1; v.stealthK = (v.def.stealth || 1) * .45; } } }
+  nets() { const w = this.w, t = w.tick; for (const v of w.veh) if (v.net) v.net = 0; /* what a net and branches do for a vehicle together: hide() in vehicle/work.js */ for (const s of w.str) { if (s.kind !== 'camonet' || s.gone || s.built < 1) continue; for (const m of w.sol) if (m.state < 2 && !m.mode && Math.abs(m.x - s.x) < 5.2 && Math.abs(m.y - s.y) < 5.2 && s.inside(m.x, m.y, .2)) m.netT = t + 15; for (const v of w.veh) if (!v.dead && !v.net && s.inside(v.x, v.y, .8) && Math.abs(v.spd || 0) < 1) v.net = 1; } }
 
   // --- missile silo --------------------------------------------------------------------------------------------------
   // Three minutes from the last screw to a missile that is ready. Everybody is told. Heavy damage (below half) stops the clock or makes a ready missile useless until the silo is repaired and has armed again; the loss of the silo ends it.
@@ -277,7 +281,7 @@ export class Build {
   // --- the tick ------------------------------------------------------------------------------------------------------
   step() {
     const w = this.w, t = w.tick; if (this.fuses.length) { const L = this.fuses; this.fuses = []; for (const f of L) { if (f.at > t) { this.fuses.push(f); continue; } if (f.k === 'floor') w.ev.push({ t: 'floor', id: f.id, fl: f.fl, str: 1, x: f.x, y: f.y, z: f.z, hx: f.hx, hy: f.hy, dir: f.dir }); else w.combat.explode(f.x, f.y, f.z, WEAPONS[f.w], f.sh); } }
-    if (this.fall.length) this.stepFalls(); if (t % 2 === 0) { this.posts(); this.mines(); } if (t % 10 === 3) { this.capture(); this.look(); this.nets(); } if (t % 20 === 7) { this.tally(); this.silos(); this.burn(); } if (t % 20 === 11) { this.pulls(); this.guards(); } if (t % 100 === 51) { this.ties(); this.idle(); }
+    if (this.fall.length) this.stepFalls(); if (t % 2 === 0) { this.posts(); this.mines(); } if (t % 10 === 3) { this.capture(); this.look(); this.nets(); } if (t % 20 === 7) { this.tally(); this.silos(); this.burn(); } if (t % 20 === 11) { this.pulls(); this.guards(); } if (t % 10 === 9) this.staffing(); if (t % 100 === 51) { this.ties(); this.idle(); }
   }
   burn() { const w = this.w; for (const s of w.str) { if (s.gone) continue; if (s.burning) { const k = s.hp / s.max; if (k > .45) s.burning = 0; else if (k > .2) s.hp -= s.max * .0015; if (s.burning && w.rng.f() < .12) { const [x, y] = s.world(w.rng.range(-.6, .6) * s.hx, w.rng.range(-.6, .6) * s.hy); w.combat.addFire(x, y, 1.6, 12); } } if (s.fix && s.hp >= s.max * .995) s.fix = 0; } }
   // Nobody comes to pull it down: its own people do it, slowly
@@ -287,11 +291,13 @@ export class Build {
     const w = this.w, t = w.tick; for (const s of w.str) { const P = w.players[s.pl], D = s.def; if (s.gone || s.built > 0 || s.paused || !P || t - s.born < 120 || t - (P.idleT ?? -1200) < 1200 || D.under || D.hands || D.line || D.small) continue; if (w.players.some(Q => Q.has.digger && Q.team === P.team && (Q === P || P.share)) || w.squads.some(q => q.pl === s.pl && !q.gone && q.kind === 'engineer' && q.fit.length) || w.str.some(b => b.pl === s.pl && !b.gone && b.q.some(e => e.kind === 'digger' || e.kind === 'engineer'))) continue; P.idleT = t; w.note(s.pl, 'nodigger', s); }
   }
   // Outposts that lost their base (or never had a way to it) look for the next one
-  ties() { const w = this.w; for (const s of w.str) { if (s.kind !== 'outpost' || s.gone || s.built < 1 || s.linked) continue; if (s.tie && w.trench.plans.some(p => p.id === s.tie)) continue; if (s.tie) { s.tie = 0; s.tieT = w.tick; continue; } if (w.tick - (s.tieT || 0) > 600 && this.base(s.pl, s.x, s.y, 1)?.[1] < LINK + 20) this.tie(s); } }
+  tying(s) { return !!s.tie && this.w.trench.plans.some(p => p.id === s.tie); }
+  ties() { const w = this.w; for (const s of w.str) { if (s.kind !== 'outpost' || s.gone || s.built < 1) continue; if (s.linked) { s.tied = 1; continue; } if (this.tying(s)) continue; if (s.tied) { s.tied = s.tie = 0; s.tieT = w.tick - 601; } /* its base is gone: to the next one at once */ else if (s.tie) { s.tie = 0; s.tieT = w.tick; continue; } if (w.tick - (s.tieT || 0) > 600 && this.base(s.pl, s.x, s.y, 1)?.[1] < LINK + 20) this.tie(s); } }
   hash(h) { h.i(this.fall.length).i(this.fuses.length).i(this.mineAt.size); for (const s of this.w.str) h.i(s.pl).i(s.stage).i(s.crates).n(s.capT).i(s.armT).i(s.pull); for (const P of this.w.players) h.i(P.disc).i(P.strikes.nuke || 0); }
   check(bad) {
     const w = this.w; for (const s of w.str) { if (![s.x, s.y, s.z, s.hp, s.built].every(Number.isFinite)) bad.push(`structure ${s.kind} ${s.id} not finite`); if (s.gone) { if (s.tiles.length) bad.push(`structure ${s.kind} ${s.id} is gone but still stands in the grid`); continue; } if (s.hp > s.max + 1e-6) bad.push(`structure ${s.kind} ${s.id} hp ${s.hp}`); if (s.built >= 1 && s.hp <= 0) bad.push(`structure ${s.kind} ${s.id} without hp`); if (w.byId.get(s.id) !== s) bad.push(`structure ${s.kind} ${s.id} not in the index`); for (const p of s.posts) if (p.by >= 0) { const m = w.byId.get(p.by); if (!m || m.state || m.goal?.ref !== p) bad.push(`post ${p.i} of ${s.kind} ${s.id} is held by nobody (${p.by})`); } }
     for (const s of w.sol) if (s.w0 && s.state < 2 && !s.gp) bad.push(`soldier ${s.id} has a borrowed gun and no post`);
   }
 }
+Object.assign(Build.prototype, OUTPOST);
 export { STRUCTURES, LAYOUT, INF, TNUM };

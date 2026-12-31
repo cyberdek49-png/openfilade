@@ -18,7 +18,7 @@ export class Camera {
   get k() { return this.hpx / this.span; } // CSS pixels per metre
   get viewW() { return this.span * this.w / this.hpx; }
   get minSpan() { return NEAR_W * this.hpx / this.w; }
-  get maxSpan() { const s = this.map.size; return Math.max(s * 2 * S2 * SP * 1.25, s * 2 * S2 * 1.2 * this.hpx / this.w); } // the whole paper map with its frame (render/warmap.js: 9.4 % of the edge on every side) and a strip of table around it
+  get maxSpan() { const s = this.map.size, p = this.sheet; return Math.max(s * 2 * S2 * SP * (p ? 1.25 : 1.12), s * 2 * S2 * (p ? 1.2 : 1.06) * this.hpx / this.w); } // the whole battlefield; sheet = the paper map with its frame (render/warmap.js: 9.4 % of the edge on every side) and a strip of table around it
   trig() { this.ca = Math.cos(this.yaw * RAD); this.sa = Math.sin(this.yaw * RAD); }
   resize(w, h) { this.w = Math.max(2, w); this.hpx = Math.max(2, h); this.spanTo = clamp(this.spanTo, this.minSpan, this.maxSpan); this.span = clamp(this.span, this.minSpan, this.maxSpan); this.limit(); this.apply(); }
 
@@ -49,7 +49,7 @@ export class Camera {
   // Same picture, other reference height (only the numbers change)
   anchor() { const c = this.center(), v = (c.h - this.h) * COT; this.x += v * this.ca; this.y += v * this.sa; this.h = c.h; }
   set({ x, y, span, yaw } = {}) { this.trip = this.lock = null; this.vx = this.vy = 0; if (yaw !== undefined) { this.yaw = this.yawTo = yaw; this.trig(); } if (span !== undefined) this.span = this.spanTo = clamp(span, this.minSpan, this.maxSpan); if (x !== undefined) this.at(x, y ?? this.y); this.ax = null; this.limit(); this.apply(); }
-  fly(x, y, { span, time } = {}) { const c = this.center(), d = Math.hypot(c.x - x, c.y - y); this.lock = null; this.vx = this.vy = 0; if (span) span = clamp(span, this.minSpan, this.maxSpan); if (this.reduced || d < .5 && !span) { this.set({ x, y, span: span || this.spanTo }); return; } this.anchor(); this.ax = null; this.trip = { t: 0, T: time ?? clamp(.2 + d / this.viewW * .1, .24, .55), x0: this.x, y0: this.y, x, y, s0: this.span, s1: span || this.spanTo }; this.spanTo = this.trip.s1; }
+  fly(x, y, { span, time, wait = 0, ok } = {}) { /* wait: stays that many seconds first, any move of the player calls it off, and so does ok() === false */ const c = this.center(), d = Math.hypot(c.x - x, c.y - y); this.lock = null; this.vx = this.vy = 0; if (span) span = clamp(span, this.minSpan, this.maxSpan); if (this.reduced && !wait || d < .5 && !span) { this.set({ x, y, span: span || this.spanTo }); return; } this.anchor(); this.ax = null; this.trip = { t: -wait, T: this.reduced ? .01 : time ?? clamp(.2 + d / this.viewW * .1, .24, .55), x0: this.x, y0: this.y, x, y, s0: this.span, s1: span || this.spanTo, ok }; if (!wait) this.spanTo = this.trip.s1; }
   turn(n) { if (this.yaw === this.yawTo) this.anchor(); this.yawTo += n * 90; if (this.reduced) { this.yaw = this.yawTo; this.trig(); this.limit(); } }
   zoom(steps, px = this.w / 2, py = this.hpx / 2) { if (this.st.zoomTo === false) { px = this.w / 2; py = this.hpx / 2; } this.trip = null; this.spanTo = clamp(this.spanTo * Math.pow(1.25, steps * (this.st.zoom ?? 1)), this.minSpan, this.maxSpan); this.ax = px; this.ay = py; }
   // Pulls the ground with the pointer (middle button, finger)
@@ -70,7 +70,7 @@ export class Camera {
     dt = Math.min(dt, .1); const px = pan?.x || 0, py = pan?.y || 0, sp = this.span * .95 * (this.st.pan ?? 1), a = 1 - Math.exp(-dt * 15), tx = px * sp, ty = py * sp; this.vx += (tx - this.vx) * a; this.vy += (ty - this.vy) * a; if (!px && !py && Math.hypot(this.vx, this.vy) < sp * .01) this.vx = this.vy = 0;
     if (px || py) this.trip = this.lock = null;
     if (this.yaw !== this.yawTo) { const d = this.yawTo - this.yaw, st = Math.max(Math.abs(d) * 13, 95) * dt; this.yaw = Math.abs(d) <= st ? this.yawTo : this.yaw + Math.sign(d) * st; if (this.yaw === this.yawTo) this.yaw = this.yawTo = ((this.yawTo % 360) + 360) % 360; this.trig(); }
-    if (this.trip) { const t = this.trip; t.t += dt; const q = ease(clamp(t.t / t.T, 0, 1)); this.x = t.x0 + (t.x - t.x0) * q; this.y = t.y0 + (t.y - t.y0) * q; this.span = t.s0 * Math.pow(t.s1 / t.s0, q); if (t.t >= t.T) { this.at(t.x, t.y); this.span = t.s1; this.trip = null; } }
+    if (this.trip?.t < 0) { const t = this.trip; t.t += dt; if (t.ok && !t.ok()) this.trip = null; else if (t.t >= 0) this.spanTo = t.s1; } else if (this.trip) { const t = this.trip; t.t += dt; const q = ease(clamp(t.t / t.T, 0, 1)); this.x = t.x0 + (t.x - t.x0) * q; this.y = t.y0 + (t.y - t.y0) * q; this.span = t.s0 * Math.pow(t.s1 / t.s0, q); if (t.t >= t.T) { this.at(t.x, t.y); this.span = t.s1; this.trip = null; } }
     else {
       if (this.span !== this.spanTo) { const b = this.ax === null ? null : this.plane(this.ax, this.ay); const r = Math.log(this.spanTo / this.span), q = Math.abs(r) < .0008 || this.reduced ? 1 : 1 - Math.exp(-dt * 9.5); this.span = q === 1 ? this.spanTo : this.span * Math.exp(r * q); if (b) { const c = this.plane(this.ax, this.ay); this.x += b[0] - c[0]; this.y += b[1] - c[1]; } }
       if (this.lock) { const p = this.lock(); if (!p) this.lock = null; else { const q = 1 - Math.exp(-dt * 7), c = this.center(); this.x += (p[0] - c.x) * q; this.y += (p[1] - c.y) * q; } }

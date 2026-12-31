@@ -1,26 +1,31 @@
-// One running battle on the server. The server simulates nothing: it numbers the turns, puts the orders of all players into one order, sends them round and keeps them (src/net/wire.js explains the stream). Besides that it
+// One running battle at the hub (hub.js), that is on the server or in the page of the host. The hub simulates nothing: it numbers the turns, puts the orders of all players into one order, sends them round and keeps them (wire.js explains the stream). Besides that it
 //   waits for those who load, who have dropped out for a moment or who fall far behind, but never for long            makes the turns longer when a computer is too slow
 //   hands the men of a player who has gone to the computer or to his teammates, and gives them back when he returns     (command `seat`, sim/rules.js)
 //   lets people join later: somebody who is level sends his state, the newcomer gets that and all turns since then. Nobody there who could send one: all turns from the beginning
 //   compares the fingerprints of the worlds. Whoever differs from the majority gets a clean state from one of them
-// A member M: { id, name, c = his connection (hub.mjs) or null, pl = player index, -1 looks on, state 'load' | 'join' | 'in' | 'lost', since, k = share loaded, n, z = done up to there, o = turns in hand beyond need, feed = gets the running turns, gone = somebody else leads his men, slow, bad }
-import { TURN_MS, MARK, headOf, MAX, SYS } from '../src/net/wire.js';
-import { Conn } from './ws.mjs';
-export const TIME = { grace: 12e3, again: 25e3, load: 600e3, lag: 15e3, empty: 180e3, pause: 120e3, state: 20e3, after: 200 };
+// restore() goes on with a battle whose hub has gone, from what one of its players has heard (room.js). line = the hubs it has had: [call sign, up to which turn]. A place { n, z, s } is worth something only if it lies on that line.
+// A member M: { id, name, c = his connection (hub.js) or null, pl = player index, -1 looks on, state 'load' | 'join' | 'in' | 'lost', since, k = share loaded, n, z = done up to there, o = turns in hand beyond need, feed = gets the running turns, gone = somebody else leads his men, slow, bad }
+import { TURN_MS, MARK, headOf, MAX, SYS } from './wire.js';
+export const TIME = { look: 40e3, grace: 12e3, away: 3e3, again: 25e3, load: 600e3, lag: 15e3, empty: 180e3, pause: 120e3, state: 20e3, after: 200 };
 const LAG = 30, LEVEL = 12, SUB = { general: 'gambit', difficulty: 100 };
 
 export class Battle {
-  constructor(room, opt, { turn = TURN_MS, say = () => {}, changed = () => {}, done = () => {} } = {}) {
-    this.room = room; this.opt = opt; this.base = this.ms = turn; this.note = say; this.changed = changed; this.onDone = done; this.n = 0; this.box = []; this.zs = []; this.log = []; this.M = new Map(); this.phase = 'load'; this.t0 = SYS.now(); this.paused = null; this.goAt = 0; this.holding = false; this.reqs = new Map(); this.rq = 1; this.marks = new Map(); this.good = new Map(); this.hot = this.cool = 0; this.sec = 0; this.dead = false; this.desyncs = 0; this.stats = { turns: 0, orders: 0, held: 0 };
-    this.players = opt.teams.flatMap((T, t) => T.players.map(p => ({ id: p.net || null, team: t }))); this.sent = JSON.stringify(opt);
+  constructor(room, opt, { turn = TURN_MS, ready = m => m, say = () => {}, changed = () => {}, done = () => {} } = {}) {
+    this.ready = ready; this.room = room; this.opt = opt; this.base = this.ms = turn; this.note = say; this.changed = changed; this.onDone = done; this.n = 0; this.box = []; this.zs = []; this.log = []; this.M = new Map(); this.phase = 'load'; this.t0 = SYS.now(); this.paused = null; this.goAt = 0; this.holding = false; this.reqs = new Map(); this.rq = 1; this.marks = new Map(); this.good = new Map(); this.hot = this.cool = 0; this.sec = 0; this.dead = false; this.desyncs = 0; this.stats = { turns: 0, orders: 0, held: 0 };
+    this.players = opt.teams.flatMap((T, t) => T.players.map(p => ({ id: p.net || null, team: t }))); this.sent = JSON.stringify(opt); this.first = { n: 0, z: 0 }; this.line = []; this.cut = null;
   }
   member(id, name, c) { const M = { id, name, c, pl: this.players.findIndex(p => p.id === id), state: 'load', since: SYS.now(), k: 0, n: 0, z: 0, o: 0, feed: false, gone: false, slow: 0, bad: 0, held: 0, waited: 0, pauses: 0, bytes: 60e3, bt: SYS.now(), end: 0 }; this.M.set(id, M); return M; }
-  start(guests) { for (const g of guests) { const M = this.member(g.id, g.name, g.c); if (!g.c) M.state = 'lost'; else this.open(M, 0); } this.due = SYS.now() + this.ms; this.timer = SYS.later(() => this.loop(), this.ms); this.changed(); }
+  start(guests) { for (const g of guests) { const M = this.member(g.id, g.name, g.c); if (!g.c) M.state = 'lost'; else if (g.c.conn?.local) SYS.later(() => { if (!this.dead && M.c && !M.feed) this.open(M, 0); }, 350); /* building the world keeps the page of the host busy for seconds: first the others have to know that it begins */ else this.open(M, 0); } this.due = SYS.now() + this.ms; this.timer = SYS.later(() => this.loop(), this.ms); this.changed(); }
   stop() { this.dead = true; SYS.stop(this.timer); }
+  // people: [{ id, name, gone }] who was in it. All of them have to call first; the one who takes over is among them
+  restore({ n, zs, log, first, line, over, people }) { this.n = n; this.zs = zs.slice(); this.log = log.slice(); this.first = first; this.line = line; this.phase = 'run'; if (over) { this.phase = 'over'; this.overN = n + 20; } for (const p of people) { const M = this.member(p.id, p.name, null); M.state = 'lost'; M.gone = !!p.gone; M.k = 1; if (p.away) M.since -= TIME.grace - TIME.away; } this.due = SYS.now() + this.ms; this.timer = SYS.later(() => this.loop(), this.ms); this.changed(); }
+  knows(at) { if (!at || !Number.isInteger(at.n) || at.n < this.first.n || at.n === this.first.n && (at.z | 0) < this.first.z) return false; if (at.s === undefined || !this.line.length) return true; const L = this.line, i = L.findIndex(l => l[0] === at.s); return i === L.length - 1 || i >= 0 && at.n <= L[i][1]; }
+  // Before the first new turn somebody may know more of the old ones than this hub
+  more(M, m) { if (!Number.isInteger(m.to) || m.n !== this.n || (m.z | 0) !== this.zs.length || !Array.isArray(m.L) || m.to - m.n > 400) return; let i = 0; for (let n = m.n; n <= m.to; n++) { const e = m.L[i]?.[0] === n ? m.L[i++] : null; for (const c of e?.[2] || []) if (Array.isArray(c)) { this.zs.push(c); this.cast({ t: 'Z', n, z: this.zs.length - 1, c }); } if (n === m.to) break; const c = Array.isArray(e?.[1]) ? e[1] : []; if (c.length || this.zs.length) this.log.push([n, c, this.zs]); this.zs = []; this.n = n + 1; this.cast({ t: 'T', n, c }); } if (this.line.length > 1) this.line.at(-2)[1] = this.n; }
 
   // --- sending -----------------------------------------------------------------------------------------------------
   to(M, m) { M.c?.send(m); }
-  cast(m, f) { let b = null; for (const M of this.M.values()) if (M.c && M.feed && (!f || f(M))) M.c.write(b ||= Conn.ready(JSON.stringify(m))); }
+  cast(m, f) { let b = null; for (const M of this.M.values()) if (M.c && M.feed && (!f || f(M))) M.c.write(b ||= this.ready(JSON.stringify(m))); }
   open(M, state, again) { M.feed = false; M.c?.sendText(`{"t":"start","code":"${this.room.code}","me":${M.pl},"ms":${this.ms},"state":${state}${again ? ',"again":1' : ''},"opt":${this.sent}}`); if (!state) this.bulk(M, 0, 0); }
   // All turns from a place on. Afterwards this member gets the running ones
   bulk(M, n, z) { let a = 0, b = this.log.length; while (a < b) { const m = (a + b) >> 1; if (this.log[m][0] < n) a = m + 1; else b = m; } const L = this.log.slice(a); if (z && L[0]?.[0] === n) L[0] = [n, L[0][1], L[0][2].slice(z)]; if (this.zs.length) L.push([this.n, null, this.n === n ? this.zs.slice(z) : this.zs]); this.to(M, { t: 'B', n, z, to: this.n, L }); M.feed = true; if (this.paused) this.to(M, this.pauseText()); if (this.ms !== this.base || this.base !== TURN_MS) this.to(M, { t: 'pace', ms: this.ms }); }
@@ -28,20 +33,22 @@ export class Battle {
   // --- the clock ---------------------------------------------------------------------------------------------------
   loop() { if (this.dead) return; const now = SYS.now(); try { this.step(now); } catch (e) { this.note('battle: ' + (e?.stack || e)); } if (this.dead) return; this.due += this.ms; if (now - this.due > this.ms * 5) this.due = now + this.ms; this.timer = SYS.later(() => this.loop(), Math.max(1, this.due - SYS.now())); }
   step(now) {
-    if (now - this.sec > 1000) { this.sec = now; this.second(now); if (this.dead) return; } if (this.phase === 'done') return; for (const M of this.M.values()) if (M.pl >= 0 && !M.gone && M.state === 'lost' && now - M.since > (this.phase === 'load' ? 60e3 : TIME.grace)) this.vacate(M, 'lost');
-    const W = this.waiting(now); if (W.length || !this.alive) { this.holding = true; this.stats.held++; if (now - (this.waitT || 0) > 1000) { this.waitT = now; this.cast({ t: 'wait', L: W.map(([M, why]) => ({ id: M.id, name: M.name, why, ms: now - (M.held || M.since) })), left: W.length ? Math.max(1, Math.round(Math.max(...W.map(w => w[2])) / 1000)) : 0 }); this.changed(); } return; }
+    if (now - this.sec > 1000) { this.sec = now; this.second(now); if (this.dead) return; } if (this.phase === 'done') return; for (const [id, M] of this.M) if (M.pl < 0) { if (M.state === 'lost' && now - M.since > TIME.look) { this.M.delete(id); this.changed(); } } else if ( !M.gone && M.state === 'lost' && now - M.since > (this.phase === 'load' ? 60e3 : TIME.grace)) this.vacate(M, 'lost');
+    if (this.cut?.()) return; const W = this.waiting(now); if (W.length || !this.alive) { this.holding = true; this.stats.held++; if (now - (this.waitT || 0) > 1000) { this.waitT = now; this.cast({ t: 'wait', L: W.map(([M, why]) => ({ id: M.id, name: M.name, why, ms: now - (M.held || M.since) })), left: W.length ? Math.max(1, Math.round(Math.max(...W.map(w => w[2])) / 1000)) : 0 }); this.changed(); } return; }
     if (this.holding) { this.holding = false; this.waitT = 0; this.cast({ t: 'wait', L: [] }); this.changed(); } if (this.paused) { if (this.paused.to && now > this.paused.to && !this.goAt) this.resume(); if (!this.goAt || now < this.goAt) return; this.paused = null; this.goAt = 0; } if (this.phase === 'load') { this.phase = 'run'; this.changed(); }
     const n = this.n++, c = this.box, zs = this.zs; this.box = []; this.zs = []; if (c.length || zs.length) this.log.push([n, c, zs]); this.cast(c.length ? { t: 'T', n, c } : { t: 'T', n }); this.stats.turns++; if (this.phase === 'over' && this.n >= this.overN) { this.phase = 'done'; this.cast({ t: 'done' }); this.onDone(this); }
   }
   get alive() { for (const M of this.M.values()) if (M.c) return true; return false; }
+  // Who may do what only the host may, when he has left: the first of those who still fight
+  get first_() { return [...this.M.values()].filter(M => M.c && M.pl >= 0 && !M.gone).sort((a, b) => a.pl - b.pl)[0] || null; }
   // For whom does the battle stand still? [member, why, ms it may still take]
   waiting(now) {
-    const L = []; for (const M of this.M.values()) { if (M.pl < 0 || M.gone) continue; if (this.phase === 'load') { if (M.state !== 'in') L.push([M, M.state, TIME.load - (now - this.t0)]); if (now - this.t0 > TIME.load) this.vacate(M, 'lost'); continue; } if (M.state === 'lost') { L.push([M, 'lost', TIME.grace - (now - M.since)]); continue; } if (M.state === 'join') { if (now - M.since < TIME.again) L.push([M, 'join', TIME.again - (now - M.since)]); else this.vacate(M, 'lost'); continue; }
+    const L = []; for (const M of this.M.values()) { if (M.pl < 0 || M.gone) continue; if (this.phase === 'load') { if (M.state !== 'in') L.push([M, M.state, TIME.load - (now - this.t0)]); if (now - this.t0 > TIME.load) this.vacate(M, 'lost'); continue; } if (M.state === 'lost') { L.push([M, 'lost', TIME.grace - (now - M.since)]); continue; } if (M.state === 'join') { if (now - M.since < TIME.again) L.push([M, M.drift ? 'drift' : 'join', TIME.again - (now - M.since)]); else this.vacate(M, 'lost'); continue; }
       const lag = this.n - M.n; if (M.slow) { if (lag < LEVEL) M.slow = 0; continue; } if (lag > LAG || M.held && lag > 8) { M.held ||= now; if (now - M.held > TIME.lag || M.waited > 60e3) { M.slow = 1; M.waited += now - M.held; M.held = 0; } else L.push([M, 'slow', TIME.lag - (now - M.held)]); } else if (M.held) { M.waited += now - M.held; M.held = 0; } }
     return L;
   }
   second(now) {
-    const L = [...this.M.values()]; if (!this.alive) { this.emptyT ||= now; if (now - this.emptyT > TIME.empty) { this.stop(); this.onDone(this, true); } return; } this.emptyT = 0; for (const [id, M] of this.reqs) if (now - M.req.at > TIME.state) { this.reqs.delete(id); if (M.c) this.need(M, null, M.req.D); }
+    const L = [...this.M.values()]; if (!this.alive) { this.emptyT ||= now; if (now - this.emptyT > TIME.empty) { this.stop(); this.onDone(this, true); } return; } this.emptyT = 0; if (this.late?.length) for (const M of this.late.splice(0)) if (M.c && M.state === 'join' && !M.feed) this.need(M); for (const [id, M] of this.reqs) if (now - M.req.at > TIME.state) { this.reqs.delete(id); if (M.c) this.need(M, null, M.req.D); }
     const R = L.filter(M => M.pl >= 0 && M.state === 'in' && !M.slow), worst = R.length ? Math.max(...R.map(M => M.o)) : 0; let ms = this.ms; if (worst > 5) { this.cool = 0; if (++this.hot > 2) { ms = Math.min(this.base * 1.9, ms * 1.08); this.hot = 1; } } else { this.hot = 0; if (worst < 3 && ms > this.base && ++this.cool > 6) { ms = Math.max(this.base, ms * .95); this.cool = 4; } } ms = Math.round(ms * 10) / 10; if (ms !== this.ms) { this.ms = ms; this.cast({ t: 'pace', ms }); }
     if (!this.pingT || now - this.pingT > 3000) { this.pingT = now; const P = {}; for (const M of L) if (M.pl >= 0 && M.c) P[M.pl] = M.c.rtt; this.cast({ t: 'pings', L: P }); } for (const M of L) M.waited = Math.max(0, M.waited - 100);
   }
@@ -54,7 +61,7 @@ export class Battle {
   }
   // A player has gone: teammates who are still there may lead his men, else the computer does
   vacate(M, k) { if (M.pl < 0 || M.gone || this.phase === 'over' || this.phase === 'done') return; M.gone = true; const t = this.players[M.pl].team, mate = [...this.M.values()].some(o => o !== M && o.pl >= 0 && !o.gone && o.c && this.players[o.pl].team === t); const c = { p: M.pl, c: 'seat', k, ...(mate ? { share: 1 } : { ai: { ...SUB } }) }; if (this.n) this.put([c]); else this.box.push(c); this.note(`${this.room.code}: ${M.name} has gone (${k}), ${mate ? 'a teammate' : 'the computer'} leads his men`); this.changed(); }
-  level(M) { M.state = 'in'; M.since = SYS.now(); M.held = 0; M.slow = 0; if (M.gone && this.phase !== 'over') { M.gone = false; this.put([{ p: M.pl, c: 'seat', k: 'back' }]); this.note(`${this.room.code}: ${M.name} is back`); } this.changed(); }
+  level(M) { M.state = 'in'; M.drift = false; M.since = SYS.now(); M.held = 0; M.slow = 0; if (M.gone && this.phase !== 'over') { M.gone = false; this.put([{ p: M.pl, c: 'seat', k: 'back' }]); this.note(`${this.room.code}: ${M.name} is back`); } this.changed(); }
 
   // --- messages of a member ------------------------------------------------------------------------------------------
   hear(M, m) {
@@ -66,6 +73,7 @@ export class Battle {
       case 'from': if (Number.isInteger(m.n) && m.n >= 0 && m.n <= this.n) this.bulk(M, m.n, m.z | 0); break;
       case 'pause': this.pause(M, !!m.on); break;
       case 'badstate': if (M.state === 'join' && ++M.bad < 5) this.need(M); break;
+      case 'B': if (M.further) { M.further = false; this.more(M, m); M.n = Math.min(M.n, this.n); M.state = 'in'; M.since = SYS.now(); this.bulk(M, M.n, M.z); if (M.gone) this.level(M); this.changed(); } break;
       case 'end': if (!M.end) { M.end = 1; const R = [...this.M.values()].filter(o => o.state === 'in' && o.c); if (this.phase === 'run' && R.filter(o => o.end).length * 2 >= R.length) { this.phase = 'over'; this.overN = this.n + TIME.after; this.room.over = { team: m.team | 0, tick: m.tick | 0 }; this.changed(); } } break;
       default: return false;
     } return true;
@@ -86,20 +94,21 @@ export class Battle {
   judge(tick, R) {
     this.marks.delete(tick); const G = new Map(); for (const [id, h] of R) { const M = this.M.get(id); if (M && M.state === 'in') (G.get(h) || G.set(h, []).get(h)).push(M); } if (!G.size) return; const L = [...G].sort((a, b) => b[1].length - a[1].length || a[1].reduce((s, M) => s + M.bad, 0) - b[1].reduce((s, M) => s + M.bad, 0) || Math.min(...a[1].map(M => M.pl < 0 ? 99 : M.pl)) - Math.min(...b[1].map(M => M.pl < 0 ? 99 : M.pl))), [h, right] = L[0]; this.good.set(tick, h); if (this.good.size > 80) this.good.delete(this.good.keys().next().value); for (const [, W] of L.slice(1)) for (const M of W) this.wrong(M, tick, right);
   }
-  wrong(M, tick, right) { this.desyncs++; M.bad++; this.note(`${this.room.code}: the world of ${M.name} differs at tick ${tick}`); this.to(M, { t: 'desync', tick }); if (M.bad > 4) { this.to(M, { t: 'left', why: 'lost' }); this.leave(M, 'lost'); return; } M.state = 'join'; M.since = SYS.now(); M.k = 0; this.need(M, right); this.changed(); }
+  wrong(M, tick, right) { this.desyncs++; M.bad++; this.note(`${this.room.code}: the world of ${M.name} differs at tick ${tick}`); this.to(M, { t: 'desync', tick }); if (M.bad > 4) { this.to(M, { t: 'left', why: 'drift' }); this.leave(M, 'lost'); return; } M.drift = true; M.state = 'join'; M.since = SYS.now(); M.k = 0; this.need(M, right); this.changed(); }
 
   // --- coming in later -----------------------------------------------------------------------------------------------
   // A state from somebody who is level, passed on in the pieces in which it arrives
   need(M, from, not) {
-    const D = [...this.M.values()].filter(d => d !== M && d !== not && d.c && d.state === 'in' && !d.slow && (!from || from.includes(d))).sort((a, b) => a.o - b.o || a.c.rtt - b.c.rtt)[0]; if (!D) { if (from) return this.need(M, null, not); this.open(M, 0, M.bad > 0); return; } const id = this.rq++; M.req = { D, at: SYS.now(), n: 0, z: 0, size: 0 }; this.reqs.set(id, M); this.open(M, id, M.bad > 0); this.to(D, { t: 'save', id });
+    const D = [...this.M.values()].filter(d => d !== M && d !== not && d.c && d.state === 'in' && !d.slow && (!from || from.includes(d))).sort((a, b) => (b.c.conn?.local ? 1 : 0) - (a.c.conn?.local ? 1 : 0) /* beside the hub: then the state travels only once */ || a.o - b.o || a.c.rtt - b.c.rtt)[0]; if (!D) { if (from) return this.need(M, null, not); if (this.first.n || this.first.z) { this.late ||= []; this.late.push(M); return; } this.open(M, 0, M.bad > 0); return; } const id = this.rq++; M.req = { D, at: SYS.now(), n: 0, z: 0, size: 0 }; this.reqs.set(id, M); this.open(M, id, M.bad > 0); this.to(D, { t: 'save', id });
   }
-  bytes(D, u) { const h = headOf(u), M = this.reqs.get(h.id); if (!M || M.req.D !== D || !M.c) return; if (h.first) { if (h.size > MAX.state || h.n > this.n) { this.reqs.delete(h.id); return; } M.req.n = h.n; M.req.z = h.z; } M.req.at = SYS.now(); if ((M.req.size += h.body.length) > MAX.state) { this.reqs.delete(h.id); return; } M.c.write(Conn.ready(u)); if (h.last) { const { n, z } = M.req; /* only the first piece says for which place it is */ this.reqs.delete(h.id); M.n = n; this.bulk(M, n, z); } }
+  bytes(D, u) { const h = headOf(u), M = this.reqs.get(h.id); if (!M || M.req.D !== D || !M.c) return; if (h.first) { if (h.size > MAX.state || h.n > this.n) { this.reqs.delete(h.id); return; } M.req.n = h.n; M.req.z = h.z; } M.req.at = SYS.now(); if ((M.req.size += h.body.length) > MAX.state) { this.reqs.delete(h.id); return; } M.c.write(this.ready(u)); if (h.last) { const { n, z } = M.req; /* only the first piece says for which place it is */ this.reqs.delete(h.id); M.n = n; this.bulk(M, n, z); } }
   // Somebody new who looks on, or a player who comes back with a fresh page (at = null) or with a page that still has the battle (at = { n, z })
   join(c, at) {
-    let M = this.M.get(c.id); if (!M) M = this.member(c.id, c.name, c); const early = this.phase === 'load' && !this.n; M.c = c; M.since = SYS.now(); M.req = null; if (at && Number.isInteger(at.n) && at.n <= this.n) { M.state = early ? 'in' : 'join'; M.n = at.n; if (!M.gone && this.n - at.n < LAG * 3 && !early) { M.state = 'in'; M.held = 0; } this.bulk(M, at.n, at.z | 0); } else if (early) { M.state = 'load'; this.open(M, 0); } else { M.state = 'join'; M.k = 0; this.need(M); } this.changed(); return M;
+    let M = this.M.get(c.id); if (!M) M = this.member(c.id, c.name, c); if (at && !this.knows(at)) at = null; const early = this.phase === 'load' && !this.n; M.c = c; M.since = SYS.now(); M.req = null; M.further = false; if (at && (at.n > this.n || at.n === this.n && (at.z | 0) > this.zs.length)) { if (this.line.length > 1 && this.n === this.line.at(-2)[1]) { M.further = true; M.state = 'join'; M.n = at.n; M.z = at.z | 0; this.to(M, { t: 'more', n: this.n, z: this.zs.length }); this.changed(); return M; } at = null; } if (at && Number.isInteger(at.n) && at.n <= this.n) { M.state = early ? 'in' : 'join'; M.n = at.n; if (!M.gone && this.n - at.n < LAG * 3 && !early) { M.state = 'in'; M.held = 0; } this.bulk(M, at.n, at.z | 0); } else if (early) { M.state = 'load'; this.open(M, 0); } else { M.state = 'join'; M.k = 0; this.need(M); } this.changed(); return M;
   }
   // The line of a member broke, or he left on purpose
-  drop(M) { M.c = null; M.feed = false; M.state = 'lost'; M.since = SYS.now(); M.held = 0; if (M.pl < 0) this.M.delete(M.id); this.changed(); }
+  // away = his whole page has gone, not only his line: nobody can be back from that within some seconds, so nobody waits for long
+  drop(M, away) { M.c = null; M.feed = false; M.state = 'lost'; M.since = SYS.now() - (away && this.phase !== 'load' ? TIME.grace - TIME.away : 0); M.held = 0; this.changed(); }
   leave(M, k = 'left') { M.c = null; M.feed = false; this.vacate(M, k); this.M.delete(M.id); this.changed(); if (![...this.M.values()].some(o => o.pl >= 0)) { this.stop(); this.onDone(this, true); } }
   // What the card of those who are still loading shows
   guests(now) { return [...this.M.values()].map(M => ({ id: M.id, name: M.name, ping: M.c?.rtt || 0, ready: true, state: M.state === 'join' && M.k < 1 ? 'load' : M.state, load: M.k, ago: now - M.since })); }

@@ -92,10 +92,12 @@ vec4 surfTex(int s, vec3 wp, vec4 n1, vec4 n2, float w, vec2 ax){ // ax: directi
   hRaw = (A.a - 0.5) / uRg[int(a.x + 0.5)]; A.rgb *= t.rgb; return A;
 }
 const float DL[NL] = float[NL](DETAIL), DK[NL] = float[NL](DETAILK); // which picture gives the fine grain of each layer, and how strong
+// heights for relief, contact shadow and grain: one plain sample of the right copy. Only the colour needs the costly sampling along the line of sight (compared at 1:1 in two landscapes: 0.06 and 0.6 of 255 on average, only single pixels at the far edge of a field change visibly)
+float hqL = 0.0; float hq(vec2 uv, float l){ return textureLod(uGround, vec3(uv, l), hqL).a; } float hqOf(float m){ float a = length(gx), b = length(gy); return log2(max(sqrt(a * b), 0.5 * max(a, b)) * float(textureSize(uGround, 0).x) / m); }
 void grain(inout vec4 c, inout vec2 fine, int bl, float n, float k){ // n = how much finer than the ground picture, k = how much of it shows
   k *= DK[bl]; if (k < 0.01) return; float dl = DL[bl], e = 0.7 / 1024.0; vec2 u = bestUv * n + 0.23, g1 = gx * n / bestM, g2 = gy * n / bestM; vec4 d = textureGrad(uGround, vec3(u, dl), g1, g2), q = textureLod(uGround, vec3(u, dl), 5.0);
   c.rgb *= mix(vec3(1.0), clamp((d.rgb + 0.02) / (q.rgb + 0.02), 0.5, 1.8), k);
-  fine += (vec2(textureGrad(uGround, vec3(u + vec2(e, 0.0), dl), g1, g2).a, textureGrad(uGround, vec3(u + vec2(0.0, e), dl), g1, g2).a) - d.a) * uRg[int(dl + 0.5)] * 0.182 / (e * bestM) * k;
+  hqL = hqOf(bestM / n); fine += (vec2(hq(u + vec2(e, 0.0), dl), hq(u + vec2(0.0, e), dl)) - hq(u, dl)) * uRg[int(dl + 0.5)] * 0.182 / (e * bestM) * k;
 }
 void put(inout vec4 c, vec4 t, float k){ float b = clamp(k + (t.a - c.a) * 0.8 * k * (1.0 - k) * 4.0, 0.0, 1.0); c = mix(c, t, b); }
 void main(){
@@ -258,9 +260,9 @@ void main(){
   vec3 N0 = normalize(vN), N = N0; float foot = max(dot(gx, gx), dot(gy, gy)) / (bestM * bestM), kr = 0.13 * relK * (1.0 + 0.3 * mf) * (1.0 - smoothstep(0.00003, 0.0009, foot));
   float micro = 1.0;
   if (kr > 0.002) {
-    float st = clamp(sqrt(foot) * 1.2, 0.0010, 0.0035), h0, hx, hy; if (mf > 0.0) { h0 = laid(bestUv, bestL, bestM).a; hx = laid(bestUv + vec2(st, 0.0), bestL, bestM).a - h0; hy = laid(bestUv + vec2(0.0, st), bestL, bestM).a - h0; } else { h0 = lay(bestUv, bestL, bestM).a; hx = lay(bestUv + vec2(st, 0.0), bestL, bestM).a - h0; hy = lay(bestUv + vec2(0.0, st), bestL, bestM).a - h0; } N = normalize(N0 - (aU * hx + aV * hy) * kr / (st * bestM) * 1.4);
+    float st = clamp(sqrt(foot) * 1.2, 0.0010, 0.0035), h0, hx, hy, rg = uRg[bl]; hqL = hqOf(bestM); if (mf > 0.0) hqL = mix(hqL, lodOf(bestM) + 0.2, soft); h0 = hq(bestUv, bestL); hx = (hq(bestUv + vec2(st, 0.0), bestL) - h0) * rg; hy = (hq(bestUv + vec2(0.0, st), bestL) - h0) * rg; N = normalize(N0 - (aU * hx + aV * hy) * kr / (st * bestM) * 1.4);
     #ifdef SOFT_SHADOW
-    float nr = relK * (1.0 - smoothstep(0.000004, 0.00006, foot)), sl = length(uSunDir.xz); if (nr > 0.02 && sl > 0.2 && steep < 0.5) { vec2 sd = uSunDir.xz / sl, du = vec2(dot(sd, bestR), dot(sd, vec2(-bestR.y, bestR.x))) / bestM; float up = uSunDir.y / sl, o = 0.0; for (int i = 0; i < 4; i++) { float d = i == 0 ? 0.010 : i == 1 ? 0.026 : i == 2 ? 0.055 : 0.105; o = max(o, (lay(bestUv + du * d, bestL, bestM).a - h0) * 0.182 - d * up); } micro = 1.0 - 0.72 * nr * smoothstep(0.0, 0.010, o); }
+    float nr = relK * (1.0 - smoothstep(0.000004, 0.00006, foot)), sl = length(uSunDir.xz); if (nr > 0.02 && sl > 0.2 && steep < 0.5) { vec2 sd = uSunDir.xz / sl, du = vec2(dot(sd, bestR), dot(sd, vec2(-bestR.y, bestR.x))) / bestM; float up = uSunDir.y / sl, o = 0.0; for (int i = 0; i < 4; i++) { float d = i == 0 ? 0.010 : i == 1 ? 0.026 : i == 2 ? 0.055 : 0.105; o = max(o, (hq(bestUv + du * d, bestL) - h0) * rg * 0.182 - d * up); } micro = 1.0 - 0.72 * nr * smoothstep(0.0, 0.010, o); }
     #endif
   }
   N = normalize(N - vec3(tilt.x, 0.0, tilt.y) - aU * fine.x - aV * fine.y);
@@ -307,7 +309,7 @@ void main(){
   float edge = smoothstep(0.24, 0.02, d + (c2.g - 0.5) * 0.22), foam = edge * smoothstep(0.42, 0.62, b.r * 0.6 + c2.r * 0.4 + 0.1); col = mix(col, vec3(0.75, 0.78, 0.76) * (uSunCol * max(uSunDir.y, 0.0) * sh * 0.8 + uSkyCol), foam * 0.6);
   float al = clamp(0.30 + k * 0.75, 0.0, 0.97) * smoothstep(-0.05, 0.10, d);
   if (uIce > 0.0) { vec4 i1 = texture(uNoise, p * 0.055), i2 = texture(uNoise, p * 0.13 + 0.4); float ic = smoothstep(0.46, 0.60, i1.r * 0.5 + i2.b * 0.3 + smoothstep(0.9, 0.2, d) * 0.35) * uIce; vec3 iceC = vec3(0.70, 0.78, 0.84) * (0.85 + 0.3 * texture(uNoise, p * 0.31).r) * (uSunCol * max(uSunDir.y, 0.0) * sh * 0.85 + uSkyCol); col = mix(col, iceC, ic); al = mix(al, 0.97, ic); } // ice lies still, the water beside it goes on
-  outColor = vec4(col * al, al);
+  outColor = vec4((uHeat > 0.5 ? vec3(0.055 + 0.05 * min(dot(col, vec3(0.33)), 1.2), 0.0, 0.0) /* thermal picture: water shows the cold sky */ : col) * al, al);
 }`;
 
 // Fine grain close up: rows, joints and boot prints must not appear again in small, so these layers borrow the grain of another one. [layer, strength]
@@ -359,6 +361,14 @@ export class Terrain {
     this.defines = defines; this.mat = gfx.custom({ vertex: VERT, fragment: 'uniform float uBank;\n' + FRAG, depthFragment: DEPTH, defines, uniforms: this.uniforms }); this.holeMat = gfx.custom({ vertex: VERT, fragment: 'uniform float uBank;\n' + FRAG, depthFragment: DEPTH, defines: { ...defines, HOLE: 1 }, uniforms: this.uniforms }); // the same ground, but it also covers what is cut out of the map
     this.build(); if (this.wet) this.buildWater();
   }
+  dispose() { for (const t of [this.tSurf, this.tField, this.tFdir, this.tRoad, this.tMoist, this.tLine, this.tHeight, this.tBed, this.tDyn]) t.dispose(); }
+  // A field track that comes into being during the battle (sim/economy.js: the way to a new base). It goes into the two pictures the ground knows its roads from and looks like those that were always there. P = middle line, w = width
+  track(P, w) {
+    const W = this.wide, n = W.N2, R = this.tRoad.image.data, O = this.tLine.image.data, h = w / 2, hb = Math.min(255, Math.round(h * 32)), m = h + 6.3, f = v => Math.max(0, Math.min(n - 1, Math.floor(v / 1.2))); for (let k = 0; k < P.length - 1; k++) { const ax = P[k][0] + W.m, ay = P[k][1] + W.m, dx = P[k + 1][0] - P[k][0], dy = P[k + 1][1] - P[k][1], l = dx * dx + dy * dy; if (l < 1e-6) continue; const e = Math.sqrt(l), an = ((Math.atan2(dy, dx) / Math.PI) % 1 + 1) % 1, back = Math.sin(an * Math.PI) * dy + Math.cos(an * Math.PI) * dx < 0 ? -1 : 1;
+      for (let j = f(Math.min(ay, ay + dy) - m); j <= f(Math.max(ay, ay + dy) + m); j++) for (let i = f(Math.min(ax, ax + dx) - m); i <= f(Math.max(ax, ax + dx) + m); i++) { const x = (i + .5) * 1.2 - ax, y = (j + .5) * 1.2 - ay, t = Math.max(0, Math.min(1, (x * dx + y * dy) / l)), d = Math.hypot(x - dx * t, y - dy * t) - h, q = j * n + i, c = q * 4, v = Math.max(0, Math.min(255, Math.round(128 + 20 * d))); if (v < R[c]) R[c] = v; if (v < this.roadD[q]) this.roadD[q] = v; if (d >= 3.3) continue;
+        const o = O[c] ? Math.abs(O[c] - 128) / 16 - O[c + 2] / 32 : 99, was = o < .3 ? o - 100 * O[c + 3] : o; if ((d < .3 ? d - 100 : d) < was) { O[c] = Math.max(1, Math.min(255, Math.round(128 + (dx * y - dy * x) / e * back * 16))); O[c + 1] = Math.round(an * 255); O[c + 2] = hb; O[c + 3] = 1; } } }
+    this.tRoad.needsUpdate = this.tLine.needsUpdate = true;
+  }
   // fog beyond the edge (post.js): where it begins, where nothing is seen any more (metres past the edge), height of the plane it lies on, thickness
   rim() { const W = this.wide, n = W.C + 1, b = W.B; if (!W.m) return [2, 32, 0, 12]; const h = []; for (let i = b; i <= W.C - b; i += 4) for (const q of [b * n + i, (W.C - b) * n + i, i * n + b, i * n + W.C - b]) h.push(W.H[q]); return [30, 106, h.sort((a, b) => a - b)[h.length >> 1], 24]; }
   h(x, y) { return this.map.hAt(x, y); }
@@ -369,13 +379,13 @@ export class Terrain {
     for (let cj = -B; cj < C + B; cj += Q) for (let ci = -B; ci < C + B; ci += Q) {
       const w = Math.min(Q, C + B - ci), h = Math.min(Q, C + B - cj), n = (w + 1) * (h + 1), pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), idx = new Uint16Array(w * h * 6);
       let k = 0; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = j * (w + 1) + i, b = a + 1, c = a + w + 1, d = c + 1; if ((i + j) & 1) { idx[k++] = a; idx[k++] = c; idx[k++] = b; idx[k++] = b; idx[k++] = c; idx[k++] = d; } else { idx[k++] = a; idx[k++] = c; idx[k++] = d; idx[k++] = a; idx[k++] = d; idx[k++] = b; } }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aN', g.attributes.normal); g.setIndex(new THREE.BufferAttribute(idx, 1)); const m = new THREE.Mesh(g, this.mat); m.matrixAutoUpdate = false; const ch = { ci, cj, w, h, mesh: m, at }; this.fill(ch); this.chunks.push(ch); this.group.add(m); this.g.cast(m); if (this.cliff) this.rock(ch);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aN', g.attributes.normal); g.setIndex(new THREE.BufferAttribute(idx, 1)); const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2; /* after everything that stands on it: what hides the ground need not be coloured twice */ m.matrixAutoUpdate = false; const ch = { ci, cj, w, h, mesh: m, at }; this.fill(ch); this.chunks.push(ch); this.group.add(m); this.g.cast(m); if (this.cliff) this.rock(ch);
     }
   }
   // the cliffs of a chunk (cliffs.js): a mesh of their own over buffers that all chunks share
   rock(ch) {
     const K = this.cliff, n = K.count(ch.ci, ch.cj, ch.w, ch.h); if (!n) return; const g = new THREE.BufferGeometry(), I = K.index(ch.ci, ch.cj, ch.w, ch.h), A = new Uint32Array(n), p = K.pos.array, a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; A.set(I); for (const v of I) for (let e = 0; e < 3; e++) { const x = p[v * 3 + e]; if (x < a[e]) a[e] = x; if (x > b[e]) b[e] = x; }
-    g.setAttribute('position', K.pos); g.setAttribute('normal', K.nor); g.setAttribute('aN', K.nor); g.setIndex(new THREE.BufferAttribute(A, 1)); g.setDrawRange(0, I.length); const c = I.length ? new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2) : new THREE.Vector3(ch.ci * 2.4, 0, ch.cj * 2.4); g.boundingSphere = new THREE.Sphere(c, I.length ? Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2 + 2 : 120); const m = ch.rock = new THREE.Mesh(g, this.mat); m.matrixAutoUpdate = false; this.group.add(m); this.g.cast(m);
+    g.setAttribute('position', K.pos); g.setAttribute('normal', K.nor); g.setAttribute('aN', K.nor); g.setIndex(new THREE.BufferAttribute(A, 1)); g.setDrawRange(0, I.length); const c = I.length ? new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2) : new THREE.Vector3(ch.ci * 2.4, 0, ch.cj * 2.4); g.boundingSphere = new THREE.Sphere(c, I.length ? Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2 + 2 : 120); const m = ch.rock = new THREE.Mesh(g, this.mat); m.renderOrder = 2; m.matrixAutoUpdate = false; this.group.add(m); this.g.cast(m);
   }
   // cells of a mountain that is cut open go back to the grid and return (render/mountain.js)
   recliff([i0, j0, i1, j1]) { for (const c of this.chunks) if (i1 >= c.ci && i0 <= c.ci + c.w && j1 >= c.cj && j0 <= c.cj + c.h && c.rock) { const g = c.rock.geometry, I = this.cliff.index(c.ci, c.cj, c.w, c.h); g.index.array.set(I); g.index.needsUpdate = true; g.setDrawRange(0, I.length); } this.refill(i0, j0, i1, j1); }

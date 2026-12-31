@@ -98,12 +98,13 @@ void main(){
   if (texture(tDyn, vW.xz * uMap.zw).r < 0.5) discard; int k = int(vB.x + 0.5); vec4 K = uK[k], R = uK2[k]; float d = field(vP), a;
   vec4 nz = texture(uNoise, vW.xz * 0.9 + vB.w);
   vec4 t1 = vec4(0.5); vec2 cs = vec2(0.0); float px = 1.0 / uPxM; if (R.w > 0.5) t1 = crumb(vW.xz, px, cs);
-  if (R.w > 0.5) { float w = mix(0.10, 0.55, smoothstep(0.012, 0.045, px)); a = smoothstep(-w, w, (d - 0.56) * 2.6 + (nz.r - 0.5) * 0.9 + (nz.b - 0.5) * 0.4 + (t1.a - 0.5) * mix(4.6, 3.0, w)) * smoothstep(0.02, 0.10, d); } // earth
+  if (R.w > 0.5) { float w = mix(0.10, 0.55, smoothstep(0.012, 0.045, px)); vec2 p = vW.xz; float n = (nz.r + texture(uNoise, vec2(0.83 * p.x + 0.56 * p.y, 0.83 * p.y - 0.56 * p.x) * 0.31 + vB.w * 1.7).r) * 0.75 + texture(uNoise, vec2(0.34 * p.x - 0.94 * p.y, 0.94 * p.x + 0.34 * p.y) * 0.57 + vB.w).b * 0.5 - 1.0; // three grids turned against each other: one alone showed as rows and columns round a big hole
+    a = smoothstep(-w, w, (d - 0.56) * 2.6 + max(vB.z - 1.0, 0.0) * smoothstep(0.42, 0.90, d) + n + (t1.a - 0.5) * mix(4.6, 3.0, w)) * smoothstep(0.02, 0.10, d); } // earth. opacity above 1: thrown so thick that it covers the ground
   else if (R.y > 0.5) { // soot: dense in the middle, streaks and specks towards the rim. Three scales turned against each other: one alone showed its tile as a grid
     vec2 w = vW.xz; float n = texture(uNoise, vec2(0.83 * w.x + 0.56 * w.y, 0.83 * w.y - 0.56 * w.x) * 0.127 + vB.w).g * 0.44 + texture(uNoise, vec2(0.34 * w.x - 0.94 * w.y, 0.94 * w.x + 0.34 * w.y) * 0.373 + vB.w * 1.7).r * 0.32 + texture(uNoise, vec2(0.71 * w.x + 0.70 * w.y, 0.71 * w.y - 0.70 * w.x) * 1.19 + vB.w).b * 0.24;
     a = smoothstep(0.03, 0.92, d * (0.30 + 1.40 * n)); }
   else { d += (nz.r - 0.5) * 0.10 * step(0.02, R.x); float w = max(fwidth(d), 0.004); a = smoothstep(0.5 - w, 0.5 + w, d); }
-  a *= vB.z * K.a; if (a < 0.004 && R.x >= 0.0) discard;
+  a *= min(vB.z, 1.0) * K.a; if (a < 0.004 && R.x >= 0.0) discard;
   vec3 N = vN, alb = K.rgb; float ao = 1.0;
   vec2 dR = normalize(vR);
   if (R.x < 0.0) { // pressed into snow or sand: walls, low rim and tread come from a real height, so the sun models them
@@ -156,10 +157,10 @@ export class Marks {
     this.g = gfx; this.map = map; const t = this.theme = map.theme, U = { tHeight: terrain.uniforms.tHeight, tDyn: terrain.uniforms.tDyn, uCells: { value: new THREE.Vector2(map.C, map.C) }, uPxM: gfx.U.uPxM }, day = t, A = h => new THREE.Vector3(...albedoFor(h, day));
     const K = [], K2 = []; for (const n of NAMES) { const k = KINDS[n], c = A(k.col(t)); K.push(new THREE.Vector4(c.x, c.y, c.z, k.a)); K2.push(new THREE.Vector4(k.relief || 0, k.soft || 0, k.gloss || .95, k.soil || 0)); }
     const st = terrain.uniforms.uRt.value[4], cl = terrain.uniforms.uLt.value[G.soil], CRU = { uCrT: { value: new THREE.Vector4(st.x * cl.x, st.y * cl.y, st.z * cl.z, gfx.U.uRg.value[G.soil] || 1) }, uCrL: { value: G.soil } }, opt = { transparent: true, premultipliedAlpha: true, depthWrite: false, blending: THREE.CustomBlending }, over = m => { m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; return m; };
-    const mat = over(gfx.custom({ vertex: VERT, fragment: FRAG, defines: { KN: NAMES.length, SPL: ID.splash }, uniforms: { ...U, tAtlas: { value: atlas() }, uRim: { value: A({ winter: '#ece2dd', desert: '#dcb68a' }[t] || '#8d8048') }, uK: { value: K }, uK2: { value: K2 }, ...CRU }, ...opt }));
+    const mat = over(gfx.custom({ vertex: VERT, fragment: FRAG, defines: { KN: NAMES.length, SPL: ID.splash }, uniforms: { ...U, tAtlas: { value: atlas() }, uRim: { value: A({ winter: '#f0ebe9', desert: '#dcb68a' }[t] || '#8d8048') }, uK: { value: K }, uK2: { value: K2 }, ...CRU }, ...opt }));
     const plane = n => { const g = new THREE.PlaneGeometry(2, 2, n, n).rotateX(-Math.PI / 2); return g; }, big = plane(6), small = plane(1), strip = new THREE.BufferGeometry(); strip.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -1, 0, 0, 1, 1, 0, -1, 1, 0, 1], 3)); strip.setIndex([0, 1, 2, 2, 1, 3]);
     // colours of a track: pressed groove, rim, how strong each is; w = height of the rim, depth
-    const TR = { winter: ['#827d80', '#f0e7e2', .92, .88, .62, .095], desert: ['#c39a6e', '#e2c096', .75, .7, .5, .05] }[t] || ['#6d6246', '#8d8048', .74, .10, .2, .03], a0 = A(TR[0]), a1 = A(TR[1]);
+    const TR = { winter: ['#7f7b81', '#f4efed', .92, .88, .62, .095], desert: ['#c39a6e', '#e2c096', .75, .7, .5, .05] }[t] || ['#6d6246', '#8d8048', .74, .10, .2, .03], a0 = A(TR[0]), a1 = A(TR[1]);
     const tm = over(gfx.custom({ vertex: TVERT, fragment: TFRAG, uniforms: { ...U, ...CRU, uT: { value: [new THREE.Vector4(a0.x, a0.y, a0.z, TR[4]), new THREE.Vector4(a1.x, a1.y, a1.z, TR[5]), new THREE.Vector4(TR[2], TR[3], { winter: .35, desert: .5 }[t] ?? 1, { winter: .008, desert: .010 }[t] ?? .014)] } }, ...opt })); tm.side = THREE.DoubleSide;
     this.tracks = new Ring(strip, tm, tracks, ['aA', 'aB', 'aC'], -9); this.prints = new Ring(small, mat, prints, ['aA', 'aB'], -8); this.decals = new Ring(big, mat, decals, ['aA', 'aB'], -7); this.holes = new Ring(big, mat, 920, ['aA', 'aB'], -10); this.rings = [this.holes, this.tracks, this.prints, this.decals]; this.group = new THREE.Group(); for (const r of this.rings) this.group.add(r.mesh); gfx.scene.add(this.group); this.wheel = new Map(); this.seed = 1; this.hits = -1; this.hasPrints = t === 'winter' || t === 'desert';
   }
@@ -175,7 +176,7 @@ export class Marks {
   }
   gone(id) { this.wheel.delete(id); }
   // splash of mud around every shell hole of the simulation
-  craters(list) { let h = list.length; for (const c of list) h += c[3] * 7 + c[2]; if (h === this.hits) return; this.hits = h; this.holes.clear(); list.forEach((c, i) => { const q = Math.abs(Math.sin(c[0] * 12.9898 + c[1] * 78.233) * 43758.5453) % 1; this.holes.put(i, [c[0], c[1], c[2] * 2.75, q * 6.283], [ID.splash, Math.floor(q * 97) % 4, 1, q]); }); }
+  craters(list) { let h = list.length; for (const c of list) h += c[3] * 7 + c[2]; if (h === this.hits) return; this.hits = h; this.holes.clear(); list.forEach((c, i) => { const q = Math.abs(Math.sin(c[0] * 12.9898 + c[1] * 78.233) * 43758.5453) % 1; const W = this.theme === 'winter'; this.holes.put(i, [c[0], c[1], c[2] * (W ? (c[2] > 2.5 ? 3.4 : 4.1) : 3.1), q * 6.283], [ID.splash, Math.floor(q * 97) % 4, W ? 1.55 : 1, q]); }); } // on snow the earth lies wide and thick
   update() { for (const r of this.rings) r.flush(); const p = this.g.U.uPxM.value; this.prints.mesh.visible = this.prints.n > 0 && p > 4.5; }
   clear() { for (const r of this.rings) r.clear(); this.wheel.clear(); this.hits = -1; }
   dispose() { this.g.scene.remove(this.group); for (const r of this.rings) { r.g.dispose(); r.mesh.material.dispose(); } }

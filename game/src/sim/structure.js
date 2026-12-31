@@ -56,7 +56,7 @@ export const LAYOUT = {
   // Below ground (tunnels.js): one tile of tunnel, a charge under its roof, rooms of 7.2 x 7.2 m
   tile: { box: [], posts: [], under: 1 },
   charge: { box: [], posts: [], under: 1 },
-  aidpost: { box: [], posts: [], door: [0, 0], under: 1, beds: [...row(4, -2.6, 1.55, -2.4), ...row(4, -2.6, 1.55, 2.4)] },
+  aidpost: { box: [], posts: [], door: [0, 0], under: 1, beds: [...row(4, -2.05, 1.55, -2.4), ...row(4, -2.05, 1.55, 2.4)] /* where the cots stand: the room is drawn turned by half a turn (render/under.js) */ },
   tbarracks: { box: [], posts: [], door: [0, 0], under: 1 },
 };
 export const heavyGun = side => side === 'west' ? 'm2' : 'dshk';

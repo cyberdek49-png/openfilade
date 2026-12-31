@@ -94,7 +94,7 @@ export class Lesson {
   get w() { return this.h.w; }
   layout() { this.t = 0; this.sig = null; }
   tick(ev) {
-    if (!this.on) return; for (const e of ev) if (e.t === 'lesson') { const k = this.h.game.mode?.k; if (this.whole && k && k !== 'fpv') this.h.mode(null); /* the tool of the last step is put away: with the trench still in the hand a click on the squad would draw instead of choosing it, for good */ this.t = 0; this.L = {}; this.el.classList.remove('hit2'); void this.el.offsetWidth; this.el.classList.add('hit2'); if (e.k === 'done' && this.h.live && e.skips < this.w.game.m.steps.length) store.set(KEY, [...new Set([...finished(), e.lesson])]); }
+    if (!this.on) return; for (const e of ev) if (e.t === 'lesson') { const k = this.h.game.mode?.k; if (this.whole && k && !this.h.game.mode.steers) this.h.mode(null); /* the tool of the last step is put away: with the trench still in the hand a click on the squad would draw instead of choosing it, for good */ this.t = 0; this.L = {}; this.el.classList.remove('hit2'); void this.el.offsetWidth; this.el.classList.add('hit2'); if (e.k === 'done' && this.h.live && e.skips < this.w.game.m.steps.length) store.set(KEY, [...new Set([...finished(), e.lesson])]); }
       else if (e.t === 'built' && e.pl === this.h.me && (e.kind === 'barracks' || e.kind === 'factory')) this.say('les.now.cheaper', 11);
   }
   // Something has just happened: one line about it, once
@@ -169,8 +169,8 @@ export class Lesson {
     else if (s.id === 'shield') { const e = h.sel?.parts?.cv, r = e?.offsetParent && e.getBoundingClientRect(), P = this.mp; if (r ? P && P[0] > r.left - 5 && P[0] < r.right + 5 && P[1] > r.top - 5 && P[1] < r.bottom + 5 : this.fits(s).length) L.sum += dt; if (L.sum > (r ? .7 : 6) && !L.far) { L.far = 1; say(1); } }
     else if (s.id === 'pause') { const p = g.paused && !g.shell?.isOpen; if (p && !L.was && !L.far) { L.far = 1; say(1); } L.was = g.paused; }
   }
-  // The paper map is what one sees (render/warmap.js)
-  get paper() { return (this.h.game.ghosts?.war?.f || 0) > .9; }
+  // One sees from far above who holds which ground (render/warmap.js): colours over the battlefield, or the paper map
+  get paper() { const W = this.h.game.ghosts?.war; return !!W && (W.shown ?? W.f > .9); }
   // A click on the paper map while the words are about the blue on it: right when that ground belongs to the own side
   clicked(e) { const m = this.w?.game?.m, s = m?.steps?.[m.i], g = this.h.game, p = g.input?.p; if (e.button || !this.whole || m.done || s?.id !== 'map' || !this.paper || this.h.over(e.clientX, e.clientY)) return; const G = g.cam.ground(p?.px ?? e.clientX, p?.py ?? e.clientY); if (g.ghosts.war.holds(G.x, G.y) === 1) this.L.blue = 1; else { this.missT = this.h.now; this.t = 0; } }
   // The selected squads that are of the kind this step is about. A single man of one does not count: an order for him tears him out of his squad (selection-model.js)

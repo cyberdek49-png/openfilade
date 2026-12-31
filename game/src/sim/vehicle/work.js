@@ -4,6 +4,7 @@
 //   v.load = bridge on board (bridge tank)      this.bridges = laid bridges for the renderer: {id, x, y, dir, len, w, z0, z1, up, k 0..1 how far it is laid, by, pl, team}
 import { clamp, sin, cos, atan2, len, wrap, turn, lerp, smooth, PI } from '../gmath.js';
 import { ROLES } from '../data/units.js';
+import { STATICS } from '../statics.js';
 import { WEAPONS } from '../data/weapons.js';
 import { INF, TRK } from '../nav.js';
 import { F_DEEP, F_WATER, F_BLD } from '../grid.js';
@@ -15,6 +16,9 @@ export const SPAN = { len: 22.1, w: 3.32, max: 18, stand: 13.9, rise: .66, hp: 3
 export const banks = (map, x, y, dir) => { const c = cos(dir), s = sin(dir), L = SPAN.len / 2, H = (u, q) => map.hAt(x + c * u - s * q, y + s * u + c * q); return [-1, 1].map(f => Math.max(H(f * (L - .6), 0), H(f * L, 1) - .12, H(f * L, -1) - .12)); };
 const CAN = { id: 'smoke', name: 'Smoke canister', kind: 'canister', smoke: 1 }; // bursts where it lands
 const fixer = s => !s.state && !!ROLES[s.role].repair;
+// Branches: metres to the next tree, ticks of cutting, metres of fast driving until they are all gone, ticks after a shot during which they do not help, share of the normal distance at which a covered vehicle is noticed standing | rolling slowly
+export const LEAF = { reach: 40, T: 240, wear: 1200, hot: 160, still: .6, slow: .85 };
+const GREEN = k => k.cls === 'bush' || k.cls === 'tree' && k.id !== 'dead', SHED = { shell: .03, missile: .05, cannon: .003, gun: .002, lob: .03, ballistic: .03 }; // what one shell, one round or one burst shakes off
 
 export const WORK = {
   // --- repairs -----------------------------------------------------------------------------------------------------
@@ -39,7 +43,7 @@ export const WORK = {
   service(v, points = 0, share = 0) {
     const w = this.w, D = v.def, out = { hp: 0, ammo: 0 }; if (v.dead || Math.abs(v.spd) > .5 || v.fireT) return out; if (points > 0 && this.damaged(v)) { this.mend(v, points); out.hp = points; }
     if (share > 0) { for (const g of v.guns) { const m = g.W.ammo || 0; if (!m || g.ammo >= m || g.W.kind === 'lob') continue; /* shells: artillery.js */ g.fill = (g.fill || 0) + m * share; const k = Math.min(m - g.ammo, Math.floor(g.fill)); if (k > 0) { g.fill -= k; g.ammo += k; out.ammo += k / m; } } if (D.smoke && v.smokes < D.smoke) { v.smokeF = (v.smokeF || 0) + share * 2; if (v.smokeF >= 1) { v.smokeF = 0; v.smokes++; out.ammo += .2; } }
-      if (D.men && v.crew.length && v.crew.length < D.men && w.tick - v.contact > 300 && !v.auto) { v.manF = (v.manF || 0) + share * 3; const P = w.players[v.pl]; if (v.manF >= 1 && P.men >= 1) { v.manF = 0; P.men--; const q = w.squads_.create(v.pl, 'crew', v.x, v.y, { roles: ['crew'] }), s = q.men[0]; this.joinCrew(v, s, this.vacant(v)); if (!q.gone && !q.men.length) this.fold(q); } } } return out;
+      if (D.men && v.crew.length && v.crew.length < D.men && w.tick - v.contact > 300 && !v.auto && !(v.medOut > w.tick)) { v.manF = (v.manF || 0) + share * 3; const P = w.players[v.pl]; if (v.manF >= 1 && P.men >= 1) { v.manF = 0; P.men--; const q = w.squads_.create(v.pl, 'crew', v.x, v.y, { roles: ['crew'] }), s = q.men[0]; this.joinCrew(v, s, this.vacant(v)); if (!q.gone && !q.men.length) this.fold(q); } } } return out;
   },
 
   // --- smoke launchers ---------------------------------------------------------------------------------------------
@@ -51,6 +55,27 @@ export const WORK = {
   smoke(v) { return this.launchers(v, 1); },
   // A guided missile is on its way to one of ours: smoke, if there is still time for it
   alarm() { const w = this.w; for (const p of w.combat.list) { if (p.k !== 'mis' || p.gone || !p.tgt || p.W.air || p.warn > 1) continue; const v = w.byId.get(p.tgt); if (!v?.isVeh || v.cls === 'heli' || v.dead || p.sh?.team === v.team) continue; const d = len(v.x - p.x, v.y - p.y); if (!p.warn) { p.warn = 1; if (p.sh) this.danger(v, p.sh, 3.6); continue; } if (d > 25 && d < 260 && v.def.smoke) { p.warn = 2; this.launchers(v, 0, 1); } } },
+
+  // --- cut branches ------------------------------------------------------------------------------------------------
+  // v.leaf 0..1 = how much of the hull is covered (missing in older saves = 0). The nearest tree, bush or hedge within reach: its number or -1
+  green(x, y, r = LEAF.reach) { const g = this.w.grid, S = this.w.map.statics; let b = -1, bd = r * r; for (let i = 0; i < S.n; i++) { const dx = S.x[i] - x, dy = S.y[i] - y, d = dx * dx + dy * dy; if (d < bd && g.alive[i] && GREEN(STATICS[S.k[i]])) { bd = d; b = i; } } return b; },
+  canLeaf(v) { return v.cls !== 'heli' && !v.dead && !v.empty && !v.auto && v.def.men > 0 && v.crew.length > 0 && !v.towed && !v.fireT; },
+  // Order: stop, cut, tie on. Any other order ends it at once, what is on the hull stays there
+  leafTick(v, o) {
+    const w = this.w; if (v.work || v.way || v.req || Math.abs(v.spd) > .1) return; if (o.st) { this.done(v, 1); return; } if (!this.canLeaf(v)) { this.done(v, 1); return; } if (v.leaf > .97) { w.note(v.pl, 'leaffull', v); this.done(v, 1); return; } const i = this.green(v.x, v.y); if (i < 0) { w.note(v.pl, 'noleaf', v); this.done(v, 1); return; }
+    const S = w.map.statics; o.st = 1; v.work = { k: 'leaf', t0: w.tick, T: Math.round(LEAF.T * (1 - .75 * (v.leaf || 0))), still: 1, a: v.leaf || 0, x: S.x[i], y: S.y[i] }; w.ev.push({ t: 'leaf', id: v.id, k: 'cut', x: S.x[i], y: S.y[i], T: v.work.T });
+  },
+  // Crews of a computer general do it by themselves when the vehicle has stood without orders and in peace for a quarter of a minute (a player has the button). v.restT = since when
+  habit(v) {
+    const w = this.w, t = w.tick; if (!v.guns.length || !w.players[v.pl]?.ai || v.auto || v.def.dig || v.order || v.work || v.way || v.req || v.queue.length || t - v.hitT < 400 || t - v.lastShot < 400 || Math.abs(v.spd) > .2) { v.restT = t; return; } if (v.restT === undefined) v.restT = t; if (v.leaf > .5 || t - v.restT < 300 || !this.canLeaf(v)) return;
+    if (this.green(v.x, v.y) < 0) v.restT = t + 1200; else this.give(v, { t: 'leaf' }, 0);
+  },
+  shed(v, k) { if (v.leaf > 0) { v.leaf -= k; if (v.leaf < .05) v.leaf = 0; } },
+  shedFire(v, W) { if (v.leaf > 0) this.shed(v, SHED[W.kind] || .02); },
+  // Every half second: driving fast wears them off; and how far away the vehicle can be noticed now, as a share of the normal distance (v.stealthK). A net above it and branches: the better of the two counts, the other one adds half of what it could do alone
+  hide(v) {
+    const s = Math.abs(v.spd), t = this.w.tick; if (v.leaf > 0 && s > v.def.v * .6) this.shed(v, s * .5 / LEAF.wear); if (v.leaf > 0 && v.swim) this.shed(v, .01); const l = v.leaf || 0, e = l > 0 && t - v.lastShot > LEAF.hot && s < 2.6 ? 1 - l * (1 - (s < .3 ? LEAF.still : LEAF.slow)) : 1, n = v.net ? .45 : 1; v.stealthK = (v.def.stealth || 1) * Math.min(e, n) * (.5 + .5 * Math.max(e, n));
+  },
 
   // --- towing ------------------------------------------------------------------------------------------------------
   canTow(v, g) { return !v.dead && !v.tow && (v.def.tow || PULLS.has(v.kind)) && g && !g.dead && g.def?.towed && !g.towed && g.team === v.team; },
@@ -71,6 +96,7 @@ export const WORK = {
     const w = this.w, t = w.tick, W = v.work, k = clamp((t - W.t0) / W.T, 0, 1); if (W.k === 'hitch' || W.k === 'unhitch') {
       const g = w.byId.get(W.id); if (!g || g.dead) { v.work = null; v.tow = 0; return; } const H = this.hook(v, [0, 0]); if (W.k === 'hitch') { const hx = H[0] - v.c * AXLE, hy = H[1] - v.s * AXLE, e = smooth(0, 1, k); this.shift(g, lerp(W.x, hx, e), lerp(W.y, hy, e), W.dir + wrap(v.dir + PI - W.dir) * e); if (k >= 1) { v.work = null; v.tow = g.id; g.towed = v.id; g.want = 0; if (v.order?.t === 'tow') v.order = null; w.ev.push({ t: 'hooked', id: v.id, g: g.id }); w.ev.push({ t: 'say', k: 'ready', id: v.id, pl: v.pl }); } }
       else { if (t - W.t0 === 24) { g.towed = 0; } if (k > .4) { const e = smooth(0, 1, (k - .4) / .6), a = W.a0 + wrap(W.dir - W.a0) * e, x0 = H[0] - v.c * AXLE, y0 = H[1] - v.s * AXLE; this.shift(g, x0 - v.c * 1.6 * e, y0 - v.s * 1.6 * e, a); } if (k >= 1) { v.work = null; v.tow = 0; g.towed = 0; g.stopT = t; g.spd = 0; if (v.order?.t === 'unhitch') v.order = null; w.ev.push({ t: 'unhooked', id: v.id, g: g.id }); } } return; }
+    if (W.k === 'leaf') { v.leaf = Math.max(v.leaf || 0, W.a + (1 - W.a) * k); if (v.fireT || v.empty || t - v.heavyT < 10) { v.work = null; return; } if (k >= 1) { v.work = null; v.leaf = 1; w.ev.push({ t: 'leaf', id: v.id, k: 'done', x: v.x, y: v.y }); } return; }
     if (W.k === 'lay' || W.k === 'pick') { const d = this.decks.find(d => d.id === W.deck); if (!d) { v.work = null; return; } d.k = W.k === 'lay' ? k : 1 - k; if (k < 1) return; v.work = null; if (W.k === 'lay') { this.openDeck(d); v.load = 0; w.ev.push({ t: 'bridge', k: 'laid', id: d.id, i: -1, x: d.x, y: d.y, z: d.z0, dir: d.dir, len: d.len, w: d.w, by: v.id }); w.ev.push({ t: 'say', k: 'ready', id: v.id, pl: v.pl }); } else { const i = this.decks.indexOf(d), j = this.bridges.indexOf(d); if (i >= 0) this.decks.splice(i, 1); if (j >= 0) this.bridges.splice(j, 1); v.load = 1; w.ev.push({ t: 'bridge', k: 'taken', id: d.id, i: -1, x: d.x, y: d.y, z: d.z0, dir: d.dir, len: d.len, w: d.w, by: v.id }); } if (v.order?.t === 'bridge') v.order = null; }
   },
   shift(g, x, y, a) { const m = len(x - g.x, y - g.y); g.wheel += m; g.x = x; g.y = y; g.dir = wrap(a); g.c = cos(g.dir); g.s = sin(g.dir); g.spd = m / DT; this.ground(g); },

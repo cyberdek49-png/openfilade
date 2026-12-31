@@ -1,16 +1,19 @@
 // Prisoners. Not everybody fights to the last man: when the last men of a beaten squad lie there pinned down, far outnumbered and without their leader, above all when they are surrounded, they put their hands up and drop their weapons. Nobody shoots at them any more.
 // The nearest enemy on foot fetches them and takes them to the nearest base or outpost of his side. There they kneel; after half a minute they talk, and their side's bases stay on the map of the others for a while. They are free again as soon as nobody guards them.
+// Some of them change sides. After the talk each man is asked, and once more later on: he is the more willing the worse his own side stands, the better they were treated (nobody hurt after giving up, wounds dressed), the less he has been through with his comrades. He gets a uniform and a rifle and is a soldier of the player who took him, in a squad of his own.
 //
 // A MAN (all other fields as usual, he stays in w.sol with state 0)      s.captive  0 free | 1 hands up: waits, or comes out of a house | 2 walks with his hands bound | 3 kneels at the base      s.captor  the team that holds him, -1 = free      s.guard  id of the man who leads him, 0 = nobody
 // THE GUARD      s.task = { k: 'escort', id: the first of his prisoners, st: 'fetch' | 'lead' }. As long as he is away he does not belong to the fit men of his squad (squad.js fit), so orders to the squad do not reach him.
-// THE GROUP      his old squad loses him as if he had fallen. Up to three men who give up together are one Squad in this.L: { captive: 1, by: team, to: player who took them, st: 'wait' | 'walk' | 'kneel', guard, str: base or 0, t1: tick of the last change, told }. It is not in w.squads: no card, no orders, no general counts it.
-// EVENTS         surrender { id, sq, pl, team, by, w: weapon he drops, x, y, z, i, n }      prisoner_in { id, pl, team, by, str, x, y, i, n }      prisoner_talks { id, pl, team, by, T seconds, x, y, L: ids of the bases that are known now }      prisoner_freed { id, pl, team, by, x, y, why: 'guard' | 'friend' | 'base' }
-// NOTES          prisoner (to who took them), captured_men (to who lost them), talks (to the whole side that asked), freed
+// THE GROUP      his old squad loses him as if he had fallen. Up to three men who give up together are one Squad in this.L: { captive: 1, by: team, to: player who took them, st: 'wait' | 'walk' | 'kneel', guard, str: base or 0, t1: tick of the last change, told, asks: how often they have been asked, askT: when the next time, bad: how often one of them was hurt by those who hold him, care: 1 = wounds dressed }. It is not in w.squads: no card, no orders, no general counts it.
+// EVENTS         surrender { id, sq, pl, team, by, w: weapon he drops, x, y, z, i, n }      prisoner_in { id, pl, team, by, str, x, y, i, n }      prisoner_talks { id, pl, team, by, T seconds, x, y, L: ids of the bases that are known now }      prisoner_freed { id, pl, team, by, x, y, why: 'guard' | 'friend' | 'base' }      turned { id, sq: his new squad, pl, team: the new ones, from: his old side, x, y, i, n }
+// NOTES          prisoner (to who took them), captured_men (to who lost them), talks (to the whole side that asked), freed, turned (to who gets them), defected (to who had them)
 // RULE           rules.prisoners = false switches it off; it is off in the lessons and in search & destroy, where every man alive counts
 import { Squad } from './squad.js';
+import { ROLES } from './data/units.js';
+import { WEAPONS } from './data/weapons.js';
 import { INF } from './nav.js';
-import { atan2, cos, sin, len, turn, wrap } from './gmath.js';
-const DT = .05, REACH = 55, HOLD = 22, TALK = 700, SHOWN = 90, PACE = 1.7, NEVER = { medevac: 1, hqguard: 1, outpostcrew: 1, crew: 1 }; // metres within which enemies count as around them; metres at which a man of the other side still guards them; ticks until they talk; seconds their bases stay known; metres a second on the way
+import { atan2, clamp, cos, sin, len, turn, wrap } from './gmath.js';
+const DT = .05, REACH = 55, HOLD = 22, TALK = 700, SHOWN = 90, PACE = 1.7, CARE = 200, ASK = 460, AGAIN = 1500, ASKS = 2, /* ticks until their wounds are dressed; from the talk until they are asked; until they are asked again; how often */ NEVER = { medevac: 1, hqguard: 1, outpostcrew: 1, crew: 1 }; // metres within which enemies count as around them; metres at which a man of the other side still guards them; ticks until they talk; seconds their bases stay known; metres a second on the way
 
 export class Captives {
   constructor(w) { this.w = w; w.captives = this; this.L = []; const m = w.rules.mode; this.on = w.rules.prisoners !== false && m !== 'sd' && m !== 'tutorial'; }
@@ -53,7 +56,22 @@ export class Captives {
     let g = H.guard ? w.byId.get(H.guard) : null; if (H.guard && (!g || g.state || g.captive || g.task?.k !== 'escort')) { g = null; H.guard = 0; for (const s of L) s.guard = 0; if (H.st === 'walk') { this.stop(H); H.tries = 0; if (!this.fetch(H, 30)) { this.free(H, 'guard'); return; } return; } } if (g) g.task.id = L[0].id;
     if (t % 20 < 4 && this.near(H.team, x, y, 9) && !this.near(H.by, x, y, H.st === 'kneel' ? HOLD : 14)) { this.free(H, 'friend'); return; }
     if (H.st === 'wait') { this.wait(H, g, t); return; } if (H.st === 'walk') { this.walk(H, g, t); return; }
-    const E = H.str ? w.byId.get(H.str) : null; if (H.str && (!E || E.gone || E.team !== H.by)) { this.free(H, 'base'); return; } if (!H.str) { if (this.near(H.by, x, y, 40)) H.t2 = t; else if (t - (H.t2 || 0) > 200) { this.free(H, 'guard'); return; } } if (!H.told && t - H.t1 > TALK) { H.told = 1; this.talk(H); }
+    const E = H.str ? w.byId.get(H.str) : null; if (H.str && (!E || E.gone || E.team !== H.by)) { this.free(H, 'base'); return; } if (!H.str) { if (this.near(H.by, x, y, 40)) H.t2 = t; else if (t - (H.t2 || 0) > 200) { this.free(H, 'guard'); return; } } if (!H.told && t - H.t1 > TALK) { H.told = 1; this.talk(H); H.askT = t + ASK + H.id * 37 % 160; }
+    if (!H.care && E && t - H.t1 > CARE) { H.care = 1; for (const s of L) if (s.hp < 80 || s.cut) { s.hp = Math.max(s.hp, 80); s.cut = 0; s.band = 1; s.bnd = 1; w.ev.push({ t: 'aid', k: 'bandage', id: s.id, p: s.id, x: s.x, y: s.y }); } } if (H.told && E && (H.asks || 0) < ASKS && t >= (H.askT || 0)) this.ask(H, E, t);
+  }
+  // --- changing sides ------------------------------------------------------------------------------------------------
+  // How the battle stands for side a against side b: 0 hopeless .. 1 won. Soldiers alive and what is left of the tickets
+  stands(a, b) { const w = this.w, n = T => { let k = 0; for (const s of w.sol) if (s.team === T && s.state < 2 && !s.captive) k++; return k; }, A = n(a), B = n(b), x = w.teams[a].tickets, y = w.teams[b].tickets, m = (A + 4) / (A + B + 8); return w.game.scored && x + y > 0 ? (m + x / (x + y)) / 2 : m; }
+  willing(H, s) { return clamp(.12 + (this.stands(H.by, H.team) - .5) * 1.3 + (H.bad ? -.2 * Math.min(2, H.bad) : .08) + (H.care ? .05 : 0) - .07 * s.rank - (H.kind === 'sf' ? .25 : 0), .03, .8) * (H.asks > 1 ? .5 : 1); }
+  ask(H, E, t) {
+    const w = this.w, P = w.players[H.to]; H.asks = (H.asks || 0) + 1; H.askT = t + AGAIN; const L = H.men.filter(s => w.rng.f() < this.willing(H, s)); if (!L.length || !P || P.out || P.team !== H.by || w.army(H.to) + L.length > (w.rules.cap || 1e9)) return; const n = L.length, from = H.team, pl = H.pl;
+    const q = w.squads_.create(H.to, 'rifle', L[0].x, L[0].y, { roles: [], dir: E.dir }); q.turned = 1; q.n0 = n; L.forEach((s, i) => this.enlist(s, q, i)); H.men = H.men.filter(s => !L.includes(s)); L.forEach((s, i) => w.ev.push({ t: 'turned', id: s.id, sq: q.id, pl: q.pl, team: q.team, from, x: s.x, y: s.y, i, n }));
+    P.stat.turned = (P.stat.turned || 0) + n; w.note(H.to, 'turned', L[0], { n }); w.note(pl, 'defected', L[0], { n }); const R = w.training?.rallyOf && E.def.base ? w.training.rallyOf(E) : null; if (R) w.squads_.start(q, { t: 'move', x: R.x, y: R.y });
+  }
+  // The same man on the other side: their uniform, their rifle, full pouches
+  enlist(s, q, i) {
+    const w = this.w, R = ROLES.rifle; w.nav.cancel(s); s.sq = q; q.men.push(s); s.team = q.team; s.pl = q.pl; s.side = q.side; s.role = 'rifle'; s.team2 = i & 1; s.w = R.w[q.side].map(id => ({ W: WEAPONS[id], mag: WEAPONS[id].mag || 1, ammo: WEAPONS[id].ammo, cd: 0 })); s.wi = 0; s.w0 = null; s.nades = R.nades || 0; s.smokes = R.smokes || 0; s.c4 = s.drones = s.crate = 0; s.sight = R.sight; s.bare = 0;
+    s.captive = 0; s.captor = -1; s.guard = 0; s.act = s.task = s.back = s.hose = s.keepGoal = null; s.legs.length = 0; s.post = null; s.cover = 0; s.goal = w.squads_.here(s, s.dir); s.next = w.tick + 8; s.supp = 0; s.stance = 0; s.tgt = 0; s.rl = s.jamT = 0; s.seen = s.seen.map(() => 0); s.turned = 1;
   }
   // Hands up. Somebody has to come for them; if nobody can, they are free after a while
   wait(H, g, t) {

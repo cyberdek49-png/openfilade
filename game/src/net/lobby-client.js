@@ -28,7 +28,7 @@ export class LobbyClient {
         const keep = R && R.code === m.r.code && m.r.host === this.id && m.r.ack < this.sent; this.room = { ...m.r, setup: keep ? R.setup : m.r.setup, guests: people(m.g), chat: m.chat || (R?.code === m.r.code ? R.chat : []) }; if (!R || R.code !== m.r.code) this.sent = m.r.ack || 0; this.tell('room'); if (m.chat) this.tell('chat'); break; }
       case 'guests': if (R) { R.guests = people(m.g); if (m.host) R.host = m.host; if (m.phase) { R.phase = m.phase; R.count = m.count || 0; } this.tell('room'); } break;
       case 'chat': if (R) { R.chat.push(m.m); if (R.chat.length > 200) R.chat.shift(); this.tell('chat'); } break;
-      case 'left': this.room = null; this.tell('left', { why: m.why }); break;
+      case 'left': { const S = this.session; this.room = null; this.session = null; if (S) S.gone = m.why; /* sent away in the middle of a battle: it ends for him here */ this.lose?.(m.why); this.tell('left', { why: m.why, session: S }); break; }
       case 'quick': { const q = m.q; this.quick = q ? { players: [], looking: 0, map: '', ...q, since: now - (q.ago || 0), until: now + (q.left || 0) } : null; this.tell('quick'); break; }
       case 'again': this.tell('again', { why: m.why }); break;
       case 'lost': this.lost = m.L ? { code: m.L.code, mode: m.L.mode, map: m.L.map, until: now + m.L.left } : null; this.tell('lost'); break;
@@ -40,7 +40,9 @@ export class LobbyClient {
   list({ host = '' } = {}) { this.watch = clean(host, MAX.name); this.send({ t: 'list', host: this.watch }); }
   async host({ setup, pass = '', open = true }) { this.room = null; return this.ask({ t: 'host', setup, map: M.mapTag(setup.map), pass, open: !!open, name: this.me.name }); }
   async join(id, pass = '') { return this.ask({ t: 'join', id: String(id).slice(0, 12), pass: String(pass), name: this.me.name }); }
-  leave() { if (this.room || this.session) this.send({ t: 'leave' }); this.room = null; this.session = null; this.sent = 0; }
+  leave() { this.send({ t: 'leave' }); /* also when nothing of the room has arrived yet */ this.room = null; this.session = null; this.sent = 0; this.lose?.('gone'); }
+  // The battle is over: back to the lobby it came from, with everybody who comes along. The hub does it as soon as it knows of the end
+  back() { const c = this.room?.code; if (!c) return false; this.session = null; let n = 0; const again = () => { const R = this.room; if (!R || R.code !== c || this.session || R.phase !== 'battle' && R.guests.find(g => g.id === this.id)?.state !== 'end' || n++ > 15) return; this.send({ t: 'lobby' }); SYS.later(again, 700); }; again(); return true; }
   setup(s) { const R = this.room; if (!R || R.host !== this.id) return; R.setup = s; this.sent++; this.send({ t: 'setup', setup: s, map: M.mapTag(s.map), k: this.sent, v: R.v }); }
   sit(team, seat) { this.send({ t: 'sit', team, seat }); }
   ready(on) { this.send({ t: 'ready', on: !!on }); }

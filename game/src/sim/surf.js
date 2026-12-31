@@ -19,4 +19,4 @@ export const SURF = [
 ];
 export const S = Object.fromEntries(SURF.map((s, i) => [s.id.toUpperCase(), i]));
 // Surface id of a 1.2 m cell with the roads on top of it (map.surf only holds the ground beside them)
-export const surfId = (map, k) => map.roadD[k] < 128 ? [S.DIRT, S.DIRT, S.GRAVEL, S.ASPHALT][map.roadK[k]] : map.surf[k];
+export const surfId = (map, k) => map.roadD[k] < 128 ? [S.DIRT, S.DIRT, S.GRAVEL, S.ASPHALT, S.DIRT /* a track that lorries have worn, economy.js */][map.roadK[k]] : map.surf[k];

@@ -9,6 +9,7 @@ import { sin, cos, atan2, len, clamp } from '../gmath.js';
 import { put, home, facing, known, alive, isAir, trench, stand, INF } from './field.js';
 
 const DELAY = 160, GAP = 70; // ticks from a call to the first unit, and between two of them
+const DARK = .68; // how far everybody sees in the middle of the night, of what he sees by day. rules.front.night = [from, to]: between these minutes the dusk (.85) goes over into it (a battle that began by day only ends in evening light), and the light of the picture goes along (render/evening.js)
 const people = (w, team) => w.teams[team].players.filter(i => !w.players[i].ai), clockT = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 export const front = {
   init(w, G) {
@@ -25,7 +26,7 @@ export const front = {
   // When the next group of a computer's reserve arrives, null = nothing left
   next(w, G, team) { const m = G.m, on = m.way.filter(o => o.team === team); if (m.due[team] && m.res[team].length) return { left: Math.max(0, (m.due[team] - w.tick) / 20), n: Math.min(m.res[team].length, m.lot?.[team] || 1) }; return on.length ? { left: Math.max(0, (on[0].at - w.tick) / 20), n: on.length } : null; },
   step(w, G) {
-    const m = G.m, t = w.tick; if (w.over) return; if (t % 10 === 0) this.watch(w, G); if (w.over || t % 10 !== 4) return; m.lot ||= m.res.map(r => Math.max(1, Math.ceil(r.length / 4)));
+    const m = G.m, t = w.tick, N = w.rules.front?.night; if (w.over) return; if (N && w.map.time === 'dusk' && t % 20 === 6) { const k = clamp((t / 1200 - N[0]) / (N[1] - N[0]), 0, 1); w.dark = Math.round((.85 - (.85 - DARK) * k * k * (3 - 2 * k)) * 1000) / 1000; } if (t % 10 === 0) this.watch(w, G); if (w.over || t % 10 !== 4) return; m.lot ||= m.res.map(r => Math.max(1, Math.ceil(r.length / 4)));
     for (const T of w.teams) { const i = T.i; if (!m.due[i] || t < m.due[i] || T.out) continue; const pl = T.players.find(p => !w.players[p].out); if (pl === undefined) continue; for (let k = 0; k < m.lot[i] && m.res[i].length; k++) this.call(w, G, pl, 0, 20 + k * GAP, 1); m.due[i] = m.res[i].length ? t + m.every * 20 : 0; }
     const L = m.way.filter(o => o.at <= t); if (!L.length) return; m.way = m.way.filter(o => o.at > t); for (const o of L) this.arrive(w, G, o); w.lists();
   },
@@ -38,13 +39,15 @@ export const front = {
     if (M) (q.isSquad ? q.men : q.crew).forEach((s, i) => { const o = M[i]; if (!o || s.id === undefined) return; if (o.nm !== undefined) s.nm = o.nm; if (o.look !== undefined) s.look = o.look; s.rank = o.rank ?? s.rank; s.xp = o.xp ?? s.xp; s.kills = o.kills || 0; s.k0 = s.kills; }); return q;
   },
   watch(w, G) {
-    const m = G.m, R = w.rules.front?.hq || {}, men = R.men || 3, r = R.r || 70, T = R.time || 180; for (const h of m.hq) { const s = w.byId.get(h.id); if (!s || s.gone || s.team !== h.team) { if (!h.lost) { h.lost = 1; } continue; } const foe = new Array(w.teams.length).fill(0); let own = 0; for (const q of w.sol) if (!q.state && !q.captive && q.mode < 2 && len(q.x - s.x, q.y - s.y) < r) { if (q.team === s.team) own++; else foe[q.team]++; } let b = -1; foe.forEach((n, i) => { if (n && (b < 0 || n > foe[b])) b = i; }); h.foe = b < 0 ? 0 : foe[b]; h.by = b; if (h.foe >= men && !own) { if (!h.k || w.tick % 300 === 0) w.ev.push({ t: 'cap', id: s.id, team: b, x: s.x, y: s.y }); h.k = Math.min(T, h.k + .5); } else h.k = Math.max(0, h.k - (own ? 2 : .5)); if (h.k >= T) { h.lost = 1; w.ev.push({ t: 'capture', id: s.id, kind: s.kind, team: b, pl: w.teams[b].players[0], from: s.team, x: s.x, y: s.y }); G.beaten(w.teams[s.team], 'hq'); G.check(); } }
+    const m = G.m, R = w.rules.front?.hq || {}, men = R.men || 3, r = R.r || 70, T = R.time || 180; for (const h of m.hq) { const s = w.byId.get(h.id); if (!s || s.gone || s.team !== h.team) { if (!h.lost) { h.lost = 1; } continue; } const foe = new Array(w.teams.length).fill(0); let own = 0; for (const q of w.sol) if (!q.state && !q.captive && q.mode < 2 && len(q.x - s.x, q.y - s.y) < r) { if (q.team === s.team) own++; else foe[q.team]++; } let b = -1; foe.forEach((n, i) => { if (n && (b < 0 || n > foe[b])) b = i; }); h.foe = b < 0 ? 0 : foe[b]; h.by = b; h.own = own; if (h.foe >= men && !own) { if (!h.k || w.tick % 300 === 0) w.ev.push({ t: 'cap', id: s.id, team: b, x: s.x, y: s.y }); h.k = Math.min(T, h.k + .5); } else h.k = Math.max(0, h.k - (own ? 2 : .5)); if (h.k >= T) { h.lost = 1; w.ev.push({ t: 'capture', id: s.id, kind: s.kind, team: b, pl: w.teams[b].players[0], from: s.team, x: s.x, y: s.y }); G.beaten(w.teams[s.team], 'hq'); G.check(); } }
   },
   keeps: (w, G, s) => s.kind === 'hq',
   lost: (w, G, T) => T.tickets <= 0 ? 'tickets' : G.stranded(T.i) && !G.m.way.some(o => o.team === T.i) ? 'bases' : '',
   timeUp(w, G) { const T = w.teams.slice().sort((a, b) => b.tickets - a.tickets); G.end(w.rules.front?.even ? Math.ceil(T[0].tickets) > Math.ceil(T[1].tickets) ? T[0].i : -1 : G.m.def, 'time'); },
   head(w, G, team) {
     const m = G.m, foe = w.teams.find(T => T.i !== team)?.i ?? 1, T = w.rules.front?.hq?.time || 180, h = m.hq.find(h => !h.lost && h.k > 0), H = { a: Math.ceil(w.teams[team]?.tickets || 0), b: Math.ceil(w.teams[foe]?.tickets || 0), ...(w.rules.limit ? { left: Math.max(0, w.rules.limit * 60 - w.tick / 20) } : {}) }; if (h) { const n = Math.ceil(T - h.k), own = h.team === team; return { ...H, key: own ? 'mode.front.ourhq' : 'mode.front.theirhq', v: { t: clockT(n) }, text: own ? `Enemy at our headquarters, it falls in ${clockT(n)}` : `Their headquarters falls in ${clockT(n)}`, tone: own ? 'bad' : 'good' }; }
+    // Men at a headquarters that does not fall yet: what is missing
+    const M = w.rules.front?.hq?.men || 3, q = m.hq.find(h => !h.lost && h.foe > 0 && h.team !== team && h.by === team) || m.hq.find(h => !h.lost && h.foe > 0 && h.team === team); if (q) { const own = q.team === team, few = q.foe < M && !q.own; return own ? { ...H, key: 'mode.front.ourhq.near', v: { n: q.foe }, text: `Enemies at our headquarters: ${q.foe}`, tone: 'bad' } : { ...H, key: 'mode.front.theirhq.' + (few ? 'few' : 'held'), v: { n: few ? M - q.foe : q.own || 0 }, text: few ? `Their headquarters: ${M - q.foe} more needed` : `Defenders in their headquarters: ${q.own || 0}`, tone: '' }; }
     const N = this.next(w, G, foe); if (N && !G.flags.some(f => f.fight || f.left)) return { ...H, key: 'mode.front.foes', v: { t: clockT(N.left), n: N.n }, text: `Enemy reinforcements in ${clockT(N.left)}`, tone: '' }; return H;
   },
   cmds: {

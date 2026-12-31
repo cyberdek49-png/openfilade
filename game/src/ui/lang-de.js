@@ -93,6 +93,8 @@ shared|Dieser Spieler lässt die Seite seine Einheiten führen. Jeder darf befeh
 26|Rebellengewehre streuen weit und klemmen manchmal. Rebellen gewinnen auf dreißig Meter, nicht auf neunzig.
 27|Ein Munitionswagen versorgt jeden Trupp und jedes Geschütz ringsum. Stell ihn hinter ein Haus: Getroffen fliegt er in die Luft.
 28|Eigene Granaten töten eigene Leute, wenn du das nicht abgeschaltet hast. Sieh zweimal hin, wo der Mörser einschlägt.
+30|Wähl einen Scharfschützen und sieh selbst durch sein Zielfernrohr. Mit Umschalt steht das Kreuz still.
+31|Du kannst ein einzelner Soldat sein: Trupp wählen, MANN FÜHREN drücken, mit W A S D gehen.
 29|Pioniere flicken Fahrzeuge und sprengen einen Weg durch die Wand, wo keine Tür ist.
 #sup
 rate|in der Minute, alle Wege zusammen
@@ -225,6 +227,9 @@ les.armour.rear|Klick den Raketentrupp an,\u200b Rechtsklick in den Ring hinter 
 les.armour.flag|Jetzt ein echtes Gefecht: Nimm seine Flagge.\u200b Zieh einen Rahmen um beide Trupps,\u200b drück [attack] für Vorgehen,\u200b dann klick in den Ring der Flagge
 les.armour.keep|Bleib im Ring und halte die Flagge: {n} von {of} Sekunden. Er kommt zurück, vom roten Pfeil her
 les.armour.done|Nie frontal gegen einen Panzer. Und Flaggen gewinnen die Schlacht
+front.theirhq.few|Ihr Hauptquartier: noch {n} Mann nötig
+front.theirhq.held|Verteidiger im Hauptquartier: {n}
+front.ourhq.near|Feinde an unserem Hauptquartier: {n}
 #front
 open|Niemand hält eine Flagge
 even|Front ausgeglichen, {a} : {b} Flaggen
@@ -466,6 +471,7 @@ autobuild|Baut selbst
 gMove|Bewegung
 gFire|Feuer
 gHabits|Gewohnheiten
+gHand|Von Hand
 unfold|Mehr
 fold|Weniger
 unfoldTip|Was sie von selbst tun, wie man sie teilt und heimschickt. Bleibt offen oder zu, wie du es verlässt.
@@ -536,6 +542,12 @@ bridgelayer|Legt Brücken über Wasser
 utility|Zieht Geschütze, stört Drohnen
 #ord
 keepit|Behalten {n} %
+scope|Zielfernrohr
+sight|Zieloptik
+man|Mann führen
+scope.tip|Sieh durch sein Zielfernrohr und schieß selbst. Das Rad vergrößert, Umschalt hält die Luft an, Esc geht zurück. Die anderen kämpfen weiter.
+sight.tip|Ziel selbst durch die Optik des Richtschützen. Klick schießt, das Rad vergrößert, Esc geht zurück.
+man.tip|Du bist dieser eine Mann: W A S D gehen, die Maus zielt, Klick schießt. Esc gibt ihn zurück.
 auto|Automatik
 crouch|Knien
 prone|Liegen
@@ -564,6 +576,7 @@ scrap|Zurückgeben
 direct|Selbst zielen
 shell|Beschießen
 vsmoke|Nebelwand
+leaf|Tarnen
 flares|Täuschkörper
 unload|Absitzen
 trench|Graben ziehen
@@ -605,6 +618,7 @@ merge.tip|Ein Trupp aus allen gewählten, bis zu vierzehn Mann.
 disband.tip|Schickt sie heim. Jeder Mann wird wieder Rekrut. Zweimal drücken.
 direct.tip|Du zielst: Die Kanone folgt der Maus, ein Klick schießt.
 vsmoke.tip|Eine Rauchwand vor der Wanne, Zeit zu verschwinden.
+leaf.tip|Zweige schneiden und festbinden: zwölf Sekunden, Bäume oder Büsche im Umkreis von 40 m. Im Stand fällt es dann erst aus viel kürzerer Entfernung auf, bis es schießt.
 flares.tip|Heiße Köder gegen Raketen, die schon unterwegs sind.
 unload.tip|Alle steigen auf der sicheren Seite aus.
 trench.tip|Zieh eine Linie auf dem Boden, sie wird aufgegraben.
@@ -615,6 +629,7 @@ ambush.tip|Feuer halten und unten bleiben, bis der Gegner nah ist.
 share.tip|Auch deine Mitspieler dürfen sie führen.
 #do
 move|Unterwegs
+bound|Feuer und Bewegung
 man|Besetzt den Posten
 garrison|Rückt ein
 tunnel|In den Tunnel
@@ -643,6 +658,7 @@ engine|Motor tot
 track|Kette ab
 rearm|Holt Munition
 fix|In Reparatur
+leaf|Schneidet Zweige
 fight|Feindkontakt
 build|Baut
 home|Bereit
@@ -755,6 +771,18 @@ grenade|Keine Granaten mehr
 rocket|Keine Raketen mehr
 fire|Keine Granaten mehr
 drone|Keine Drohne bereit
+#form
+now|Formation: {name}
+auto|Auto
+column|Reihe
+staggered|Versetzt
+wedge|Keil
+line|Linie
+auto.tip|Sie richten sich nach dem Gelände: Reihe auf Straßen, im Wald und in Gassen, Keil im Freien, Linie, sobald der Gegner nah ist.
+column.tip|Einer hinter dem anderen. Kommt durch jede Lücke, aber nur die Ersten treffen gleich auf den Gegner.
+staggered.tip|Zwei Reihen links und rechts des Weges. Schnell auf Straßen, Augen nach beiden Seiten.
+wedge.tip|Die Spitze vorn, die Flügel dahinter. Für offenes Gelände: Feuer nach vorn und nach beiden Seiten.
+line.tip|Alle nebeneinander, jedes Gewehr zeigt nach vorn. Für die letzten Meter vor dem Gegner.
 #drill
 direct|Frontal
 auto|Auto
@@ -901,6 +929,7 @@ baseHit|{name} unter Feuer
 baseHit1|Wird beschossen
 baseHit2|Schwerer Schaden
 baseLost|{name} zerstört
+hqLost2|Du kannst ein neues bauen: Die Karte liegt bei den Basen
 foeBase|Gegnerische Basis zerstört
 cap|{name} wird eingenommen
 cap2|Gegner sind darin
@@ -961,12 +990,14 @@ attack|greift hier an
 defend|haltet das
 danger|Gefahr
 help|braucht Hilfe
+ok|ist unterwegs
+no|hat dafür gerade zu wenig Leute
 #net
 lost|Du bist aus einer Schlacht geflogen
 wait|Warten auf {name}
 none.s|Diese Ausgabe hat keine Verbindung zu anderen Rechnern.
 none.t|Mit Freunden spielen geht mit einer eigenen Kopie
-none|Für Mehrspieler brauchst du die selbst betriebene Version von OpenFilade, denn diese Webseite darf keine Verbindungen zu anderen Rechnern öffnen.
+none|Dieser Browser gibt der Seite keinen Weg zu anderen Rechnern. Mit einem eigenen Server geht es überall.
 how.1|Lade den Quelltext von OpenFilade und öffne seinen Ordner in einem Terminal.
 how.2|Führe <code>npm install</code> aus, dann <code>npm run relay</code>.
 how.3|Öffne die Adresse, die er ausgibt, und gib deinen Freunden dieselbe. Wer sie öffnet, trifft die anderen auf dieser Seite.
@@ -1005,6 +1036,30 @@ sys.kick|{name} wurde weggeschickt
 sys.host|{name} ist jetzt Gastgeber
 sys.rules|{name} hat die Regeln geändert
 down|Verbindung weg, neuer Versuch läuft
+who.server|Verbunden. Mitspielen kann jeder, der {where} öffnet.
+who.room|Verbunden. Mitspielen kann jeder, der diese Seite öffnen kann und angemeldet ist.
+here.n|{n} andere sind gerade hier.
+here.1|Ein anderer ist gerade hier.
+here.0|Sonst ist noch niemand hier.
+state.shut|Nicht angemeldet oder nicht eingelassen
+room.t|Die anderen sehen dich hier nicht
+room|Auf dieser Seite spielt zusammen, wer angemeldet ist und Zugang zu ihr hat. Melde dich an und lade die Seite neu. Bist du schon angemeldet, dann bitte den Besitzer der Seite, sie für dich freizugeben.
+joining|Klopfe an
+connecting.r|Schaue, wer da ist
+why.room|Die anderen sehen dich hier nicht.
+no.host|Der Gastgeber antwortet nicht. Vielleicht ist er gerade gegangen.
+who.direct|Von Browser zu Browser: Wer eine Einladung von dir bekommt, kann mitspielen.
+wait.lost|Warten auf {name}, die Verbindung ist gerissen
+wait.join|Warten auf {name}, gleich wieder da
+wait.slow|Warten auf {name}, der Rechner kommt nicht nach
+wait.drift|Warten auf {name}, die Schlacht wird neu geholt
+left.gone|Dieses Spiel gibt es nicht mehr.
+left.over|Diese Schlacht ist inzwischen zu Ende.
+left.drift|Dein Rechner hat diese Schlacht immer wieder anders ausgerechnet als die anderen. Lade die Seite neu und spiel möglichst im gleichen Browser wie sie.
+drift.t|Noch einmal von den anderen
+drift|Dein Rechner hatte diese Schlacht anders ausgerechnet als die anderen. Er bekommt sie so, wie sie bei ihnen steht, und von da geht es weiter.
+watch.t|Du siehst zu
+watch|Diese Schlacht läuft schon, alle Seiten sind vergeben. Du siehst alles und kannst mitreden, aber du gibst keine Befehle.
 #wave
 who|Wer da kommt
 wave|Welle
@@ -1026,6 +1081,7 @@ iron|nur Panzer
 heavy|schwere Raketen
 all|alles auf einmal
 more|und von hier an stärker
+then|nächste in
 #sand
 ai|Computerspieler
 units|Einheiten setzen
@@ -1063,6 +1119,7 @@ nades|Granaten
 smokes|Rauch
 drones|Drohnen
 vsmoke|Nebelwerfer
+leaf|Zweige
 flares|Täuschkörper
 c4|Ladungen
 #stat
@@ -1105,6 +1162,7 @@ aidpost|Sani
 #note
 seats|{n} von {m} finden Platz, der Rest wartet daneben
 noroute|Dorthin kommt niemand
+cutoff|{n} von ihnen kommen nicht hin
 poor|Nicht genug Nachschub
 men|Nicht genug Rekruten
 cap|Armee ist voll
@@ -1160,6 +1218,8 @@ dronebusy|Der Bediener fliegt schon
 noline|Kein freies Schussfeld
 line|Kein freies Schussfeld
 nogap|Hier gibt es nichts zu überbrücken
+noleaf|Keine Bäume oder Büsche in der Nähe
+leaffull|Schon getarnt
 widegap|Zu breit für die Brücke
 whole|Nichts ist kaputt
 limit|Grenze erreicht
@@ -1168,6 +1228,8 @@ prisoner|Gefangener gemacht
 captured_men|Einige unserer Männer haben aufgegeben
 talks|Ein Gefangener hat geredet. Jetzt auf der Karte:
 freed|Unsere Gefangenen sind wieder frei
+turned|Gefangene, die jetzt für uns kämpfen: {n}
+defected|Gefangene von uns, die jetzt für den Feind kämpfen: {n}
 sinking|Geht unter
 armour|Kommt nicht durch diese Panzerung
 range|Außer Reichweite
@@ -1244,6 +1306,10 @@ moving|Muss dafür stehen
 nogun|Kein Geschütz zum Zielen
 #help
 pinned|Festgenagelt
+scope|Selbst schießen
+scope.tx|Er sieht weiter als dein Bild. [scope] setzt dein Auge hinter sein Zielfernrohr: Das Rad vergrößert, Umschalt hält das Kreuz ruhig, ein Klick schießt.
+man|Ein einzelner Mann
+man.tx|[man] macht dich zu einem Soldaten dieses Trupps. W A S D gehen, die Maus zielt, ein Klick schießt. Esc gibt ihn zurück.
 pinned.tx|Kugeln halten ihre Köpfe unten: Sie schießen und bewegen sich kaum noch. Rechtsklick auf eine Hecke oder Mauer, sie kriechen dahinter. Eigenes Feuer oder Rauch gibt ihnen Luft.
 contest|Flagge umkämpft
 contest.tx|Beide Seiten stehen im Ring, also gewinnt sie niemand. Vertreib den letzten Gegner, dann füllt sich deine Farbe weiter.
@@ -1643,6 +1709,8 @@ times.1|einmal
 times.2|zweimal
 times.3|dreimal
 sd1|Die Angreifer müssen das Ziel auf der Seite der Verteidiger sprengen.
+frontDusk|Es wird dunkel, während ihr kämpft, und bei Nacht sehen alle ein Drittel weniger weit. Nach {n} Minuten hat der Verteidiger gehalten.
+frontDark|Es wird dunkel, während ihr kämpft, und bei Nacht sehen alle ein Drittel weniger weit.
 #pre
 standard|Standard
 quick|Kurzes Treffen
@@ -1933,6 +2001,7 @@ stop|Halt
 hold|Feuer halten
 stance|Nächste Haltung
 drill|Nächste Sturmart
+form|Nächste Formation
 smoke|Rauch
 grenade|Granate
 rocket|Rakete
@@ -1974,6 +2043,8 @@ thrift|Munition sparen, an oder aus
 under|Tunnel / Oberfläche
 startnow|Nächste Welle sofort
 log|Funkprotokoll
+scope|Durch Zielfernrohr oder Zieloptik schießen
+man|Einen Mann selbst führen
 #when
 today|heute, {t}
 yesterday|gestern, {t}
@@ -2056,6 +2127,10 @@ weather|Schnee, Laub, Staub
 weather.h|Was je nach Jahreszeit durch die Luft treibt. Eine Änderung zeigt sich in der nächsten Schlacht.
 calm|Weniger Bewegung
 calm.h|Das Bild hinter den Menüs steht still, Papiere liegen sofort an ihrem Platz und nichts flackert. Folgt der Einstellung deines Systems, bis du es hier änderst.
+far|Von weit oben
+far.h|Ganz herausgezoomt siehst du die Schlacht selbst und wer welchen Boden hält, oder eine Papierkarte mit Zeichen.
+far.real|Das Schlachtfeld
+far.paper|Papierkarte
 tilt|Miniaturblick
 tilt.h|Macht den oberen und unteren Bildrand unscharf, wie auf dem Foto eines Modells.
 fullscreen|Vollbild
@@ -2185,6 +2260,7 @@ vs|gegen
 failed|Diese Schlacht ließ sich nicht vorbereiten
 failed.t|Nichts ist verloren. Versuch es noch einmal oder wähl eine andere Karte: Der Code dieser Karte hilft, den Fehler zu finden.
 again|Nochmal versuchen
+state|Die Schlacht wird von den anderen geholt
 #pau
 title|Pause
 title.net|Menü
@@ -2221,6 +2297,7 @@ kills|Gegner ausgeschaltet
 men|Männer im Feld
 veh|Fahrzeuge
 us|Du
+invite|Jemanden einladen
 #end
 win|Sieg
 loss|Niederlage
@@ -2265,6 +2342,7 @@ why.gave|Du hast das Feld geräumt.
 why.theygave|Der Gegner hat das Feld geräumt.
 why.side|{n} behauptet das Feld.
 why.none|Niemand behauptet das Feld.
+lobby|Zurück in den Raum
 #rep
 title|Gefechtsbericht
 tab.battle|Die Schlacht
@@ -2566,6 +2644,7 @@ step.join|Du trittst der Schlacht bei
 leave|Verlassen
 again.declined|Jemand hat abgelehnt. Die Suche geht weiter.
 again.gone|Ein Spieler ist gegangen. Die Suche geht weiter.
+looking.1|Noch sucht sonst niemand
 #lob
 host|Partie eröffnen
 host.d|Du wählst Gelände und Regeln. Jeder Rechner berechnet die Schlacht selbst, nur Befehle gehen über die Leitung.
@@ -2620,6 +2699,11 @@ s.host|{name} startet gleich.
 s.you|Alle warten auf dein Zeichen.
 s.count|Start in {n}
 s.runs|Die Schlacht läuft.
+invited.c|Code {c} kopiert. Schick ihn deinen Freunden, zusammen mit der Adresse dieser Seite.
+invite.r|Kopiert den Code. Solange du hier bist, führt auch die Adresse dieser Seite direkt in diesen Raum.
+opening|Öffne
+end|noch auf dem Feld
+s.alone.d|Noch ist niemand da. Lade jemanden ein oder setz den Computer auf einen Platz.
 #mul
 games|Offene Partien
 others|Andere Versionen
@@ -2661,6 +2745,18 @@ runs.d|Diese Schlacht ist im Gang. Du kannst nur zusehen.
 away.d|Der Gastgeber ist nicht an seinem Rechner.
 lock.d|Du brauchst das Passwort des Gastgebers.
 open.d|Ein Klick bringt dich hinein.
+find.r|Die ersten Buchstaben genügen.
+here|Gerade hier
+does.here|sieht sich um
+does.search|sucht eine Partie
+does.lobby|in einer Lobby
+does.battle|im Gefecht
+here.1|Noch jemand hat das Spiel offen und spielt allein.
+here.n|{n} andere haben das Spiel offen und spielen allein.
+here.more1|Noch jemand hat das Spiel offen und spielt allein.
+here.moren|{n} weitere haben das Spiel offen und spielen allein.
+here.d|Such eine Partie oder eröffne eine: Alle sehen sie in der Liste.
+here.none|Du bist gerade allein hier. Schick deinen Freunden die Adresse dieser Seite, oder eröffne eine Partie und gib ihnen den Code.
 #wait
 title|Warten auf die anderen
 text|Die Schlacht beginnt, wenn alle da sind.
@@ -3464,6 +3560,9 @@ medevac|Bergungstrupp
 hqguard|Stabswache
 outpostcrew|Vorpostenbesatzung
 runner|Läufer
+opgunner|MG-Schütze
+opwatch|Beobachter
+opmedic|Sanitäter
 crew|Fahrzeugbesatzung
 leopard2|Leopard 2A7V
 bradley|M2A3 Bradley
@@ -3537,7 +3636,7 @@ s:mines|Minenabwurf
 rifle|Rückgrat der Armee. Nimmt und hält Gelände, stürmt Gräben und Häuser. Mit einem Sanitätszelt kommt ein Sanitäter dazu, mit einem Forschungszentrum ein Zielfernrohrschütze.
 mg|Zwei Maschinengewehre. Hält alles nieder, was es sieht. Braucht Zeit zum Aufbauen, tödlich aus Fenstern und Gräben.
 at|Zwei Raketenschützen. Vier Treffer töten einen Panzer von vorn, ein oder zwei von hinten.
-recon|Sieht weit und fliegt FPV-Drohnen: Lass ihn allein jagen oder steuere die Drohne selbst.
+recon|Sieht weit. Eine Spähdrohne zeigt deinen Geschützen Ziele, vier FPV-Drohnen greifen an: Lass sie allein fliegen oder steuere sie selbst.
 engineer|Reparieren Fahrzeuge und Gebäude, legen Minen und Draht, sprengen Wände auf.
 manpads|Schulterraketen gegen Hubschrauber und Jets.
 mortar|Zwei Rohre. Spreng- oder Rauchgranaten auf jeden Ort im Umkreis von 250 m. Ladeschützen holen neue Granaten.
@@ -3547,6 +3646,9 @@ support|Billige Hände: tragen Munition zu Mörsern, Vorposten und Trupps an der
 sf|Fertig ausgebildete Veteranen. Sie landen am Fallschirm genau dort, wohin du zeigst.
 medevac|Zieht von selbst los und holt Verwundete im Umkreis von 170 m um das Zelt.
 runner|Holt je zwei Kisten aus der Basis für den Vorposten.
+opgunner|Übernimmt eines der beiden schweren Maschinengewehre des Vorpostens.
+opwatch|Beobachtet mit dem Fernglas das Gelände vor dem Vorposten. Fällt ein Schütze aus, geht er an dessen Waffe.
+opmedic|Bleibt im Vorposten und versorgt jeden, der dort oder in der Nähe getroffen wird.
 leopard2|Kampfpanzer. Geh mit der Front voran: Dort verträgt er vier Raketen oder drei Granaten, hinten kaum eine.
 bradley|Trägt sechs Mann, 25-mm-Kanone, TOW-Raketen.
 stryker|Schneller Achtradtransporter für neun Mann.
@@ -3577,6 +3679,7 @@ ammo|Füllt jeden Trupp, jedes Geschütz und Fahrzeug ringsum auf. Explodiert, w
 ambulance|Sammelt bis zu vier Verwundete ein und bringt sie zum Zelt.
 bridgelayer|Legt eine Sturmbrücke über Flüsse und Panzergräben.
 utility|Zieht Geschütze, stört Drohnen, trägt drei.
+hq|Nur, wenn deins verloren ist. Bringt seine Wache mit, eine Kanone gegen Raketen und Drohnen und alle zwei Minuten Nachschub aus der Luft.
 fob|Jedes andere Gebäude braucht eine in der Nähe. Gibt Lkws frei. Füllt Männer und Geschütze ringsum auf. Die Zahl am Mauszeiger ist, was jede Lieferung bringen wird.
 barracks|Bildet Infanterie aus. Mehr Kasernen bilden schneller aus und machen Einheiten billiger.
 factory|Baut Fahrzeuge zusammen. Panzer brauchen auch ein Forschungszentrum.
@@ -3683,16 +3786,20 @@ prepBase|Geschütze auf ihre Basis, dann los
 frontBase|Ihre Basis frontal angreifen
 leftBase|Links herum zu ihrer Basis
 rightBase|Rechts herum zu ihrer Basis
+bothBase|Von beiden Seiten zugleich zu ihrer Basis
+weakBase|Zu viele von ihnen an ihrer Basis: jetzt nicht
 stormBase|Ihre Basis stürmen
 backBase|Zu viele Verluste: zurück
 siegeBase|Ihre Basis beschießen, bis keiner mehr zurückschießt
 strikeBase|Luftunterstützung
 dronesBase|Drohnen über ihre Linien
 digBase|Eingraben
+braceBase|Sie sammeln sich vor unserer Basis: Stellung halten
 mateBase|Unserem Verbündeten helfen
 open|Eröffnung: jedem Trupp seine Flagge
 take|Flagge {f} nehmen, bevor der Gegner da ist
 hold|Flagge {f} halten
+brace|Sie sammeln sich vor {f}: Stellung halten
 dig|An Flagge {f} eingraben
 gather|Sammeln zum Angriff auf {f}
 scout|Erst {f} ansehen
@@ -3701,6 +3808,10 @@ front|{f} frontal angreifen
 fix|Sie bei {f} von vorn binden
 left|Links herum zu {f}
 right|Rechts herum zu {f}
+both|Von beiden Seiten zugleich zu {f}
+weak|Zu viele von ihnen bei {f}: jetzt nicht
+look|Ansehen, was du markiert hast
+help|Unterwegs zu deiner Markierung
 storm|{f} stürmen
 fake|Sie bei {f} beschäftigen
 back|Zu viele Verluste bei {f}: zurück
@@ -3728,6 +3839,76 @@ reserve|Reserve bleibt hinter {f}
 mines|Minen auf ihre Straße
 tunnel|Tunnel unter der Front
 giveup|Es ist vorbei
+#act.hand
+noglass|Hier hat niemand ein Zielfernrohr
+window|Er geht an ein Fenster
+bolt|Durchladen
+reload|Lädt nach, {n} s
+empty|Keine Munition mehr
+setup|Baut auf, {n} s
+lock|Auf dem Ziel halten, {n} s
+nolock|Kein Ziel erfasst
+fly|Kreuz auf dem Ziel halten
+loading|Lädt, {n} s
+kill|Ausgeschaltet
+head|Kopftreffer
+down|Verwundet, er liegt
+hurt|Getroffen
+wreck|Zerstört
+armour|Getroffen
+none|Keine Wirkung
+at|{s}, {n} m
+kills|{n} ausgeschaltet
+zoom|Vergrößerung
+breath|Luft anhalten
+heat|Tageslicht
+day|Wärmebild
+next|Nächstes Ziel
+back|Zurück
+fire|Schießen
+mg|Maschinengewehr
+k.click|Klick
+k.wheel|Rad
+k.shift|Umschalt
+k.right|Rechts
+no.taken|Den führt schon jemand anders
+no.down|Er ist verwundet
+no.busy|Er hat alle Hände voll
+no.aboard|Er ist an Bord
+no.away|Von dort geht es nicht
+no.noscope|Er hat kein Zielfernrohr
+nobody|Hier lässt sich niemand führen
+jam|Ladehemmung
+blocked|Im Weg
+nextman|Nächster Mann
+reload1|Nachladen
+walk|Gehen
+aim|Genau zielen
+run|Rennen
+low|Knien, liegen
+frag|Handgranate
+use|Benutzen
+lead|Trupp folgt
+lead1|Der Trupp folgt ihm
+lead0|Der Trupp bleibt
+w.care|Verbinden
+w.up|Nach oben
+w.down|Nach unten
+w.rearm|Munition nehmen
+w.loot|Seine Munition nehmen
+w.mount|Einsteigen
+w.take|Übernehmen
+w.post|Besetzen
+w.leave|Stellung verlassen
+w.enter|Hineingehen
+w.climb|Hineinklettern
+w.jump|Aus dem Fenster
+w.over|Drüberklettern
+off.hit|{s} ist getroffen
+off.dead|{s} ist gefallen
+off.caught|{s} wurde gefangen
+off.aboard|{s} ist an Bord
+off.noscope|Er hat kein Zielfernrohr
 #act
 pulldn|Abriss
 m.pullkeep|Abriss läuft, {n} %. Klick: bleibt stehen
@@ -3883,6 +4064,8 @@ n.nosmoke|Kein Rauch mehr
 n.notow|Lässt sich nicht ziehen
 n.nobridge|Keine Brücke an Bord
 n.nogap|Hier gibt es nichts zu überbrücken
+n.noleaf|Keine Bäume oder Büsche in der Nähe
+n.leaffull|Schon getarnt
 n.widegap|Zu breit für die Brücke
 n.nobank|Kein festes Ufer
 n.soldiers|Das ist eine Arbeit für Soldaten
@@ -3897,6 +4080,7 @@ w.ammo|Keine Munition
 w.low|So tief geht das Rohr nicht
 w.moving|Muss dafür stehen
 w.crew|Niemand am Geschütz
+w.min|Zu nah
 below|Tunnel
 senddown|{n} Mann hinunter
 comeup|Hier hinausklettern
@@ -4248,4 +4432,209 @@ rebel.inf_talks|Unser Gast redet gern. Sieh auf die Karte. / Er hat geredet. Wir
 rebel.inf_freed|Unsere Freunde sind wieder bei uns. / Sie sind frei. Bringt ihnen mal Wasser.
 rebel.field_yougood|Bist du noch da? Alles gut? / Okay, fertig. Kannst du stehen? / Besser krieg ich's nicht hin. Geht's?
 rebel.field_imgood|Mir geht's gut. Los, los, los. / Ja, alles gut. Nicht stehen bleiben. / Ich atme noch. Weiter geht's.
+#dir
+host.t|Ein Spiel eröffnen
+host|Der Raum läuft in deinem Browser. Von dort lädst du deine Freunde ein, einen nach dem anderen.
+join.t|In ein Spiel kommen
+join|Ein Freund hat dir eine Einladung geschickt? Setz sie hier ein.
+place|Einladung
+srv.t|Eine Liste der Spiele und Schnellsuche
+srv|Fremde brauchen einen Ort, an dem sie sich treffen: den kleinen Server, der beim Spiel dabei ist. Er läuft auf jedem Rechner.
+inv.t|Jemanden einladen
+inv.h|Ein Code geht an deinen Freund, einer kommt zurück.
+inv.1|Schick das deinem Freund. Es gilt für eine Person.
+inv.2|Dein Freund bekommt eine Antwort zum Zurückschicken. Setz sie hier ein.
+back|Antwort
+more|Eine für jemand anderen
+copy|Kopieren
+copied|Kopiert. Füg es in den Chat mit deinem Freund ein.
+making|Einen Moment
+trying|Der Weg zu deinem Freund wird gesucht
+in|Die Verbindung steht. Dein Freund kommt herein.
+ans.t|Schick diese Antwort zurück
+ans|Sobald dein Freund sie eingesetzt hat, öffnet sich hier sein Raum. Lass diese Seite so lange offen.
+wait|Warten auf deinen Freund
+no.code|Das ist kein ganzer Code. Kopier alles davon und versuch es noch einmal.
+no.mine|Das ist eine Einladung. Hierher gehört die Antwort, die dein Freund zurückschickt.
+no.answer|Das ist eine Antwort. Sie gehört dem, der dir die Einladung geschickt hat.
+no.used|Zu dieser Antwort passt keine deiner offenen Einladungen. Schick eine neue.
+no.way|Zwischen euren beiden Netzen wurde kein Weg gefunden, manche lassen niemanden herein. Mit dem kleinen Server geht es immer.
+no.none|Dieser Browser kann keine Einladung machen.
+#hud
+drones|Drohnen
+#tip
+drones|Alle Drohnen und Piloten: selbst fliegen, losschicken, durch die Kamera sehen
+#drn
+air|{n} in der Luft
+air0|Keine in der Luft
+k.recon|Spähdrohne
+k.fpv|FPV-Drohne
+k.land|Bodendrohne
+k.wing|Einwegdrohne
+s.ready|Bereit
+s.readyN|{n} von {m} bereit
+s.none|Keine Drohne mehr
+s.make|Neue in {n} s
+s.load|Neuer Akku, {n} s
+s.start|Hebt ab
+s.way|Unterwegs
+s.post|Beobachtet
+s.bomb|Wirft Granaten ab
+s.hunt|Auf der Jagd
+s.dive|Greift an
+s.home|Fliegt heim
+s.hand|Von Hand
+s.mate|Ein Verbündeter steuert
+s.aboard|Pilot sitzt im Fahrzeug
+s.lost|Signal verloren
+s.stand|Steht bereit
+out|{n} m entfernt
+flag|bei Flagge {f}
+goal|noch {n} m
+fly|Selbst fliegen
+fly.tip|Du siehst, was ihre Kamera sieht, und steuerst mit Maus und Tasten. Esc gibt sie zurück.
+drive|Selbst fahren
+drive.tip|Blick aus der Kamera vorn. W A S D fährt, ein Klick sprengt sie.
+steer|Durchsehen
+steer.tip|Ihre Kamera bis ins Ziel. Auf den letzten {n} m steuerst du.
+look|Durchsehen
+look.tip|Das Bild ihrer Kamera. N zeigt die nächste Drohne.
+send|Senden
+send.recon|Klick auf einen Ort: Sie steht {n} m darüber, sieht weit und meldet deinen Geschützen, was sie sieht.
+send.fpv|Klick auf einen Ort: Eine Drohne fliegt hin und greift an, was sie dort findet.
+send.land|Klick, wohin sie fahren soll.
+hunt|Jagen
+hunt.tip|Klicken oder einen Kreis ziehen: Eine Drohne nach der anderen sucht dort Ziele.
+last|Nochmal
+last.tip|Noch einmal zum letzten Ort.
+auto|Auto
+auto.recon|Der Trupp schickt sie von selbst los, immer wieder.
+auto.fpv|Der Pilot greift jedes Ziel an, das er in Reichweite kennt.
+back|Zurück
+back.tip|Sie fliegt heim zu ihrem Piloten und kann wieder starten.
+cam|Kamera
+cam.tip|Livebild neben der Karte: was die Drohne gerade sieht
+none|Du hast noch keine Drohnen.
+none.tx|Jeder Spähtrupp bringt eine Spähdrohne und vier FPV-Drohnen mit.
+none.rebel|Jeder Spähtrupp bringt eine Spähdrohne und vier FPV-Drohnen mit. Die Fabrik baut die Bodendrohne.
+none.watch|Im Moment hat hier niemand eine Drohne.
+click|Klick: selbst fliegen
+clickland|Klick: selbst fahren
+clickw|Klick: durchsehen
+noair|Keine Drohne in der Luft
+nosig|Signal verloren
+prev|Vorige Drohne
+next|Nächste Drohne
+hot|Wärmebild
+big|Größer, kleiner
+close|Schließen. Wieder öffnen mit:
+move|Zieh es, wohin du willst. Doppelklick: zurück an seinen Platz
+#note
+noscout|Die Spähdrohne ist verloren, eine neue kommt
+scoutwait|Sie bekommt einen neuen Akku, {n} s
+scoutfar|Zu weit für die Spähdrohne
+nogun|Keins deiner Geschütze reicht bis dorthin
+nobomb|Sie hat keine Granaten mehr
+nosignal|Keine Funkverbindung zur Drohne
+#ln
+scout_low|Spähdrohne: Akku fast leer, sie fliegt heim
+scout_land|Die Spähdrohne ist zurück
+scout_lost|Spähdrohne verloren
+scout_down|Spähdrohne abgeschossen
+#set
+handsens|Maus beim Steuern
+handsens.h|Wie weit sich eine Drohne oder ein einzelner Mann dreht, wenn du die Maus bewegst. 50 ist normal, 75 dreht doppelt so schnell.
+handinvert|Oben und unten vertauscht
+handinvert.h|Maus oder Stick nach vorn drückt die Nase nach unten, wie im Flugzeug.
+pad|Gamepad
+pad.h|Fliegt die Drohnen: Der linke Stick bewegt, der rechte schaut, rechter Trigger gibt Schub, linker stürzt, A feuert oder wirft ab, B gibt die Drohne zurück. Wirkt, sobald ein Knopf darauf gedrückt wird.
+padsens|Sticks des Gamepads
+padsens.h|Wie schnell sich die Sicht dreht, wenn ein Stick ganz ausgelenkt ist.
+#key
+drones|Alle Drohnen
+dronecam|Drohnenkamera neben der Karte
+#act
+fpv.self|Autopilot
+fpv.goal|Ziel
+fly.back|Fliegt heim. Steuere, um sie zurückzuholen
+fly.dead|Akku fast leer
+fly.near|Jetzt gehört sie dir. Maus steuert, Klick stürzt
+fly.wait|Autopilot. In {n} m übernimmst du
+fly.catch|Klicken, um mit der Maus zu steuern
+fly.none|Keine andere Drohne in der Luft
+fly.noguns|Kein Geschütz in Reichweite
+fly.shells|{n} Geschütze feuern, {s} s
+fly.shells1|1 Geschütz feuert, {s} s
+fly.laser|Laser an
+fly.laser0|Laser aus
+fly.nobomb|Keine Granaten mehr
+fly.drop|Granate fällt
+fly.called|{name} gerufen
+fly.sky|Ziel auf den Boden
+fly.watch|Du siehst zu
+fly.taken|Jemand anderes steuert sie
+go.recon|Klick, was sie beobachten soll
+go.fpv|Klick, wo sie zuschlagen soll
+go.land|Klick, wohin sie fahren soll
+go.hunt|Klicken oder den Kreis größer ziehen
+go.r|Kreis {n} m
+go.way|{n} m, {s} s
+go.far|Außer Funkreichweite: {n} m von {m} m
+gog.n|N
+gog.ne|NO
+gog.e|O
+gog.se|SO
+gog.s|S
+gog.sw|SW
+gog.w|W
+gog.nw|NW
+gog.home|Heim {n} m
+gog.h|Höhe
+gog.laser|Laser
+gog.drop|Granate
+gog.fire|UNTER BESCHUSS
+gog.seen|ENTDECKT
+gog.weak|SCHWACHES SIGNAL
+gog.jam|GESTÖRT
+gog.low|AKKU FAST LEER
+gog.all|Alle Geschütze
+gog.mortar|Mörser
+gog.gun|Haubitze
+gog.rocket|Raketen
+gog.s_|{n} s
+gog.thermal|Wärmebild
+gog.goal|Ziel {n} m
+gog.shells|Granaten in {n} s
+gog.keys|{key} zeigt die Steuerung
+k.look|umsehen
+k.steer|steuern
+k.turn|drehen
+k.fly|fliegen
+k.drive|fahren
+k.up|steigen, sinken
+k.thr|schneller, langsamer
+k.slow|langsam
+k.full|volle Kraft
+k.dive|stürzen
+k.zoom|Zoom
+k.fire|Laser, Geschütze feuern
+k.laser|nur Laser
+k.nade|Granate
+k.tool|Waffe
+k.boom|sprengen
+k.heat|Wärmebild
+k.next|nächste Drohne
+k.home|heimfliegen
+k.off|zurück zur Karte
+k.help|Steuerung
+k.mouse|Maus
+k.left|Linksklick
+k.right|Rechtsklick
+k.wheel|Mausrad
+k.lstick|Linker Stick
+k.rstick|Rechter Stick
+k.dpad|Steuerkreuz
+k.aim|Der Zeiger zielt, am Rand dreht sich die Sicht
+#weapon
+vog|Drohnengranate
 `;

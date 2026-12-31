@@ -44,12 +44,12 @@ export const DAMAGE = {
 
   // Takes points off and draws the consequences
   harm(v, k, sh, W, f = 0, how = '', x = v.x, y = v.y, z = v.h + 1) {
-    const w = this.w, t = w.tick, R = w.rng, D = v.def; if (v.keep && k > v.hp - v.keep) k = v.hp - v.keep; /* the target of the training ground is not destroyed before its last step */ if (v.dead || v.god || !(k > 0)) return; v.hp -= k; v.hitT = t; if (k > 8) v.heavyT = t; if (k > .3) w.ev.push({ t: 'vhit', id: v.id, x, y, z, k: how || 'gun', f, d: k }); const q = v.crew[0]?.sq; if (q) q.contact = t; if (v.hp <= 0) { this.destroy(v, sh, null, W); return; }
+    const w = this.w, t = w.tick, R = w.rng, D = v.def; if (v.keep && k > v.hp - v.keep) k = v.hp - v.keep; /* the target of the training ground is not destroyed before its last step */ if (v.dead || v.god || !(k > 0)) return; v.hp -= k; v.hitT = t; if (v.leaf > 0) { const n = Math.min(.6, k / D.hp * 1.3); this.shed(v, n); if (n > .08) w.ev.push({ t: 'leaf', id: v.id, k: 'off', x, y, n }); } if (k > 8) v.heavyT = t; if (k > .3) w.ev.push({ t: 'vhit', id: v.id, x, y, z, k: how || 'gun', f, d: k }); const q = v.crew[0]?.sq; if (q) q.contact = t; if (v.hp <= 0) { this.destroy(v, sh, null, W); return; }
     if (how === 'pen' && k >= 25) { // it went through: one of the crew, somebody in the back, tracks or engine
       const C = v.crew.filter(s => !s.state && !s.open), big = Math.min(1.25, k / 90); if (C.length && R.f() < KILL[f] * big) { const s = R.f() < .45 ? C.find(s => s.seat === 0) || C[0] : R.f() < .6 ? C.find(s => s.seat === 1) || C[0] : C[R.int(0, C.length - 1)]; w.combat.hurt(s, 150, sh, W?.id || 'hit'); } for (const s of v.riders.slice()) if (!s.state && !s.open && R.f() < .08 + k / D.hp * .16) w.combat.hurt(s, R.range(35, 130), sh, W?.id || 'hit');
       if (f) v.sideD += k; if (!v.imm && (v.sideD >= 199 || R.f() < TRACK[f] * big)) this.stall(v, f === 2 && R.f() < .6 ? 2 : 1); }
     if (v.hp < D.hp * .17 && D.soft !== 1 && !v.fireT && how !== 'gun' && k > D.hp * .03) { // it burns: the crew has a moment to get out (trucks without armour skip this stage)
-      v.fireT = t; v.bailT = t + R.int(24, 56); w.ev.push({ t: 'vburn', id: v.id }); }
+      v.fireT = t; v.leaf = 0; v.bailT = t + R.int(24, 56); w.ev.push({ t: 'vburn', id: v.id }); }
   },
   stall(v, k) { const w = this.w; if (v.imm) return; v.imm = k; v.fix = 0; w.ev.push({ t: 'track', id: v.id, k }); if (!v.auto) w.note(v.pl, k === 1 ? 'track' : 'engine', v); },
   // Drove on a mine (called by whoever keeps the mines). The weapon's points come from below.

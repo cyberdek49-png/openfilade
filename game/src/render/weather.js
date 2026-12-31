@@ -29,7 +29,7 @@ export class Weather {
   }
   update(dt) {
     const g = this.g, v = g.view, u = this.u, a = v.yaw * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), H = v.span, W = H * g.w / g.h, x = (v.x * s - v.z * c), y = -(v.x * c + v.z * s) * Math.sin(v.pitch * Math.PI / 180); if (this.last && this.last[2] === v.span && this.last[3] === v.yaw) { this.ox += (x - this.last[0]) / W; this.oy += (y - this.last[1]) / H; } this.last = [x, y, v.span, v.yaw];
-    u.uOff.value.set(this.ox % 1000, this.oy % 1000); u.uSway.value.set(g.h / g.w, 0); u.uT.value += dt; u.uH.value = g.h * g.pixelRatio; const w = g.U.uWind.value; u.uV.value.z = .02 + (w.x * s - w.y * c) * .05 * (this.k.roll ? 2 : 1); const far = Math.max(0, Math.min(1, (190 - H) / 90)); u.uAmt.value = this.amount * far * (g.fpv ? .4 : 1); this.mesh.visible = u.uAmt.value > .01;
+    u.uOff.value.set(this.ox % 1000, this.oy % 1000); u.uSway.value.set(g.h / g.w, 0); u.uT.value += dt; u.uH.value = g.h * g.pixelRatio; const w = g.U.uWind.value; u.uV.value.z = .02 + (w.x * s - w.y * c) * .05 * (this.k.roll ? 2 : 1); const far = Math.max(0, Math.min(1, (190 - H) / 90)); u.uAmt.value = this.amount * far * (g.fpv ? .4 : 1); this.mesh.visible = u.uAmt.value > .01 && g.U.uHeat.value < .5;
   }
   dispose() { this.mesh.removeFromParent(); this.geo.dispose(); this.mesh.material.dispose(); }
 }
@@ -68,18 +68,19 @@ void main(){
   }
   o = vec4(col, T);
 }`, LAY = /* glsl */`uniform sampler2D tA; uniform vec2 uT; in vec2 vUv; out vec4 o; // spreads the half size picture to full size without crossing the outlines of houses and men
+uniform float uHeat; vec4 heat(vec4 s){ if (uHeat < 0.5) return s; s.a = sqrt(s.a); return vec4(0.19 * (1.0 - s.a), 0.0, 0.0, s.a); } // thermal picture: dust is cold and hides half as much
 #ifdef FLAT
-void main(){ vec4 s = vec4(0.0); float w = 0.0; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { float k = (x == 0 ? 1.4 : 1.0) * (y == 0 ? 1.4 : 1.0); s += texture(tA, vUv + vec2(float(x), float(y)) * uT) * k; w += k; } o = s / w; }
+void main(){ vec4 s = vec4(0.0); float w = 0.0; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { float k = (x == 0 ? 1.4 : 1.0) * (y == 0 ? 1.4 : 1.0); s += texture(tA, vUv + vec2(float(x), float(y)) * uT) * k; w += k; } o = heat(s / w); }
 #else
 uniform highp sampler2D tDepth;
-void main(){ float d0 = texture(tDepth, vUv).r, w = 0.0; vec4 s = vec4(0.0); for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 u = vUv + vec2(float(x), float(y)) * uT; float k = (x == 0 ? 1.4 : 1.0) * (y == 0 ? 1.4 : 1.0) * (exp(-abs(texture(tDepth, u).r - d0) * 1500.0) + 0.02); s += texture(tA, u) * k; w += k; } o = s / w; }
+void main(){ float d0 = texture(tDepth, vUv).r, w = 0.0; vec4 s = vec4(0.0); for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 u = vUv + vec2(float(x), float(y)) * uT; float k = (x == 0 ? 1.4 : 1.0) * (y == 0 ? 1.4 : 1.0) * (exp(-abs(texture(tDepth, u).r - d0) * 1500.0) + 0.02); s += texture(tA, u) * k; w += k; } o = heat(s / w); }
 #endif`;
 export class Sand {
   constructor(gfx, map, storm, { fx = null, foliage = null } = {}) {
     this.g = gfx; this.map = map; this.s = storm; this.fx = fx; this.plants = foliage; this.gale = 0; this.time = 0; this.n = -1; const U = gfx.U, S = gfx.post.S, m = (f, uniforms, defines = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: PLAIN, fragmentShader: f, uniforms, defines, depthTest: false, depthWrite: false });
     const h = []; for (let i = 0; i < map.H.length; i += 97) h.push(map.H[i]); h.sort((a, b) => a - b); // the wind runs over the plain; mountains stand up into the dust
     this.dust = m(DUST, { tDepth: S.tDepth, uInvVP: S.uInvVP, uNoise: U.uNoise, tLee: { value: null }, uWall: { value: new THREE.Vector4() }, uDust: { value: new THREE.Vector4() }, uViewDir: U.uViewDir, uCamPos: U.uCamPos, uSunDir: U.uSunDir, uSunCol: U.uSunCol, uSkyCol: U.uSkyCol, uPersp: U.uPersp, uTime: { value: 0 }, uBase: { value: h[h.length * .4 | 0] || 0 }, uLeeK: { value: 0 } }, { STEPS: 20 });
-    this.lay = m(LAY, { tA: { value: null }, tDepth: S.tDepth, uT: { value: new THREE.Vector2() } }); this.lay.blending = THREE.CustomBlending; this.lay.blendSrc = THREE.OneFactor; this.lay.blendDst = THREE.SrcAlphaFactor; this.lay.blendSrcAlpha = THREE.ZeroFactor; this.lay.blendDstAlpha = THREE.OneFactor; this.lay.transparent = true; gfx.veil = this;
+    this.lay = m(LAY, { uHeat: U.uHeat, tA: { value: null }, tDepth: S.tDepth, uT: { value: new THREE.Vector2() } }); this.lay.blending = THREE.CustomBlending; this.lay.blendSrc = THREE.OneFactor; this.lay.blendDst = THREE.SrcAlphaFactor; this.lay.blendSrcAlpha = THREE.ZeroFactor; this.lay.blendDstAlpha = THREE.OneFactor; this.lay.transparent = true; gfx.veil = this;
   }
   lee() { const s = this.s, c = 7.2, n = Math.ceil(this.map.size / c), d = new Uint8Array(n * n); if (s.lee) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d[j * n + i] = s.lee((i + .5) * c, (j + .5) * c) * 255; this.t?.dispose(); const t = this.t = new THREE.DataTexture(d, n, n, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; this.dust.uniforms.tLee.value = t; this.dust.uniforms.uLeeK.value = 1 / (n * c); }
   update(dt, alpha = 1) {

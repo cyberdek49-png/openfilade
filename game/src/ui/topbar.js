@@ -12,7 +12,7 @@ import { SQUADS, VEHICLES } from '../sim/data/units.js';
 import { TRIP } from '../sim/economy.js';
 
 const CSS = `
-.tb-btns{display:flex;gap:.8rem;margin-left:.44rem}
+.tb-btns{display:flex;gap:.8rem;margin-left:.44rem;width:max-content/* wider than the column of the unit tiles; what it must not touch is the plate in the middle, see .h-tk */}
 .tb-btns .of-btn{height:2.73rem;min-height:0;padding:0 1.1rem!important;gap:.76rem;font-size:max(1.02rem,9.2px)!important;letter-spacing:.14em!important}.tb-btns .big{font-size:max(1.1rem,9.8px)!important;padding:0 1.5rem 0 1.65rem!important}.tb-btns .big.soft{padding:0 1.15rem 0 1.3rem!important}
 .tb-btns .of-btn.soft{color:#c9cacb;background:rgba(14,13,12,.62)!important}
 .tb-btns .of-btn:first-child{background:rgba(14,13,12,.72)!important;border-color:rgba(226,226,218,.4)!important;color:#fff}
@@ -77,7 +77,7 @@ const CSS = `
 
 // Where supply comes from: [{ s base, n lorries on this route, load, per a minute, next seconds until the next load, air: crates by parachute }]. The same sums as in sim/economy.js. Adding up `per` gives the number beside SUPPLY: it changes when a lorry, a base or a flag comes or goes, not with every single load
 export function routes(w, pl) {
-  const E = w.eco, P = w.players[pl], M = new Map(); if (!E?.value || !P) return []; for (const v of w.veh) { if (v.pl !== pl || v.dead || !v.run || v.run.ph === 'idle') continue; const s = w.byId.get(v.run.b); if (!s || s.gone) continue; let o = M.get(s.id); if (!o) { const load = E.value(pl, s.x, s.y), T = TRIP + .1 * E.metres(P.team, s.x, s.y); M.set(s.id, o = { s, n: 0, load, T, per: 0, next: Infinity }); } o.n++; o.per += o.load * 60 / o.T; o.next = Math.min(o.next, Math.max(0, o.T - (w.tick - v.run.t0) / 20)); }
+  const E = w.eco, P = w.players[pl], M = new Map(); if (!E?.value || !P) return []; for (const v of w.veh) { if (v.pl !== pl || v.dead || !v.run || v.run.ph === 'idle') continue; const s = w.byId.get(v.run.b); if (!s || s.gone) continue; let o = M.get(s.id); if (!o) { const load = E.value(pl, s.x, s.y, s), T = TRIP + .1 * E.metres(P.team, s.x, s.y); M.set(s.id, o = { s, n: 0, load, T, per: 0, next: Infinity }); } o.n++; o.per += o.load * 60 / o.T; o.next = Math.min(o.next, Math.max(0, o.T - (w.tick - v.run.t0) / 20)); }
   const L = [...M.values()].sort((a, b) => b.per - a.per || a.s.id - b.s.id), h = !E.B?.off && w.str.find(s => s.pl === pl && s.kind === 'hq' && !s.gone && s.built >= 1), k = 90 * (w.rules.supply ?? 1) * (P.ai?.supply ?? 1); if (h && k) L.push({ s: h, air: 1, n: 0, load: Math.round(k), per: k / 2, next: Math.max(0, ((E.falls?.find(f => f.pl === pl)?.t ?? E.nextAir[pl] + 240) - w.tick) / 20) }); /* they need 12 seconds to come down */ return L;
 }
 export const perMin = (w, pl) => routes(w, pl).reduce((a, r) => a + Math.round(r.per), 0);
@@ -100,7 +100,7 @@ export class TopBar {
     addCss('topbar', CSS, '.hud'); this.h = h; const L = h.left, B = el('div', 'tb-btns', L), g = h.game, b = (cn, html, fn, tip) => { const e = btn('of-btn ' + cn, B, html, () => { h.sound('click'); fn(); }); if (tip) h.tips.on(e, tip, { side: 'down' }); return e; };
     b('big', t('hud.menu'), () => h.ask('menu'), () => t('tip.menu') + h.cap('menu')); this.bTips = b('soft big', t('hud.tips'), () => { const v = h.hints === false; h.hints = v; g.settings?.set?.('hints', v); h.toast(t(v ? 'tip.tipsOn' : 'tip.tipsOff')); this.tA = 0; }, () => t(h.hints === false ? 'tip.tips0' : 'tip.tips')); this.bPause = b('soft', '', () => h.ask('pause'), () => t('tip.pause') + h.cap('pause'));
     this.bSpeed = b('soft', '1x', () => h.ask('speed', { v: 1, step: true }), () => t('tip.speed') + h.cap('slower') + h.cap('faster')); this.bSpeed.addEventListener('contextmenu', e => { e.preventDefault(); h.ask('speed', { v: -1, step: true }); });
-    this.bPing = b('soft', '', () => h.act('ping'), () => t('tip.ping') + h.cap('ping')); this.bPlay = b('soft', '', () => h.board.toggle(), () => t('hud.players') + h.cap('players')); this.role = el('div', 'pill', B); show(this.role, false);
+    this.bPing = b('soft', '', () => h.act('ping'), () => t('tip.ping') + h.cap('ping')); this.bPlay = b('soft', '', () => h.board.toggle(), () => t('hud.players') + h.cap('players')); this.bDrn = b('soft', '', () => h.drones.toggle(), () => t('tip.drones') + h.cap('drones')); this.role = el('div', 'pill', B); show(this.role, false);
     // unit tiles in three blocks: squads, vehicles, bases; up to seven in a row, a gap where the kind changes
     this.tl = el('div', 'tl', L); this.rows = [0, 1, 2].map(() => el('div', 'tl-r', this.tl)); this.shr = new Map(); this.tiles = new Map(); this.order = '';
     // tickets, clock, second row
@@ -120,7 +120,7 @@ export class TopBar {
 
   update(now) {
     if (now < this.tA) return; this.tA = now + .1; const h = this.h, g = h.game, p = !!g.paused, solo = !g.net, live = h.live; htm(this.bPause, `${t(p ? 'hud.resume' : 'hud.pause')}<i class="k">${h.key$('pause')}</i>`); cls(this.bPause, 'on', p); cls(this.bTips, 'no', h.hints === false); show(this.bPause, solo || !!g.net.canPause); show(this.bSpeed, solo); if (solo) { txt(this.bSpeed, (g.speed || 1) + 'x'); cls(this.bSpeed, 'on', (g.speed || 1) !== 1); }
-    htm(this.bPing, `${icon('ping')}<span class="lb">${t('hud.ping')}</span><i class="k lb">${h.key$('ping')}</i>`); show(this.bPing, live && h.w.teams[h.team].players.length > 1); htm(this.bPlay, `${icon('players')}<span class="lb">${t('hud.players')}</span><i class="k lb">${h.key$('players')}</i>`); show(this.bPlay, h.w.players.length > 2); show(this.role, !live); if (!live) txt(this.role, t(g.live === false && g.replay ? 'hud.replay' : 'hud.watch'));
+    htm(this.bPing, `${icon('ping')}<span class="lb">${t('hud.ping')}</span><i class="k lb">${h.key$('ping')}</i>`); show(this.bPing, live && h.w.teams[h.team].players.length > 1); htm(this.bPlay, `${icon('players')}<span class="lb">${t('hud.players')}</span><i class="k lb">${h.key$('players')}</i>`); show(this.bPlay, h.w.players.length > 2); htm(this.bDrn, `${icon('drone')}<span class="lb">${t('hud.drones')}</span><i class="dn-n">${h.drones?.n || ''}</i><i class="k lb">${h.key$('drones')}</i>`); cls(this.bDrn, 'on', !!h.drones?.open); show(this.role, !live); if (!live) txt(this.role, t(g.live === false && g.replay ? 'hud.replay' : 'hud.watch'));
     show(this.pz, p); if (p) { txt(this.pz.children[1], t('hud.paused')); txt(this.pz.children[2], g.net?.count ? t('hud.goesOn', { n: g.net.count }) : g.net?.pausedBy ? t('hud.pausedBy', { name: g.net.pausedBy }) : t('hud.pausedSub')); } this.tickets(); this.front(); this.second(); this.money(); if (now >= this.tB) { this.tB = now + .2; this.units(); }
   }
   // --- tickets and flags -----------------------------------------------------------------------------------------------

@@ -27,6 +27,8 @@ const SET = {
   help: [16, 16, fl('M12.6 5 h6.8 v7.6 h7.6 v6.8 h-7.6 v7.6 h-6.8 v-7.6 h-7.6 v-6.8 h7.6 Z', OK), 'pointer'],
   forbidden: [16, 16, ring(10, NO, 2.4) + st('M9.4 22.6 L22.6 9.4', NO, 2.4), 'not-allowed'],
   target: [16, 16, ring(11, CREAM, 1.8, ' stroke-dasharray="5.6 5.92" stroke-dashoffset="2.8"') + st('M16 8.5 L16 12.5 M16 19.5 L16 23.5 M8.5 16 L12.5 16 M19.5 16 L23.5 16', CREAM, 1.8) + dot(), 'crosshair'],
+  // one man led by hand: a dot, the strokes round it are drawn by manhud.js as wide as he shoots
+  aim: [16, 16, dot(CREAM, 2.1), 'crosshair'],
   smoke: [16, 16, ring(11, CREAM, 1.8, ' stroke-dasharray="5.6 5.92" stroke-dashoffset="2.8"') + fl('M9.5 20.5 a3.4 3.4 0 0 1 .8 -6.7 a4.6 4.6 0 0 1 8.7 -1.6 a3.9 3.9 0 0 1 4.6 5.4 a2.2 2.2 0 0 1 -1.2 2.9 Z'), 'crosshair'],
   place: [16, 16, st('M16 5 L16 12 M16 20 L16 27 M5 16 L12 16 M20 16 L27 16', CYAN, 1.8) + dot(CYAN, 1.3), 'crosshair'],
   ping: [16, 16, ring(10.5, CYAN, 2) + st('M16 9.5 L16 17', CREAM, 2.4) + `<circle cx="16" cy="21.6" r="1.8" fill="${CREAM}" stroke="${INK}"/>`, 'crosshair'],

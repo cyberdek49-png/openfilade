@@ -6,7 +6,7 @@ import { lighter } from './pace.js';
 import { Post } from './post.js';
 
 export const LAYER_SHADOW = 1;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), DARK = new THREE.Vector3(1e-5, 1e-5, 1e-5); // never 0: the effects divide by the light of the sun
 
 // Relief depth (m) used for normal mapping, per material; and how well snow sticks to it.
 // Grain for the view from close by, laid over a layer where its texels get wider than a pixel: [layer, strength]
@@ -28,6 +28,7 @@ export class Gfx {
   constructor(canvas, { quality = 'high', preserve = false, pixelRatio = Math.min(2, globalThis.devicePixelRatio || 1) } = {}) {
     this.canvas = canvas; this.q = { ...QUALITY[quality] }; this.quality = quality;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: preserve, powerPreference: 'high-performance', depth: false, stencil: false });
+    canvas.addEventListener?.('webglcontextrestored', () => { this.loaded = false; this.loading = this.sheets = null; }); /* a card that was lost comes back empty, and the big pictures do not stay in the memory of the computer (textures.js): whoever needs them next fetches them again */
     r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false;
     this.pixelRatio = pixelRatio; this.scene = new THREE.Scene(); this.fxScene = new THREE.Scene(); this.uiScene = new THREE.Scene();
     for (const s of [this.scene, this.fxScene, this.uiScene]) s.matrixWorldAutoUpdate = true;
@@ -41,9 +42,9 @@ export class Gfx {
     const u = (v) => ({ value: v });
     this.U = {
       uSunDir: u(new THREE.Vector3(0.5, 0.7, -0.4).normalize()), uSunCol: u(new THREE.Vector3(3, 2.8, 2.4)), uSkyCol: u(new THREE.Vector3(.6, .75, 1)), uGndCol: u(new THREE.Vector3(.35, .32, .26)),
-      uViewDir: u(new THREE.Vector3(0, 1, 0)), uCamPos: u(new THREE.Vector3()), uDust: u(new THREE.Vector3(.28, .22, .14)), uSnowCol: u(new THREE.Vector3(.78, .81, .87)), uPersp: u(0), uTime: u(0), uSnow: u(0), uWet: u(0), uCloud: u(0.35), uExposure: u(1),
+      uViewDir: u(new THREE.Vector3(0, 1, 0)), uHeat: u(0), uCamPos: u(new THREE.Vector3()), uDust: u(new THREE.Vector3(.28, .22, .14)), uSnowCol: u(new THREE.Vector3(.78, .81, .87)), uPersp: u(0), uTime: u(0), uSnow: u(0), uWet: u(0), uCloud: u(0.35), uExposure: u(1),
       uMap: u(new THREE.Vector4(100, 100, .01, .01)), uShadowM: u(new THREE.Matrix4()), uShadowP: u(new THREE.Vector4(1 / 2048, .0005, .05, 1)), uShadow: u(null), uNoise: u(null), uWind: u(new THREE.Vector2(.88, -.47)),
-      uSolid: u(null), uGround: u(null), uFoliage: u(null), uLay: u(lay), uRg: u(new Float32Array(32).fill(1)), uLit: u(0), uPxM: u(20), uTeams: u(TEAM.map(c => new THREE.Vector3(...c))),
+      uSolid: u(null), uGround: u(null), uLay: u(lay), uRg: u(new Float32Array(32).fill(1)), uLit: u(0), uPxM: u(20), uTeams: u(TEAM.map(c => new THREE.Vector3(...c))),
       // written by render/fx: short-lived lights of explosions and fires (position, 1/radius^2; colour), and the shadow that smoke casts
       uFxN: u(0), uFxP: u(Array.from({ length: 8 }, () => new THREE.Vector4())), uFxC: u(Array.from({ length: 8 }, () => new THREE.Vector3())), uSmokeSh: u(null),
     };
@@ -82,28 +83,36 @@ export class Gfx {
   }
   // Machines that cannot keep up get a lighter picture while they play (pace.js decides): n = 0 everything that is set .. TOP. Changes nothing that would need new materials, so there is no hitch
   ease(n) { if (n === (this.eased || 0)) return; this.eased = n; this.take(lighter(this.full || this.q, n), this.q); }
+  // Soft shadows and the smooth edges of nets are written into the shaders themselves: after configure() said true everything that is there gets them anew. more: materials that stand in no scene yet. Plants do it themselves (foliage.js)
+  remake(more = []) {
+    const { soft, msaa } = this.q, L = new Set(more); for (const s of [this.scene, this.fxScene, this.uiScene]) s.traverse(o => { for (const m of [o.material].flat()) L.add(m); });
+    for (const m of L) if (m?.lit) { const d = m.defines; if (soft) d.SOFT_SHADOW = 1; else delete d.SOFT_SHADOW; if (d.CUT) { if (msaa) d.A2C = 1; else delete d.A2C; m.alphaToCoverage = msaa > 0; } m.needsUpdate = true; }
+  }
   take(q, o) { this.q = q; this.still = null; if (q.shadow !== o.shadow) this.initShadow(); if (q.msaa !== o.msaa) this.post.rebuild(); this.resize(this.w, this.h); return q.msaa > 0 !== o.msaa > 0 || q.soft !== o.soft; }
 
   // --- materials ---------------------------------------------------------------------------------------------------
   // Solid model material. inst: instanced with iP/iQ/iT; pivot: moving wheels/rotors; skin: animated soldiers; cut: alpha-tested nets.
   solid({ inst = false, pivot = false, skin = null, cut = false, dirt = 0.0, snow = 1, double = false, paint = M.camo_west } = {}) {
-    const defines = { GLASS_LIT: M.glass_lit.toFixed(1), PLASTIC: M.plastic.toFixed(1), GRAIN: Array.from({ length: 80 }, (_, i) => { const d = GRAIN[SOLID[i]?.[0]]; return `vec3(${(d ? M[d[0]] : 0).toFixed(1)},${(d ? d[1] : 0).toFixed(2)},${(d ? d[0] === SOLID[i][0] ? 3.7 : SOLID[i][1] / SOLID[M[d[0]]][1] : 1).toFixed(3)})`; }).join() }; if (inst) defines.INST = 1; if (pivot) defines.PIVOT = 1; if (skin) defines.SKIN = 1; if (cut) { defines.CUT = 1; if (this.q.msaa) defines.A2C = 1; } if (this.q.soft) defines.SOFT_SHADOW = 1;
+    const defines = { GLASS_LIT: M.glass_lit.toFixed(1), GLASS: M.glass.toFixed(1), TRACK: M.track.toFixed(1), RUBBER: M.rubber.toFixed(1), PLASTIC: M.plastic.toFixed(1), GRAIN: Array.from({ length: 80 }, (_, i) => { const d = GRAIN[SOLID[i]?.[0]]; return `vec3(${(d ? M[d[0]] : 0).toFixed(1)},${(d ? d[1] : 0).toFixed(2)},${(d ? d[0] === SOLID[i][0] ? 3.7 : SOLID[i][1] / SOLID[M[d[0]]][1] : 1).toFixed(3)})`; }).join() }; if (inst) defines.INST = 1; if (pivot) defines.PIVOT = 1; if (skin) defines.SKIN = 1; if (cut) { defines.CUT = 1; if (this.q.msaa) defines.A2C = 1; } if (this.q.soft) defines.SOFT_SHADOW = 1;
     const uniforms = { ...this.U, uObjP: { value: new THREE.Vector4(paint, 0, 0, snow) }, uObjDirt: { value: dirt }, uTeam: { value: new THREE.Vector3(...TEAM[4]) } }; if (skin) uniforms.uAnim = { value: skin };
     const vert = COMMON + SOLID_VERT + 'void main(){ solidVertex(); }';
     const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, defines, uniforms, vertexShader: vert, fragmentShader: COMMON + 'uniform float uObjDirt, uLit;\n' + LIGHT + SOLID_FRAG, side: double || cut ? THREE.DoubleSide : THREE.FrontSide });
-    if (cut && this.q.msaa) m.alphaToCoverage = true;
+    m.lit = 1; if (cut && this.q.msaa) m.alphaToCoverage = true;
     m.depth = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, defines, uniforms, vertexShader: vert, fragmentShader: COMMON + SOLID_DEPTH_FRAG, side: double || cut ? THREE.DoubleSide : THREE.FrontSide });
-    return m;
+    return this.keep(m);
   }
   // Any other lit surface: own vertex/fragment code with the shared helpers in scope.
   custom({ vertex, fragment, depthFragment = null, defines = {}, uniforms = {}, side = THREE.FrontSide, transparent = false, depthWrite = true, blending, premultipliedAlpha = false, polygonOffset = 0, light = true, a2c = false }) {
     const d = { ...defines }; if (this.q.soft) d.SOFT_SHADOW = 1; const un = { ...this.U, ...uniforms };
     const o = { glslVersion: THREE.GLSL3, defines: d, uniforms: un, side, transparent, depthWrite, premultipliedAlpha }; if (blending !== undefined) o.blending = blending;
     if (polygonOffset) { o.polygonOffset = true; o.polygonOffsetFactor = polygonOffset; o.polygonOffsetUnits = polygonOffset; }
-    const m = new THREE.ShaderMaterial({ ...o, vertexShader: COMMON + vertex, fragmentShader: COMMON + (light ? LIGHT : '') + fragment }); if (a2c && this.q.msaa) m.alphaToCoverage = true;
+    const m = new THREE.ShaderMaterial({ ...o, vertexShader: COMMON + vertex, fragmentShader: COMMON + (light ? LIGHT : '') + fragment }); if (light) m.lit = 1; if (a2c && this.q.msaa) m.alphaToCoverage = true;
     if (depthFragment) m.depth = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, defines: d, uniforms: un, side, vertexShader: COMMON + vertex, fragmentShader: COMMON + depthFragment });
-    return m;
+    return this.keep(m);
   }
+  // three.js never lets go of a material that was not disposed, nor of anything its pictures and numbers lead to, in the end the whole battle. So each one is written down here, and what nobody gave back goes with sweep() when the battle is over. Who makes a material himself hands it to keep()
+  keep(m) { const L = this.mats ||= new Set(); L.add(m); m.addEventListener('dispose', () => L.delete(m)); return m; }
+  sweep(more = []) { for (const m of [...this.mats || [], ...more]) { m.depth?.dispose(); m.dispose(); } this.renderer.renderLists.dispose(); /* the things of the last picture */ }
   // Mesh that casts shadows (its material must have .depth).
   cast(mesh) { mesh.layers.enable(LAYER_SHADOW); this.casters.add(mesh); return mesh; }
   uncast(mesh) { this.casters.delete(mesh); }
@@ -136,6 +145,11 @@ export class Gfx {
     this.U.uViewDir.value.copy(dir); this.U.uCamPos.value.copy(c.position); this.U.uPersp.value = 0; this.U.uPxM.value = this.h * this.pixelRatio / v.span;
   }
   get activeCamera() { return this.fpv || this.camera; }
+  // Fire, smoke and dust, drawn over everything else. In the thermal picture no light falls on them: warm is what burns by itself, not a thin rim of dust in the evening sun (shaders.js warmFx)
+  effects(cam) {
+    const U = this.U, L = [U.uSunCol, U.uSkyCol, U.uGndCol], was = L.map(u => u.value), n = U.uFxN.value; if (U.uHeat.value > .5) { for (const u of L) u.value = DARK; U.uFxN.value = 0; }
+    try { this.renderer.render(this.fxScene, cam); } finally { L.forEach((u, i) => u.value = was[i]); U.uFxN.value = n; }
+  }
   // Screen pixel -> point on the horizontal plane at height y.
   pick(sx, sy, y = 0) {
     const c = this.camera, nx = sx / this.w * 2 - 1, ny = 1 - sy / this.h * 2, o = new THREE.Vector3(nx, ny, -1).unproject(c), d = this.viewDir; const t = (o.y - y) / d.y; return { x: o.x - d.x * t, z: o.z - d.z * t };
@@ -161,11 +175,11 @@ export class Gfx {
     return [(x0 + x1) / 2, (y0 + y1) / 2, fit(0, x1 - x0), fit(1, y1 - y0)];
   }
   renderShadow() {
-    const v = this.fpv ? { x: this.fpv.position.x, y: 0, z: this.fpv.position.z, span: 260 } : this.view, asp = this.w / this.h, L = this.U.uSunDir.value, s = this.sunCam, p = (this.view.pitch) * Math.PI / 180;
+    const B = this.fpv && this.fpvBox, v = this.fpv ? { x: B ? B.x : this.fpv.position.x, y: 0, z: B ? B.z : this.fpv.position.z, span: 260 } : this.view, asp = this.w / this.h, L = this.U.uSunDir.value, s = this.sunCam, p = (this.view.pitch) * Math.PI / 180;
     // ground footprint of the screen, seen from the sun
-    const hw = v.span * asp / 2, hh = v.span / 2 / Math.sin(p), tall = 34; let ext = this.fpv ? 160 : Math.hypot(hw, hh) + tall / Math.tan(Math.max(.25, Math.asin(L.y))) * .5 + 4;
+    const hw = v.span * asp / 2, hh = v.span / 2 / Math.sin(p), tall = 34; let ext = this.fpv ? B ? B.ext : 160 /* fpvBox: a camera high up needs its shadows where it looks (dronecam.js) */ : Math.hypot(hw, hh) + tall / Math.tan(Math.max(.25, Math.asin(L.y))) * .5 + 4;
     ext = Math.pow(1.06, Math.ceil(Math.log(ext) / Math.log(1.06)));
-    const look = new THREE.Vector3(v.x, v.y, v.z), zAx = L.clone(), xAx = new THREE.Vector3(0, 1, 0).cross(zAx).normalize(), yAx = zAx.clone().cross(xAx), [mx, my, ex, ey] = this.fpv || !this.landAt ? [look.dot(xAx), look.dot(yAx), ext, ext] : this.shadowBox(v, hw, hh, xAx, yAx), tx = 2 * ex / this.shadowN, ty = 2 * ey / this.shadowN, tm = Math.max(tx, ty);
+    const look = new THREE.Vector3(v.x, v.y, v.z), zAx = L.clone(), xAx = new THREE.Vector3(0, 1, 0).cross(zAx).normalize(), yAx = zAx.clone().cross(xAx), [mx, my, ex, ey] = this.fpv?.lit ? this.fpv.lit(xAx, yAx) /* scopecam.js: the ground in the lens */ : this.fpv || !this.landAt ? [look.dot(xAx), look.dot(yAx), ext, ext] : this.shadowBox(v, hw, hh, xAx, yAx), tx = 2 * ex / this.shadowN, ty = 2 * ey / this.shadowN, tm = Math.max(tx, ty);
     s.left = -ex; s.right = ex; s.bottom = -ey; s.top = ey; s.near = 1; s.far = 2000;
     const a = Math.round(mx / tx) * tx, b = Math.round(my / ty) * ty, c = look.dot(zAx);
     look.set(0, 0, 0).addScaledVector(xAx, a).addScaledVector(yAx, b).addScaledVector(zAx, c);

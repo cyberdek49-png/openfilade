@@ -113,6 +113,9 @@ const LIGHT = {
   grenade() { const m = start(B.prop); m.mat(M.metal_paint, '#575c40'); m.sphere(0, 0, 0, 1, { seg: 6, rings: 4, sx: .034, sy: .042, sz: .034 }); m.mat(M.metal_bare, '#8f8b7c'); box(m, -.012, .014, .035, .062, .02); return m; },
   handset() { const m = start(B.prop); m.mat(M.plastic, '#34352f'); box(m, -.022, .022, -.09, .09, .045); m.cyl([0, .09, .01], [0, .27, .01], .008, .006, { seg: 4 }); return m; },
   bandage() { const m = start(B.prop); m.mat(M.cloth_snow, '#f0ece2'); m.cyl([0, 0, -.045], [0, 0, .045], .036, .036, { seg: 7 }); return m; },
+  round() { // 105 mm cartridge of the howitzer, nose up, origin in the middle
+    const m = start(B.prop); m.mat(M.metal_bare, '#b98f45'); m.lathe(0, 0, [[0, -.36], [.06, -.36], [.06, -.345], [.053, -.335], [.053, 0]], { seg: 10 }); m.mat(M.metal_paint, '#565c3e'); m.lathe(0, 0, [[.0525, 0], [.0525, .14], [.042, .24], [.02, .32]], { seg: 10 }); m.mat(M.metal_bare, '#8d8a7e'); m.lathe(0, 0, [[.02, .32], [.008, .36], [0, .362]], { seg: 8 }); return m;
+  },
   shell() { // mortar bomb held by both hands, nose up
     const m = start(B.prop); m.mat(M.metal_paint, '#5b6142'); m.lathe(0, 0, [[-.2, .012], [-.12, .014], [-.06, .036], [.03, .041], [.12, .026], [.16, .01]].map(p => [p[1], p[0]]), { seg: 7 }); m.mat(M.metal_bare, '#8d8a7e'); for (const a of [0, 90]) { m.save(); m.rotY(a); box(m, -.038, .038, -.2, -.15, .006); m.restore(); } return m;
   },
@@ -301,7 +304,7 @@ Object.assign(WINFO, {
   rifle_west_v: { muzzle: [.75, .088, 0], laser: [.411, .14, .014], light: [.456, .082, -.044] }, rifle_east_v: { muzzle: [.84, .085, 0], laser: [.387, .147, .014], light: [.441, .074, -.043] }, rifle_rebel_v: { muzzle: [.665, .085, 0], laser: [.372, .138, .014], light: [.446, .072, -.043] },
   mg_west_v: { muzzle: [.955, .1, 0], laser: [.502, .135, .014], light: [.541, .1, -.05] }, mg_east_v: { muzzle: [.885, .094, 0], laser: [.442, .129, .014], light: [.481, .094, -.046] },
 });
-for (const k of ['rope', 'rope_pile', 'smoke', 'flash', 'charge', 'mine', 'wrench', 'cord', 'beam', 'case', 'case_steel', ...Object.keys(HATS)]) WINFO[k] = { bone: 'prop' };
+for (const k of ['round', 'rope', 'rope_pile', 'smoke', 'flash', 'charge', 'mine', 'wrench', 'cord', 'beam', 'case', 'case_steel', ...Object.keys(HATS)]) WINFO[k] = { bone: 'prop' };
 // How things come to rest on the ground: [roll, pitch] in degrees and the height of their origin. Hats lie on the rim, on the crown or on the side; weapons on one side or the other.
 export const REST_ON = { hat: [[0, 0, .012], [180, 6, .176], [104, 12, .118], [-104, -8, .118]], gun: [[90, 0, .03], [-90, 0, .034]], mg: [[78, 0, .06], [-80, 0, .06]], flat: [[0, 0, 0]] };
 export const restOf = n => /^(helmet|cap)/.test(n) ? REST_ON.hat : /^mg_/.test(n) ? REST_ON.mg : WINFO[n]?.bone === 'wpn' && !WINFO[n].stat ? REST_ON.gun : REST_ON.flat;

@@ -23,6 +23,12 @@ export function comers(w, team) {
   const M = new Map(), put = (id, d, v) => { const o = M.get(id); if (!o || d < o.d) M.set(id, { d, v }); }; let dig = 0, free = 0; for (const v of w.veh) { if (!v.def.dig || v.team !== team || v.dead || v.empty || v.hold && !v.job && !v.order /* AUTO-BUILD is off: it waits for a click and does not come by itself */) continue; dig++; if (v.job) put(v.job.id, Math.hypot(v.job.sx - v.x, v.job.sy - v.y) || 0, 1); else if (!v.order) free++; }
   for (const q of w.squads) { const id = q.gone || q.team !== team ? 0 : q.work?.id || q.order?.t === 'work' && q.order.j; if (!id) continue; const s = w.byId.get(id); if (s?.isStr) { put(id, Math.max(0, s.dist(q.x, q.y)), 0); continue; } const p = w.trench?.plans.find(p => p.id === id); if (p) { let d = 1e9; for (const c of p.pcs) if (!c.s) d = Math.min(d, Math.hypot(c.x - q.x, c.y - q.y)); if (d < 1e9) put(id, d, 0); } } return { M, dig, free };
 }
+// Why men do not fire at what they were told to attack: 'armour' nothing they carry hurts it, 'ammo' the launchers are empty, 'min' nearer than the missile can be steered, 'range', 'line' nobody sees it, 'load'. '' = they fire, or are still on their way. Only reads
+export function balks(w, q) {
+  const o = q.order, E = o?.id && (o.t === 'attack' || o.t === 'assault') ? w.byId.get(o.id) : null; if (!E || !E.isVeh || E.dead || E.gone) return ''; const M = q.men.filter(s => !s.state && s.mode < 2); if (!M.length) return ''; const D = s => Math.hypot(E.x - s.x, E.y - s.y), can = (s, d) => w.inf.pickFor(s, E, d) >= 0, tube = s => s.w.some(a => a.W.kind === 'rocket' || a.W.kind === 'missile');
+  if (!M.some(s => can(s, 20) || can(s, 60) || can(s, 100))) return M.some(s => s.w.some(a => (a.W.kind === 'rocket' || a.W.kind === 'missile') && a.mag + a.ammo <= 0)) ? 'ammo' : 'armour'; if (q.moving) return ''; const L = M.filter(s => can(s, D(s))); if (!L.length) return M.some(s => D(s) < 60 && can(s, 60) && !can(s, D(s))) ? 'min' : 'range';
+  if (!L.some(s => w.inf.los(s, E) > .12)) return 'line'; const R = L.filter(tube); return R.length && R.every(s => s.rl > 0) ? 'load' : '';
+}
 export const strSize = s => s.def?.size || [4, 4];
 export const strH = (s, map) => s.z ?? map.hAt(s.x, s.y);
 export function strHull(cam, s, map, grow = 0) { const [l, w] = strSize(s), b = s.built ?? 1; return boxHull(cam, s.x, s.y, strH(s, map), s.dir || 0, l / 2 + grow, w / 2 + grow, Math.max(.3, (STR_H[s.kind] ?? 1.2) * (.25 + .75 * b)) + grow); }

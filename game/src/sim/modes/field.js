@@ -25,9 +25,9 @@ export const areaAt = (w, x, y, k, R = 8) => { const c = w.nav.nearest(x, y, k, 
 export function stand(w, x, y, k, like = 0, R = 30) { const c = w.nav.nearest(clamp(x, 3, w.map.size - 3), clamp(y, 3, w.map.size - 3), k, like, R); return c < 0 ? null : w.nav.pt(c, k); }
 
 // --- ways --------------------------------------------------------------------------------------------------------------
-// ask() puts a question to the path finder; answer(w, q) gives the corners [[x, y], ...] once they are there, null if there is no way, undefined while it is still thinking. The question object is plain data and lies in the state of the mode.
+// ask() puts a question to the path finder; it comes back through World.step -> Rules.answer: q.pts = the corners [[x, y], ...], null if there is no way, undefined while it is still thinking. The question object is plain data and lies in the state of the mode.
 export function ask(w, k, x0, y0, x1, y1) { const q = { isWay: 1, state: 1, id: w.nextId++, k, x: x0, y: y0, gx: x1, gy: y1, pts: undefined }; w.nav.request(q, k, [[x0, y0]], x1, y1); return q; }
-export function listen(w) { for (const r of w.nav.done) if (r.owner.isWay) { const p = r.paths[0], q = r.owner; if (!p) { q.pts = null; continue; } q.pts = [[q.x, q.y]]; for (let i = 0; i < p.length; i += 2) q.pts.push([p[i], p[i + 1]]); } }
+export function answer(q, p) { if (!p) { q.pts = null; return; } q.pts = [[q.x, q.y]]; for (let i = 0; i < p.length; i += 2) q.pts.push([p[i], p[i + 1]]); }
 export const length = P => { let l = 0; for (let i = 1; i < P.length; i++) l += len(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return l; };
 // The same line with a corner every `step` metres
 export function even(P, step) { if (P.length < 2) return P.slice(); const L = length(P), n = Math.max(1, Math.round(L / step)), out = [P[0].slice()]; let i = 1, d = 0, x = P[0][0], y = P[0][1]; for (let k = 1; k < n; k++) { const want = L * k / n; while (i < P.length) { const s = len(P[i][0] - x, P[i][1] - y); if (d + s >= want) { const u = s ? (want - d) / s : 0; x += (P[i][0] - x) * u; y += (P[i][1] - y) * u; d = want; out.push([x, y]); break; } d += s; x = P[i][0]; y = P[i][1]; i++; } } out.push(P[P.length - 1].slice()); return out; }

@@ -67,7 +67,7 @@ function boots(m, d, { tint = '#4b3d2f', sole = '#2a2723', shaft = true, low = f
     const g = SD[s], z = .105 * g, f = (x, y, ry, rz, dz = 0) => Model.ring(x, y, z + dz * g, ry, rz, n, 2.6).map(p => [p[0], Math.max(.012, p[1]), p[2]]);
     m.mat(M.gear, tint).loft([f(-.098, .05, .036, .03), f(-.06, .06, .057, .043), f(.045, .052, .05, .048, .003), f(.13, .04, .035, .052, .01), f(.21, .03, .02, .034, .009)].filter((_, i) => d || i % 2 === 0));
     if (shaft) m.loft([ringY(-.02, low ? .1 : .19, z, .054, .05, n), ringY(-.018, .06, z, .058, .046, n)], { capA: false, capB: false });
-    if (d) { m.mat(M.rubber, sole); chip(m, -.104, .205, 0, .02, z + .006 * g, .088, { skip: ['bottom'] }); }
+    if (d) { m.mat(M.rubber, sole); chip(m, -.104, .205, 0, .02, z + .006 * g, .088); }
   });
 }
 // Trunk: rings [y, centre x, half depth, half width, squareness]
@@ -296,7 +296,7 @@ function bootsN(m, { tint = '#4b3d2f', sole = '#2a2723', shaft = true, lace = 1.
     surf(m, U.map(q => Model.ring(q[0], q[1], z + q[4] * g, q[2], q[3], n, 2.5).map(p => [p[0], Math.max(.018, p[1]), p[2]])), { capA: true, capB: true, tone: (p, i) => i > 5 ? .86 : p[1] < .03 ? .8 : 1 });
     if (shaft) { const R = [[.07, -.018, .059, .047, .95], [.195, -.021, .058, .053, 1.02]]; surf(m, R.map(q => ringY(q[1], q[0], z, q[2], q[3], n)), { tone: (p, i) => R[i][4] }); }
     m.mat(M.rubber, sole); const rim = (k, y) => { const a = O.map(q => [q[0] + (q[0] > 0 ? -1 : 1) * (1 - k) * .1, y, z + (q[1] * k + .007 * sm(-.05, .1, q[0])) * g]), b = O.map(q => [q[0] + (q[0] > 0 ? -1 : 1) * (1 - k) * .1, y, z + (-q[1] * k + .007 * sm(-.05, .1, q[0])) * g]).reverse(); return g > 0 ? [...a, ...b] : [...b.slice().reverse(), ...a.slice().reverse()]; };
-    surf(m, [rim(1, 0), rim(1.02, .022), rim(.72, .034)], { tone: (p, i) => i === 1 ? 1.15 : .9 });
+    surf(m, [rim(1, HI ? .006 : 0), rim(1.02, .022), rim(.72, .034)], { capA: true, tone: (p, i) => i === 1 ? 1.15 : .9 }); // closed below: men who run or lie show it
     if (HI) {
       const T = Array.isArray(tint) ? tint : hexRgb(tint), top = (q, e, a0 = 24, a1 = 156, k = 9) => Array.from({ length: k }, (_, i) => { const a = (a0 + (a1 - a0) * i / (k - 1)) * Math.PI / 180, c = Math.cos(a), h = Math.sin(a), f = pw(c, h, 2.5); return [q[0], Math.max(.03, q[1] + h * f * (q[2] + e)), z + q[4] * g + c * f * (q[3] + e)]; });
       m.mat(M.gear, T.map(x => x * .72)); m.tube(top([.128, .043, .028, .0515, .008], .0006, 4, 176), .0024, { seg: 4, caps: false }); m.tube(top([-.045, .066, .051, .0455, 0], .001, 4, 176), .0018, { seg: 4, caps: false }); // seams of the toe cap and the heel
@@ -304,7 +304,8 @@ function bootsN(m, { tint = '#4b3d2f', sole = '#2a2723', shaft = true, lace = 1.
       m.mat(M.metal_bare, '#77715f'); for (let i = 0; i < L.length; i++) for (const k of [-1, 1]) m.sphere(L[i][0] - .001, L[i][1] + .0005, z + .004 * g + k * E(i), .0036, { seg: 5, rings: 4 });
       if (lace) { m.mat(M.gear, T.map(x => Math.min(1.6, x * lace * 1.15))); for (let i = 0; i < L.length - 1; i++) for (const k of [-1, 1]) { const a = L[i], b = L[i + 1], e = .0052 + (k > 0 ? .0016 : 0); m.tube([[a[0] + .001, a[1] + .002, z + .004 * g + k * E(i)], [(a[0] + b[0]) / 2 + e, (a[1] + b[1]) / 2 + e * .8, z + .004 * g], [b[0] + .001, b[1] + .002, z + .004 * g - k * E(i + 1)]], .0021, { seg: 4, caps: false }); } const q = L[L.length - 1], c = [q[0] + .007, q[1] + .002, z + .004 * g]; m.sphere(...c, .0052, { seg: 5, rings: 4 }); for (const k of [-1, 1]) { m.tube([c, [c[0] + .008, c[1] + .009, c[2] + k * .013], [c[0] + .007, c[1] - .004, c[2] + k * .025], [c[0] + .004, c[1] - .003, c[2] + k * .01], c], .0019, { seg: 4, caps: false }); m.tube([c, [c[0] + .006, c[1] - .012, c[2] + k * .008], [c[0] + .009, c[1] - .026, c[2] + k * .013]], .0019, { seg: 4 }); } } // laces with a bow
       if (shaft) { m.mat(M.gear, T.map(x => x * .9)); m.tube(ringY(-.021, .194, z, .054, .049, 14).concat([ringY(-.021, .194, z, .054, .049, 14)[0]]), .0075, { seg: 6, caps: false }); } // padded top
-      m.mat(M.rubber, sole); for (const k of [1, -1]) for (const [x, w] of [[-.088, .042], [-.062, .0455], [.022, .0485], [.05, .052], [.078, .0555], [.106, .0565], [.134, .055], [.16, .0515]]) m.hexa(x - .0085, x + .0085, x - .007, x + .007, 0, .017, z + (k * w + .007 * sm(-.05, .1, x)) * g, .011, .008, { bevel: 0, skip: ['bottom'] });
+      m.mat(M.rubber, sole); for (const k of [1, -1]) for (const [x, w] of [[-.088, .042], [-.062, .0455], [.022, .0485], [.05, .052], [.078, .0555], [.106, .0565], [.134, .055], [.16, .0515]]) m.hexa(x - .0085, x + .0085, x - .007, x + .007, 0, .017, z + (k * w + .007 * sm(-.05, .1, x)) * g, .011, .008, { bevel: 0, skip: ['top'] });
+      for (const [x, w] of [[-.077, .05], [-.05, .054], [.036, .062], [.064, .068], [.092, .072], [.12, .072], [.147, .066]]) m.hexa(x - .0065, x + .0065, x - .005, x + .005, .001, .008, z + .007 * sm(-.05, .1, x) * g, w, w - .006, { bevel: 0, skip: ['top'] }); // tread
     } else if (lace) { m.mat(M.gear, tint).tint(m.st.tint.map(x => Math.min(1.6, x * lace))); const L = [[.088, .098, .017], [.068, .117, .018], [.05, .138, .019], [.042, .16, .02], [.041, .182, .02]]; for (const [x, y, w] of shaft ? L : L.slice(0, 2)) { const nn = un([.7, .5, 0]); m.quadN([[x - .003, y - .004, z - w], [x - .008, y + .005, z - w], [x - .008, y + .005, z + w], [x - .003, y - .004, z + w]], [nn, nn, nn, nn]); } }
   });
 }

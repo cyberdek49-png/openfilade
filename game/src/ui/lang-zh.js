@@ -93,6 +93,8 @@ shared|这名玩家允许队友指挥他的单位。人人都能下令，以最�
 26|叛军的步枪散布大，偶尔还会卡壳。叛军在三十米内取胜，而不是九十米。
 27|弹药车为周围所有小队和火炮补充弹药。把它停在房子后面：被击中就会爆炸。
 28|己方炮弹也会炸死自己人，除非你关掉了这一项。落点要多看两眼。
+30|选中狙击手，亲自透过他的瞄准镜射击。按住 Shift，十字线就稳住。
+31|你也能只操控一名士兵：选中小队，点“操控士兵”，用 W A S D 移动。
 29|工兵能修车，也能在没有门的墙上炸出一条路。
 #sup
 rate|每分钟，所有路线合计
@@ -225,6 +227,9 @@ les.armour.rear|点击反坦克组，\u200b右键点击坦克背后的圆圈，\
 les.armour.flag|现在来一场真正的战斗：夺下他的旗帜。\u200b拖框选中两支小队，\u200b按 [attack]（攻击前进），\u200b再点击旗帜的圆圈
 les.armour.keep|留在圆圈里守住旗帜：{n} / {of} 秒。敌人会从红色箭头处反扑
 les.armour.done|绝不要正面硬拼坦克。旗帜决定胜负
+front.theirhq.few|夺取敌方总部还需 {n} 人
+front.theirhq.held|敌方总部剩余守军：{n}
+front.ourhq.near|我方总部附近的敌人：{n}
 #front
 open|无人占领旗帜
 even|势均力敌，旗帜 {a} : {b}
@@ -443,6 +448,7 @@ autobuild|自动建造
 gMove|移动
 gFire|开火
 gHabits|习惯
+gHand|亲自操控
 unfold|更多
 fold|收起
 unfoldTip|他们会自己做什么，以及如何拆分和遣散。保持你离开时的开合状态。
@@ -513,6 +519,12 @@ bridgelayer|在水上架桥
 utility|拖炮、干扰无人机
 #ord
 keepit|保留 {n}%
+scope|瞄准镜
+sight|炮手瞄具
+man|操控士兵
+scope.tip|透过他的瞄准镜亲自射击。滚轮变倍，Shift 屏息，Esc 返回。其他人继续作战。
+sight.tip|透过炮手的瞄具亲自瞄准。点击开火，滚轮变倍，Esc 返回。
+man.tip|由你操控这一名士兵：W A S D 移动，鼠标瞄准，点击开火。Esc 交还。
 auto|自动
 crouch|蹲姿
 prone|卧姿
@@ -541,6 +553,7 @@ scrap|退还
 direct|手动瞄准
 shell|炮击
 vsmoke|放烟幕
+leaf|砍枝伪装
 flares|热诱弹
 unload|下车
 trench|挖战壕
@@ -582,6 +595,7 @@ merge.tip|把所有选中的小队合并为一支，最多十四人。
 disband.tip|让他们回家。每个人都重新成为待训兵员。按两次。
 direct.tip|由你瞄准：炮口跟随鼠标，点击开火。
 vsmoke.tip|在车体前方放出烟墙，争取脱身时间。
+leaf.tip|砍下树枝绑在车上：需要十二秒，40 米内要有树或灌木。停着不动时，敌人要靠近得多才能发现它，直到它开火。
 flares.tip|用高温诱饵引开飞来的导弹。
 unload.tip|所有人从安全的一侧下车。
 trench.tip|在地面画线，它就沿线开挖。
@@ -592,6 +606,7 @@ ambush.tip|停火并压低身子，等敌人靠近。
 share.tip|队友也可以指挥。
 #do
 move|移动中
+bound|交替掩护前进
 man|前往岗位
 garrison|进驻中
 tunnel|进入地道
@@ -620,6 +635,7 @@ engine|发动机损坏
 track|履带断裂
 rearm|取弹药
 fix|修理中
+leaf|正在砍树枝
 fight|交战中
 build|建造中
 home|就绪
@@ -732,6 +748,18 @@ grenade|没有手雷了
 rocket|没有火箭弹了
 fire|没有炮弹了
 drone|没有可用的无人机
+#form
+now|队形：{name}
+auto|自动
+column|纵队
+staggered|交错
+wedge|楔形
+line|横队
+auto.tip|他们按前方地形自己选：公路、树林和巷子里走纵队，开阔地走楔形，敌人近了就排成横队。
+column.tip|一个跟着一个。什么缺口都能过，但先碰上敌人的只有前面几个人。
+staggered.tip|路两边各一列，前后错开。公路上走得快，两侧都有人盯着。
+wedge.tip|尖兵在前，两翼在后。适合开阔地：前方和两侧都能开火。
+line.tip|所有人并排，每支枪都朝前。适合接敌前的最后几十米。
 #drill
 direct|正面
 auto|自动
@@ -878,6 +906,7 @@ baseHit|{name}遭到攻击
 baseHit1|正遭炮击
 baseHit2|严重受损
 baseLost|{name}被摧毁
+hqLost2|可以再建一座：卡片在“基地”页
 foeBase|敌方基地已摧毁
 cap|{name}正被占领
 cap2|敌人在里面
@@ -938,12 +967,14 @@ attack|攻击这里
 defend|守住这里
 danger|危险
 help|需要支援
+ok|正在赶去
+no|目前人手不足
 #net
 lost|你从一场战斗中掉线了
 wait|等待 {name}
 none.s|此版本无法连接其他电脑。
 none.t|和朋友一起玩需要你自己的一份拷贝
-none|多人游戏需要自己架设的 OpenFilade 版本，因为这个网页不允许连接其他电脑。
+none|这个浏览器不让此页面连接其他电脑。自己架设服务器则到处可用。
 how.1|下载 OpenFilade 的源代码，在终端里打开它的文件夹。
 how.2|运行 <code>npm install</code>，然后运行 <code>npm run relay</code>。
 how.3|打开它显示的地址，并把同一地址发给朋友。打开它的人都会在这个页面相遇。
@@ -982,6 +1013,30 @@ sys.kick|{name} 被请出
 sys.host|{name} 现在是房主
 sys.rules|{name} 更改了规则
 down|连接中断，正在重试
+who.server|已连接。打开 {where} 的人都能加入。
+who.room|已连接。能打开此页面并已登录的人都能加入。
+here.n|现在还有 {n} 人在这里。
+here.1|现在还有一人在这里。
+here.0|这里还没有别人。
+state.shut|未登录，或未获准进入
+room.t|别人在这里看不到你
+room|在此页面一起玩，需要登录并拥有此页面的访问权限。请登录后重新加载页面。如果你已经登录，请让页面的所有者把它分享给你。
+joining|正在敲门
+connecting.r|正在查看谁在这里
+why.room|别人在这里看不到你。
+no.host|房主没有响应。也许他刚刚离开。
+who.direct|浏览器直连：收到你邀请的人都能加入。
+wait.lost|正在等待 {name}，连接已断开
+wait.join|正在等待 {name}，马上回来
+wait.slow|正在等待 {name}，他的电脑跟不上
+wait.drift|正在等待 {name}，他正在重新获取战局
+left.gone|这局游戏已经不存在了。
+left.over|这场战斗已经结束了。
+left.drift|你的电脑一再算出与其他人不同的战局。请重新加载页面，并尽量使用和他们相同的浏览器。
+drift.t|从其他人那里重新开始
+drift|你的电脑算出的战局与其他人不同。它会取得其他人的战局，然后从那里继续。
+watch.t|你将观战
+watch|这场战斗已经开始，各方都有人了。你能看到一切，也能聊天，但不能下达命令。
 #wave
 who|来的是谁
 wave|波次
@@ -1003,6 +1058,7 @@ iron|全是装甲
 heavy|重型火箭
 all|所有兵种齐上
 more|此后越来越强
+then|下一波
 #sand
 ai|电脑玩家
 units|放置单位
@@ -1040,6 +1096,7 @@ nades|手雷
 smokes|烟雾弹
 drones|无人机
 vsmoke|烟幕弹
+leaf|树枝伪装
 flares|热诱弹
 c4|炸药
 #stat
@@ -1082,6 +1139,7 @@ aidpost|救护站
 #note
 seats|{m} 人中只有 {n} 人有座位，其余在旁边等候
 noroute|没人能到那里
+cutoff|其中 {n} 人过不去
 poor|补给不足
 men|待训兵员不足
 cap|部队已满
@@ -1137,6 +1195,8 @@ dronebusy|操作员正在操控
 noline|没有清晰射界
 line|没有清晰射界
 nogap|这里没有需要架桥的地方
+noleaf|附近没有树或灌木
+leaffull|已经盖满树枝
 widegap|太宽，桥不够长
 whole|没有损坏
 limit|已达上限
@@ -1145,6 +1205,8 @@ prisoner|俘虏一人
 captured_men|我方有人投降
 talks|俘虏开口了，已标在地图上：
 freed|被俘的弟兄重获自由
+turned|{n} 名俘虏倒戈，现为我方作战
+defected|我方 {n} 名被俘士兵投向敌军
 sinking|正在下沉
 armour|打不穿这种装甲
 range|超出射程
@@ -1221,6 +1283,10 @@ moving|必须先停下
 nogun|没有可瞄准的炮
 #help
 pinned|被压制
+scope|亲自射击
+scope.tx|他看得比你的画面更远。[scope] 让你亲自透过他的瞄准镜观察：滚轮变倍，Shift 稳住十字线，点击开火。
+man|单独一人
+man.tx|[man] 让你成为这个小队里的一名士兵。W A S D 移动，鼠标瞄准，点击开火。Esc 交还。
 pinned.tx|子弹让他们抬不起头：几乎不能射击，也几乎不能移动。右键点击树篱或墙，他们会爬到后面。我方火力或烟雾能让他们喘口气。
 contest|旗帜争夺中
 contest.tx|双方都站在圆圈里，谁也占不了。赶走最后一个敌人，你的颜色才会继续填满。
@@ -1620,6 +1686,8 @@ times.1|一次
 times.2|两次
 times.3|三次
 sd1|进攻方必须炸毁防守方一侧的目标。
+frontDusk|战斗中天色渐暗，夜里所有人的视野缩短三分之一。{n} 分钟后，防守方即守住。
+frontDark|战斗中天色渐暗，夜里所有人的视野缩短三分之一。
 #pre
 standard|标准
 quick|速战
@@ -1910,6 +1978,7 @@ stop|停止
 hold|停火
 stance|下一种姿势
 drill|下一种突击方式
+form|下一种队形
 smoke|烟雾
 grenade|手雷
 rocket|火箭弹
@@ -1951,6 +2020,8 @@ thrift|节省弹药，开或关
 under|地道 / 地面
 startnow|立即开始下一波
 log|无线电记录
+scope|透过瞄准镜或瞄具射击
+man|亲自操控一名士兵
 #when
 today|今天，{t}
 yesterday|昨天，{t}
@@ -2033,6 +2104,10 @@ weather|雪、落叶与沙尘
 weather.h|各个季节在空中飘动的东西。更改在下一场战斗中可见。
 calm|减少动态
 calm.h|菜单背后的画面静止，纸张直接就位，不再闪烁。在此更改之前，遵循系统设置。
+far|高空视角
+far.h|完全拉远后，看到的是战场本身以及各方控制的地面，或是一张带符号的纸质地图。
+far.real|真实战场
+far.paper|纸质地图
 tilt|微缩景观
 tilt.h|让画面上下边缘模糊，像拍摄模型的照片。
 fullscreen|全屏
@@ -2162,6 +2237,7 @@ vs|对
 failed|无法准备这场战斗
 failed.t|没有丢失任何东西。再试一次，或换一张地图：这张图的代码有助于找出错误。
 again|重试
+state|正在从其他人那里获取战局
 #pau
 title|已暂停
 title.net|菜单
@@ -2198,6 +2274,7 @@ kills|歼敌
 men|场上人数
 veh|车辆
 us|你
+invite|邀请别人
 #end
 win|胜利
 loss|失败
@@ -2242,6 +2319,7 @@ why.gave|你放弃了战场。
 why.theygave|敌方放弃了战场。
 why.side|{n} 占据了战场。
 why.none|无人占据战场。
+lobby|返回房间
 #rep
 title|战后报告
 tab.battle|战斗经过
@@ -2543,6 +2621,7 @@ step.join|你正在加入战斗
 leave|离开
 again.declined|有人拒绝了。继续寻找。
 again.gone|一名玩家离开了。继续寻找。
+looking.1|暂时没有其他人在寻找
 #lob
 host|开设房间
 host.d|由你选择地形和规则。每台电脑各自计算战斗，网络上只传送命令。
@@ -2597,6 +2676,11 @@ s.host|等待 {name} 开始。
 s.you|大家都在等你的信号。
 s.count|{n} 秒后开始
 s.runs|战斗进行中。
+invited.c|代码 {c} 已复制。连同此页面的地址一起发给朋友。
+invite.r|复制代码。只要你还在这里，此页面的地址也会直接通往这个房间。
+opening|正在开设
+end|还在战场上
+s.alone.d|还没有其他人。邀请一个人，或者让电脑占一个位置。
 #mul
 games|开放的对局
 others|其他版本
@@ -2638,6 +2722,18 @@ runs.d|这场战斗正在进行。你只能观看。
 away.d|房主不在电脑前。
 lock.d|你需要房主的密码。
 open.d|点一下即可进入。
+find.r|输入开头几个字即可。
+here|当前在线
+does.here|正在浏览
+does.search|正在寻找对局
+does.lobby|在房间中
+does.battle|在战斗中
+here.1|另有 1 人打开了游戏，正在单人游玩。
+here.n|另有 {n} 人打开了游戏，正在单人游玩。
+here.more1|还有 1 人打开了游戏，正在单人游玩。
+here.moren|还有 {n} 人打开了游戏，正在单人游玩。
+here.d|寻找对局，或创建一局游戏：所有人都能在列表中看到。
+here.none|现在只有你一个人。把本页地址发给朋友，或创建一局游戏并把代码告诉他们。
 #wait
 title|正在等待其他人
 text|所有人到齐后战斗开始。
@@ -3441,6 +3537,9 @@ medevac|救护小队
 hqguard|总部卫队
 outpostcrew|前哨守军
 runner|传令兵
+opgunner|机枪手
+opwatch|观察员
+opmedic|医护兵
 crew|车组
 leopard2|豹 2A7V
 bradley|M2A3 布雷德利
@@ -3514,7 +3613,7 @@ s:mines|空投布雷
 rifle|军队的中坚。夺取并守住地盘，突击战壕和房屋。拥有医疗帐篷后加入一名医护兵，拥有研究中心后加入一名精确射手。
 mg|两挺机枪。压制看得见的一切。架设较慢，在窗户和战壕里极为致命。
 at|两名火箭手。正面命中四次可击毁坦克，从背面一两次即可。
-recon|看得远，会操控 FPV 无人机：让他们自行猎杀，或由你亲自驾驶。
+recon|看得远。侦察无人机为你的火炮指示目标，四架 FPV 无人机负责攻击：可让它们自行飞行，也可由你亲自操控。
 engineer|修理车辆和建筑，布设地雷和铁丝网，炸开墙壁。
 manpads|肩射导弹，对付直升机和战机。
 mortar|两门炮。向 250 米内任意一处发射高爆弹或烟雾弹。装填手会去取新炮弹。
@@ -3524,6 +3623,9 @@ support|便宜的人手：为迫击炮、前哨和前线小队运送弹药。
 sf|训练有素的老兵。用降落伞精确落在你指的地方。
 medevac|自动出动，接回帐篷 170 米内的伤员。
 runner|每次从基地为前哨取两箱弹药。
+opgunner|操作前哨的两挺重机枪之一。
+opwatch|用望远镜监视前哨前方的地面。机枪手倒下时由他接替。
+opmedic|留在前哨，救治在前哨内或附近受伤的人。
 leopard2|主战坦克。用正面冲在前：那里能挨四发火箭弹或三发炮弹，背面几乎不行。
 bradley|载六人，25 毫米机炮，陶式导弹。
 stryker|快速八轮运兵车，载九人。
@@ -3554,6 +3656,7 @@ ammo|为周围所有小队、火炮和车辆补充弹药。被击中会爆炸。
 ambulance|最多接回四名伤员并送到帐篷。
 bridgelayer|在河流和反坦克壕上架设突击桥。
 utility|牵引火炮，干扰无人机，载三人。
+hq|只有总部失守后才能建。自带警卫和一门拦截火箭弹与无人机的近防炮，每两分钟有一次空投补给。
 fob|其他建筑都需要附近有一座。解锁卡车。为周围人员和火炮补充。光标处的数字是每趟运输带来的补给。
 barracks|训练步兵。兵营越多，训练越快，单位越便宜。
 factory|组装车辆。坦克还需要研究中心。
@@ -3660,16 +3763,20 @@ prepBase|炮击敌方基地，然后出发
 frontBase|正面进攻敌方基地
 leftBase|从左翼绕向敌方基地
 rightBase|从右翼绕向敌方基地
+bothBase|两翼同时绕向敌方基地
+weakBase|敌方基地守军太多：暂不进攻
 stormBase|突击敌方基地
 backBase|伤亡过大：后撤
 siegeBase|炮击敌方基地，直到无人还击
 strikeBase|空中支援
 dronesBase|无人机飞越敌方战线
 digBase|挖掘工事
+braceBase|敌人在我方基地前集结：守住防线
 mateBase|支援盟友
 open|开局：每支小队各取一面旗
 take|抢在敌人之前拿下旗帜 {f}
 hold|守住旗帜 {f}
+brace|敌人在 {f} 前集结：守住防线
 dig|在旗帜 {f} 挖掘工事
 gather|集结，准备进攻 {f}
 scout|先侦察 {f}
@@ -3678,6 +3785,10 @@ front|正面进攻 {f}
 fix|从正面牵制 {f} 的敌人
 left|从左翼绕向 {f}
 right|从右翼绕向 {f}
+both|两翼同时绕向 {f}
+weak|{f} 的敌人太多：暂不进攻
+look|去侦察你标记的地点
+help|正赶往你标记的地点
 storm|突击 {f}
 fake|在 {f} 拖住他们
 back|{f} 伤亡过大：后撤
@@ -3705,6 +3816,76 @@ reserve|预备队留在 {f} 后方
 mines|在敌方道路上布雷
 tunnel|在前线地下挖地道
 giveup|大势已去
+#act.hand
+noglass|这里没有人带瞄准镜
+window|他去找窗口
+bolt|上膛
+reload|装填中，{n} 秒
+empty|弹药用尽
+setup|架设中，{n} 秒
+lock|对准目标，{n} 秒
+nolock|没有可锁定的目标
+fly|十字线压住目标
+loading|装填中，{n} 秒
+kill|击毙
+head|爆头
+down|击伤，已倒下
+hurt|命中
+wreck|击毁
+armour|命中
+none|无效
+at|{s}，{n} 米
+kills|击毙 {n}
+zoom|倍率
+breath|屏息
+heat|日光
+day|热成像
+next|下一目标
+back|返回
+fire|开火
+mg|机枪
+k.click|点击
+k.wheel|滚轮
+k.shift|Shift
+k.right|右键
+no.taken|他正由别人操控
+no.down|他受伤了
+no.busy|他腾不出手
+no.aboard|他在车上
+no.away|那里不行
+no.noscope|他没有瞄准镜
+nobody|这里没有人可以操控
+jam|卡壳
+blocked|有遮挡
+nextman|下一名士兵
+reload1|换弹
+walk|移动
+aim|精确瞄准
+run|奔跑
+low|蹲下、卧倒
+frag|手榴弹
+use|互动
+lead|小队跟随
+lead1|小队跟着他
+lead0|小队留在原地
+w.care|给他包扎
+w.up|上楼
+w.down|下楼
+w.rearm|拿弹药
+w.loot|拿他的弹药
+w.mount|上车
+w.take|接手
+w.post|就位
+w.leave|离开岗位
+w.enter|进屋
+w.climb|爬进去
+w.jump|跳出窗户
+w.over|翻过去
+off.hit|{s} 中弹
+off.dead|{s} 阵亡
+off.caught|{s} 被俘
+off.aboard|{s} 已上车
+off.noscope|他没有瞄准镜
 #act
 pulldn|拆除中
 m.pullkeep|正在拆除 {n}%，点击则保留
@@ -3860,6 +4041,8 @@ n.nosmoke|没有烟雾弹了
 n.notow|无法牵引
 n.nobridge|没有携带桥
 n.nogap|这里无需架桥
+n.noleaf|附近没有树或灌木
+n.leaffull|已经盖满树枝
 n.widegap|太宽，桥架不过去
 n.nobank|没有坚实的岸
 n.soldiers|这是士兵的活
@@ -3874,6 +4057,7 @@ w.ammo|没有弹药
 w.low|炮管压不到那里
 w.moving|必须停下
 w.crew|炮位无人
+w.min|太近
 below|地道
 senddown|{n} 人下去
 comeup|从这里爬出
@@ -4225,4 +4409,209 @@ rebel.inf_talks|我们的客人挺爱聊。看看地图。 / 他说了。现在�
 rebel.inf_freed|朋友们回来了。 / 他们自由了。谁去拿点水来。
 rebel.field_yougood|还清醒吗？没事吧？ / 好，弄好了。能站起来吗？ / 我只能做到这样了。还行吗？
 rebel.field_imgood|我没事。走，走，走。 / 嗯，没事。接着走。 / 还喘着气呢。走吧。
+#dir
+host.t|开一局游戏
+host|房间就在你的浏览器里运行。你可以从那里逐个邀请朋友。
+join.t|加入一局游戏
+join|朋友给你发了邀请码？粘贴到这里。
+place|邀请码
+srv.t|游戏列表与快速匹配
+srv|陌生人需要一个碰面的地方：游戏自带的小型服务器。它可以在任何电脑上运行。
+inv.t|邀请别人
+inv.h|一个代码发给朋友，另一个代码发回来。
+inv.1|把它发给你的朋友。每份邀请只供一人使用。
+inv.2|你的朋友会得到一个应答码并发回给你。粘贴到这里。
+back|应答码
+more|再邀请一个人
+copy|复制
+copied|已复制。粘贴到你和朋友的聊天里。
+making|请稍候
+trying|正在寻找通往朋友的线路
+in|线路已接通。你的朋友正在进来。
+ans.t|把这个应答码发回去
+ans|朋友填入之后，他的房间就会在这里打开。在那之前请不要关闭本页。
+wait|正在等待你的朋友
+no.code|代码不完整。请全部复制后再试一次。
+no.mine|这是邀请码。这里要填的是朋友发回来的应答码。
+no.answer|这是应答码。它应该交给发出邀请的人。
+no.used|这个应答码与你发出的邀请都不匹配。请重新发一份邀请。
+no.way|你们两个网络之间没有找到线路，有些网络不允许外部连接。使用小型服务器则总能连上。
+no.none|这个浏览器无法生成邀请。
+#hud
+drones|无人机
+#tip
+drones|所有无人机与飞手：亲自操控、派往某处、查看其镜头画面
+#drn
+air|{n} 架在空中
+air0|空中没有无人机
+k.recon|侦察无人机
+k.fpv|FPV 无人机
+k.land|地面无人车
+k.wing|自杀式无人机
+s.ready|就绪
+s.readyN|{n}/{m} 架就绪
+s.none|无人机已用完
+s.make|{n} 秒后补充新机
+s.load|更换电池，{n} 秒
+s.start|正在起飞
+s.way|途中
+s.post|监视中
+s.bomb|投弹中
+s.hunt|搜索目标
+s.dive|攻击中
+s.home|返航中
+s.hand|手动操控
+s.mate|盟友操控中
+s.aboard|飞手在车内
+s.lost|信号丢失
+s.stand|待命
+out|距离 {n} 米
+flag|在旗帜 {f} 处
+goal|还有 {n} 米
+fly|亲自操控
+fly.tip|看到它的镜头画面，用鼠标和键盘操控。Esc 交还。
+drive|亲自驾驶
+drive.tip|车头镜头视角。W A S D 驾驶，点击引爆。
+steer|查看画面
+steer.tip|全程查看它的镜头，最后 {n} 米由你操控。
+look|查看画面
+look.tip|它的镜头画面。按 N 切换下一架。
+send|派往
+send.recon|点击地点：它在上空 {n} 米悬停，看得很远，并把发现的目标报告给你的火炮。
+send.fpv|点击地点：一架无人机飞去并攻击那里的目标。
+send.land|点击它要开往的地点。
+hunt|猎杀
+hunt.tip|点击或拖出一个圆：无人机一架接一架在那里搜索目标。
+last|再来
+last.tip|再次飞往上一个地点。
+auto|自动
+auto.recon|侦察组会自行反复派出它。
+auto.fpv|飞手会攻击射程内所有已知目标。
+back|返回
+back.tip|它飞回飞手身边，可以再次起飞。
+cam|镜头
+cam.tip|地图旁的实时画面：无人机此刻看到的一切
+none|你还没有无人机。
+none.tx|每个侦察组带有一架侦察无人机和四架 FPV 无人机。
+none.rebel|每个侦察组带有一架侦察无人机和四架 FPV 无人机。地面无人车由工厂制造。
+none.watch|目前这里没有无人机。
+click|点击：亲自操控
+clickland|点击：亲自驾驶
+clickw|点击：查看画面
+noair|空中没有无人机
+nosig|信号丢失
+prev|上一架
+next|下一架
+hot|热成像
+big|放大、缩小
+close|关闭。重新打开请按：
+move|可拖到任意位置。双击：回到原位
+#note
+noscout|侦察无人机已损失，新的正在赶来
+scoutwait|正在更换电池，{n} 秒
+scoutfar|离侦察无人机太远
+nogun|你的火炮都打不到那里
+nobomb|它没有手榴弹了
+nosignal|与无人机没有无线电联系
+#ln
+scout_low|侦察无人机电量低，正在返航
+scout_land|侦察无人机已返回
+scout_lost|侦察无人机损失
+scout_down|侦察无人机被击落
+#set
+handsens|手动操控的鼠标灵敏度
+handsens.h|移动鼠标时无人机或单兵转动的幅度。50 为正常，75 快一倍。
+handinvert|上下反转
+handinvert.h|鼠标或摇杆前推时机头向下，如同驾驶飞机。
+pad|手柄
+pad.h|用于操控无人机：左摇杆移动，右摇杆观察，右扳机加速，左扳机俯冲，A 开火或投弹，B 交还无人机。按下任意按键即可启用。
+padsens|手柄摇杆灵敏度
+padsens.h|摇杆推到底时视角转动的速度。
+#key
+drones|所有无人机
+dronecam|地图旁的无人机镜头
+#act
+fpv.self|自动驾驶
+fpv.goal|目标
+fly.back|正在返航，操控即可接管
+fly.dead|电量即将耗尽
+fly.near|由你操控：鼠标转向，点击俯冲
+fly.wait|自动驾驶，{n} 米后由你接管
+fly.catch|点击后用鼠标操控
+fly.none|空中没有其他无人机
+fly.noguns|射程内没有火炮
+fly.shells|{n} 门火炮开火，{s} 秒
+fly.shells1|1 门火炮开火，{s} 秒
+fly.laser|激光已开启
+fly.laser0|激光已关闭
+fly.nobomb|没有手榴弹了
+fly.drop|手榴弹已投下
+fly.called|已呼叫{name}
+fly.sky|请对准地面
+fly.watch|你正在观看
+fly.taken|其他人正在操控
+go.recon|点击要监视的地点
+go.fpv|点击要打击的地点
+go.land|点击要开往的地点
+go.hunt|点击，或拖大圆圈
+go.r|圆圈 {n} 米
+go.way|{n} 米，{s} 秒
+go.far|超出无线电范围：{n} 米，上限 {m} 米
+gog.n|北
+gog.ne|东北
+gog.e|东
+gog.se|东南
+gog.s|南
+gog.sw|西南
+gog.w|西
+gog.nw|西北
+gog.home|返航 {n} 米
+gog.h|高度
+gog.laser|激光
+gog.drop|手榴弹
+gog.fire|遭到射击
+gog.seen|已被发现
+gog.weak|信号弱
+gog.jam|受到干扰
+gog.low|电量低
+gog.all|全部火炮
+gog.mortar|迫击炮
+gog.gun|榴弹炮
+gog.rocket|火箭炮
+gog.s_|{n} 秒
+gog.thermal|热成像
+gog.goal|目标 {n} 米
+gog.shells|炮弹 {n} 秒
+gog.keys|{key} 显示操控说明
+k.look|观察
+k.steer|转向
+k.turn|旋转
+k.fly|飞行
+k.drive|驾驶
+k.up|上升、下降
+k.thr|加速、减速
+k.slow|慢速
+k.full|全功率
+k.dive|俯冲
+k.zoom|变焦
+k.fire|激光，火炮开火
+k.laser|仅激光
+k.nade|手榴弹
+k.tool|武器
+k.boom|引爆
+k.heat|热成像
+k.next|下一架
+k.home|返航
+k.off|回到地图
+k.help|操控说明
+k.mouse|鼠标
+k.left|左键
+k.right|右键
+k.wheel|滚轮
+k.lstick|左摇杆
+k.rstick|右摇杆
+k.dpad|方向键
+k.aim|光标瞄准，移到边缘转动视角
+#weapon
+vog|无人机手榴弹
 `;

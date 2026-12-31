@@ -21,7 +21,7 @@ export class Sight {
   constructor(w) { this.w = w; this.s = 1.2; const n = this.n = ceil(w.map.size / this.s); this.a = new Uint8Array(n * n); this.b = new Uint8Array(n * n); this.blind = new Blind(w); this.key = ''; this.jobs = []; this.i = 0; this.first = true; this.dirty = false; this.t = 0; }
   // Eyes of the selection: every man picked alone, otherwise the men of a squad who do not stand shoulder to shoulder; vehicles from the roof
   eyes(units, sel) {
-    const w = this.w, dusk = w.map.time === 'dusk' ? .85 : 1, out = [], many = units.length > 12; for (const e of units) {
+    const w = this.w, dusk = w.dark, out = [], many = units.length > 12; for (const e of units) {
       if (e.isSquad) { const L = (sel?.part?.(e) || e.men).filter(s => !s.state && s.mode !== 2 && s.mode !== 4); let n = 0; for (const s of L) { const x = s.x + (s.lx || 0), y = s.y + (s.ly || 0), own = s.mode === 1 ? s.b : -1; if (n && out.some(o => o.e === e && o.own === own && hypot(o.x - x, o.y - y) < (many ? 14 : 2.6))) continue; out.push({ e, x, y, z: w.inf?.eyeZ?.(s) ?? s.h + 1.5, R: (s.sight || 110) * dusk * .92, own }); if (++n >= (many ? 1 : 8)) break; } }
       else if (e.isVeh) out.push({ e, x: e.x, y: e.y, z: e.h + (e.box?.[2] || 2.2) + .2, R: (e.def.sight || 100) * dusk * (e.cls === 'heli' ? 1.1 : 1), own: -1 });
       else if (e.def?.sight) out.push({ e, x: e.x, y: e.y, z: w.map.hAt(e.x, e.y) + (e.kind === 'tower' ? 7 : 2.2), R: (e.built < 1 ? 14 : e.def.sight) * dusk, own: -1 });

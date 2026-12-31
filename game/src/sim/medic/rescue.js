@@ -8,6 +8,8 @@ import { clamp, cos, sin, atan2, len, turn, PI } from '../gmath.js';
 const DT = .05, REVIVE = 11.5, REVIVE_MEDIC = 6; // the same numbers as in medical.js (importing them from there would be a circle)
 const OWN = 36, OTHER = 14, MEDOWN = 80, MED = 61.5; // how far a man goes for one of his own squad, for a stranger; a medic for both
 const DRAG = .55, GRIP = .98, HAUL = 1.1, SHOCK = 50, SCREEN = 60, COVER = 90, SHY = 400; // m/s along the ground; distance of the two while dragging, at the rope; ticks: before anybody moves, until smoke stands, of covering fire without smoke, nobody goes after a runner was hit
+const CREEP = [.85, .55, .3], WAKE = 50, AGAIN = 220, PULL = .28, FAR = 9, HOME = 13; // how likely he has the strength (first wound, second, later); ticks until he comes to, until he tries again; metres per second; metres to a place that hides him; to the ambulance a medic belongs to
+const NX = [1, 1, 0, -1, -1, -1, 0, 1], NY = [0, 1, 1, 1, 0, -1, -1, -1];
 const LOW = 12; // decimetres: a wall of this height is no obstacle for a man on a rope
 const WIND = 1.5, FLY = .7, TAUT = .9; // seconds: the coil leaves his hand, is in the air, he has got hold of it and the rope is tight
 const work = s => s.task?.k === 'work';
@@ -17,7 +19,7 @@ export const RESCUE = {
   // Called by squad.js every 8 ticks for every squad. men = those who are with it
   squad(sq, men) {
     const w = this.w; if (sq.veh) return; if (sq.kind === 'crew') for (const s of men) if (s.cross) this.back2arms(s); const bearers = sq.kind === 'medevac'; let rope = 0;
-    for (const s of sq.men) { if (s.state) continue; if (bearers && !s.disarmed) { s.disarmed = 1; s.next = 1e9; s.tgt = 0; } if (s.goal?.then) this.atDoor(s); if (s.away) this.follow(sq, s); this.wounds(sq, s); const T = s.task; if (!T) { if (s.carry || s.bear) this.hands(s); continue; } if (T.k === 'revive') { this.rescue(s, T); if (T.st === 'rope') rope = 1; } else if (T.k === 'haul') this.second(s, T); else if (T.k === 'heal') this.toBed(s, T); }
+    for (const s of sq.men) { if (s.state || s.hand) continue; if (bearers && !s.disarmed) { s.disarmed = 1; s.next = 1e9; s.tgt = 0; } if (s.goal?.then) this.atDoor(s); if (s.away) this.follow(sq, s); this.wounds(sq, s); const T = s.task; if (!T) { if (s.carry || s.bear) this.hands(s); continue; } if (T.k === 'revive') { this.rescue(s, T); if (T.st === 'rope') rope = 1; } else if (T.k === 'haul') this.second(s, T); else if (T.k === 'heal') this.toBed(s, T); }
     if (rope) { let n = 0; for (const s of men) if (n < 2 && !s.task && !s.act && (s.cover || s.post) && s.supp < .8 && s.mode < 2) { s.up = true; s.pk = Math.max(s.pk, 1.2); n++; } } // the others rise and shoot while two men stand at the rope
     if (bearers || sq.order?.t === 'retreat') return; const D = w.downs[sq.team]; for (const p of D) if (!p.helper && p.mode !== 2 && p.mode !== 3 && p.mode !== 5) this.assign(p, sq, men); if (!sq.order && !sq.moving) this.restUp(sq, men);
   },
@@ -73,16 +75,17 @@ export const RESCUE = {
   },
   // Beside him. In the open and with the enemy about he is first dragged behind something
   reach(s, p, T) {
-    const w = this.w, t = w.tick; if (p.mode === 0 && (p.hot || t - s.sq.contact < 200 || t - p.fireT < 160) && !w.earth.inside(p.x, p.y)) { const q = this.shelter(p.x, p.y, 9, p.tx, p.ty); if (q && len(q[0] - p.x, q[1] - p.y) > 1) { T.st = 'drag'; s.act = { k: 'drag', id: p.id, x: q[0], y: q[1], on: 0, keep: 1 }; s.actT = 99; w.ev.push({ t: 'drag', id: p.id, by: s.id }); return; } } this.care(s, p, T);
+    const w = this.w, t = w.tick; if (p.mode === 0 && (p.hot || t - s.sq.contact < 200 || t - p.fireT < 160) && !w.earth.inside(p.x, p.y)) { const q = this.refuge(p.x, p.y, FAR, p.tx, p.ty); if (q && (q.length > 2 || len(q[0] - p.x, q[1] - p.y) > 1)) { T.st = 'drag'; s.act = { k: 'drag', id: p.id, x: q[0], y: q[1], way: q.slice(2), on: 0, keep: 1 }; s.actT = 99; w.ev.push({ t: 'drag', id: p.id, by: s.id }); return; } } this.care(s, p, T);
   },
   care(s, p, T) { const w = this.w; T.st = 'care'; s.carry = 0; s.act = { k: 'revive', id: p.id, keep: 1 }; s.actT = ROLES[s.role].heal ? REVIVE_MEDIC : REVIVE; w.ev.push({ t: 'say', k: 'treat', id: s.id }, { t: 'care', id: p.id, by: s.id, x: p.x, y: p.y, z: p.h, snd: 'bandage' }); },
   a_revive(s, A) {
     const w = this.w, p = w.byId.get(A.id); if (!p || p.state !== 1 || p.mode === 5 || p.mode === 2 || len(p.x - s.x, p.y - s.y) > 2.6 || s.supp > .93 || p.hot === 2 && !s.task?.own || p.hot && w.tick - s.hitT < 3) { if (p && p.hot && w.tick - s.hitT < 3) p.noGo = w.tick + SHY; this.quit(s, p, 1); return false; } s.spd = 0; s.stance = 1; s.up = true; s.dir = s.aim = atan2(p.y - s.y, p.x - s.x); if (s.actT > 0) return true;
     s.act = null; s.task = null; this.up(p, s); return s.act !== null;
   },
-  // Backwards, his hands under the arms of the wounded man. (A.x, A.y) = the place behind cover
+  // Backwards, his hands under the arms of the wounded man. (A.x, A.y) = the place behind cover, or the next corner on the way to it (A.way)
   a_drag(s, A) {
     const w = this.w, p = w.byId.get(A.id); if (!p || p.state !== 1 || p.mode !== 0 || s.supp > .96) { this.quit(s, p); return false; } const dx = A.x - p.x, dy = A.y - p.y, d = len(dx, dy), ux = dx / (d || 1), uy = dy / (d || 1), hx = p.x + ux * GRIP, hy = p.y + uy * GRIP; s.stance = 1; s.up = true;
+    if (d < .3 && A.way?.length) { A.x = A.way[0]; A.y = A.way[1]; A.way = A.way.slice(2); A.on = 0; A.t = 0; return true; } // round the corner
     if (d < .3 || A.on && !w.squads_.free(hx, hy)) { s.carry = 0; p.drag = 0; if (s.task) this.care(s, p, s.task); return !!s.task; }
     if (!A.on) { const ex = hx - s.x, ey = hy - s.y, e = len(ex, ey), k = Math.min(e, 1.7 * DT); if (e > .12 && (A.t = (A.t || 0) + DT) < 2.5) { s.x += ex / e * k; s.y += ey / e * k; s.spd = 1.7; s.dir = s.aim = turn(s.dir, atan2(p.y - s.y, p.x - s.x), .3); return true; } A.on = 1; }
     const k = Math.min(d, DRAG * (s.hp < 50 ? .75 : 1) * DT); p.x += ux * k; p.y += uy * k; s.x = p.x + ux * GRIP; s.y = p.y + uy * GRIP; s.dir = s.aim = p.dir = atan2(-uy, -ux); p.drag = 1; p.dragT = w.tick; s.carry = 'drag'; s.spd = DRAG; return true;
@@ -100,17 +103,43 @@ export const RESCUE = {
     if (g && !off && (L || q.men.length < 2 || !q.order)) { const r = g.ref; if (g.b0 !== undefined && !(s.mode === 1 && s.b === g.b0)) { if (!this.into(s, w.grid.buildings[g.b0], g)) this.rejoin(s); } else S.send(s, g, run); if (r) r.by = s.id; } else if (!s.goal || !L || s.task) this.rejoin(s); else if (!s.legs.length && !off) s.goal = S.here(s, q.dir);
   },
 
+  // --- by himself ----------------------------------------------------------------------------------------------------
+  // Whoever lies under fire does not wait to be fetched: when he has come to he pulls himself, arm over arm and with rests, behind the nearest thing that hides him. A medic crawls back to his ambulance and in through the rear door
+  creep(p) {
+    const w = this.w, t = w.tick, n = t - p.downT, C = CREEP[Math.min(2, Math.max(0, p.downs - 1))]; if (n < WAKE || p.act) return; const v = p.toAmb ? w.byId.get(p.toAmb) : null, by = v && !v.dead && !v.goal && Math.abs(v.spd) < .4;
+    if (!p.cr && !w.earth.inside(p.x, p.y)) { const k = (n - WAKE) % AGAIN; if (by && k % 40 === 0) { const e = this.tail(v, 1.2); if (len(e[0] - p.x, e[1] - p.y) < HOME && w.nav.clearLine(p.x, p.y, e[0], e[1], INF)) p.cr = e; } if (!p.cr && k === 0 && (p.hot || t - p.fireT < 160) && w.rng.f() < (n < AGAIN ? C : C * .4)) p.cr = this.refuge(p.x, p.y, FAR, p.tx, p.ty) || this.refuge(p.x, p.y, FAR, p.tx, p.ty, .4) || this.refuge(p.x, p.y, FAR * .6, p.tx, p.ty, 0) || this.towards(p); }
+    if (!p.cr) return; const dx = p.cr[0] - p.x, dy = p.cr[1] - p.y, d = len(dx, dy), a = atan2(dy, dx); if (by && d < .5) { const n = this.seatFor(v); p.cr = null; if (n < 0) return; w.vehicles.sit(v, p, n); p.need = 5; p.amb = p.toAmb = p.helper = 0; v.doorT = Math.max(v.doorT, t + 20); w.ev.push({ t: 'aid', k: 'load', v: v.id, id: p.id, p: p.id, n: this.loadOf(v).length, x: p.x, y: p.y }); return; }
+    if (d < .2) { p.cr = p.cr.length > 2 ? p.cr.slice(2) : null; return; } if ((n + p.id * 7) % 100 > 72) return; /* out of breath */ p.crawl = t; p.dir = turn(p.dir, a, .07); if (Math.abs(sin((a - p.dir) / 2)) > .3) return; const x = p.x + dx / d * PULL * DT, y = p.y + dy / d * PULL * DT; if (!w.squads_.free(x, y)) { p.cr = null; return; } p.x = x; p.y = y;
+  },
+
   // --- smoke, cover --------------------------------------------------------------------------------------------------
   // A smoke grenade between him and those who shoot. Returns 1 if there is smoke or will be
   screen(p, sq, men) {
     const w = this.w, t = w.tick, a = atan2(p.ty - p.y, p.tx - p.x), r = clamp(len(p.tx - p.x, p.ty - p.y) * .3, 3.5, 8), x = p.x + cos(a) * r, y = p.y + sin(a) * r; if (w.combat.smokeBlock(p.x, p.y, p.tx, p.ty) < .3) return 1; if (t < (sq.smkT || 0)) return 0; let b = null, bd = 29; for (const s of men) { if (!(s.smokes > 0) || s.act && !work(s) || s.mode > 1 || s.mode === 1 && s.goal?.kind !== 'win' || s.supp > .8 || s.task && !work(s)) continue; const d = len(x - s.x, y - s.y); if (d < bd && d > 3) { bd = d; b = s; } } if (!b) return 0; if (work(b)) w.works.free(b); sq.smkT = t + 300; return w.inf.throw_(b, 'smoke', x, y) ? 1 : 0;
   },
-  // Nearest place within R metres where a kneeling man is out of sight of (tx, ty): a trench, or behind something on that side. r0 = not nearer than this
-  shelter(x, y, R, tx, ty, r0 = 0, rope = 0) {
-    const w = this.w, g = w.grid, e = w.earth, N = g.N, L = [], o = Math.round(atan2(ty - y, tx - x) / (PI / 4)) & 7, f = v => clamp(Math.floor(v / TILE), 1, N - 2); if (!Number.isFinite(tx + ty)) return null;
-    for (let j = f(y - R); j <= f(y + R); j++) for (let i = f(x - R); i <= f(x + R); i++) { const q = j * N + i; if (g.t[q] & (F_INF | F_DEEP | F_WIRE | F_BLD | F_WATER)) continue; const px = (i + .5) * TILE, py = (j + .5) * TILE, d = len(px - x, py - y); if (d > R || d < r0) continue; const T = e.sdf[q] < 112 && e.dep[q] > 45, c = g.cov[q]; if (!T && !(c >> o & 1 || c >> (o + 1 & 7) & 1 || c >> (o + 7 & 7) & 1)) continue; L.push([d + (T ? 0 : 1.5), px, py, q]); }
-    L.sort((a, b) => a[0] - b[0] || a[3] - b[3]); const z0 = w.map.hAt(tx, ty) + 1.4; for (let k = 0, n = 0; k < L.length && n < 7; k++) { const [, px, py] = L[k]; if (rope ? !this.roped(px, py, x, y) : !w.nav.clearLine(x, y, px, py, INF)) continue; n++; if (g.sight(tx, ty, z0, px, py, w.floorAt(px, py) + .85) < .2) return [px, py]; } return null;
+  // Does something solid stand close before (x, y) on the side of (tx, ty)? A low wall right in front of a man is no good, he is seen over it: two to four tiles. near = 1: only what stops bullets for a man who lies behind it, a tree trunk too
+  hid(x, y, tx, ty, near = 0) {
+    const g = this.w.grid, N = g.N, d = len(tx - x, ty - y) || 1, ux = (tx - x) / d * TILE, uy = (ty - y) / d * TILE; for (let k = 1; k < (near ? 3 : 5); k++) { const i = Math.floor((x + ux * k) / TILE), j = Math.floor((y + uy * k) / TILE); if (i < 0 || j < 0 || i >= N || j >= N) return false; const v = g.t[j * N + i]; if ((v & 255) >= 7 && (v >>> 16 & 255) > 110 && (near || k > 1 || v & F_BLD)) return true; } return false;
   },
+  // Nearest place within R metres where a kneeling man is out of sight of (tx, ty): a trench, or behind something on that side, in a straight line. r0 = not nearer than this
+  shelter(x, y, R, tx, ty, r0 = 0, rope = 0) {
+    const w = this.w, g = w.grid, e = w.earth, N = g.N, L = [], f = v => clamp(Math.floor(v / TILE), 1, N - 2); if (!Number.isFinite(tx + ty)) return null;
+    for (let j = f(y - R); j <= f(y + R); j++) for (let i = f(x - R); i <= f(x + R); i++) { const q = j * N + i; if (g.t[q] & (F_INF | F_DEEP | F_WIRE | F_BLD | F_WATER)) continue; const px = (i + .5) * TILE, py = (j + .5) * TILE, d = len(px - x, py - y); if (d > R || d < r0) continue; const T = e.sdf[q] < 112 && e.dep[q] > 45; if (!T && !this.hid(px, py, tx, ty)) continue; L.push([d + (T ? 0 : 1.5), px, py, q]); }
+    L.sort((a, b) => a[0] - b[0] || a[3] - b[3]); const z0 = w.map.hAt(tx, ty) + 1.4; for (let k = 0, n = 0; k < L.length && n < 9; k++) { const [, px, py] = L[k]; if (rope ? !this.roped(px, py, x, y) : !w.nav.clearLine(x, y, px, py, INF)) continue; n++; if (g.sight(tx, ty, z0, px, py, w.floorAt(px, py) + .85) < .2) return [px, py]; } return null;
+  },
+
+  // The way along the ground to the nearest place that hides him, round corners too: [x, y, x, y ...], null if there is none. R = metres of the way, tall = height of what must be hidden, 0 = behind anything that stops bullets
+  refuge(x, y, R, tx, ty, tall = .85) {
+    if (!Number.isFinite(tx + ty)) return null; const w = this.w, g = w.grid, e = w.earth, N = g.N, n = Math.ceil(R / TILE), W = 2 * n + 1, i0 = Math.floor(x / TILE) - n, j0 = Math.floor(y / TILE) - n, D = new Int16Array(W * W).fill(9999), F = new Int16Array(W * W).fill(-1), B = [[n * W + n]], open = k => { const i = i0 + k % W, j = j0 + (k / W | 0); return i > 0 && j > 0 && i < N - 1 && j < N - 1 && !(g.t[j * N + i] & (F_INF | F_DEEP | F_WIRE | F_BLD | F_WATER)); }, z0 = w.map.hAt(tx, ty) + 1.4; D[n * W + n] = 0; let tests = 0;
+    for (let c = 0, end = Math.round(R / TILE * 5); c < B.length && c <= end; c++) for (const k of B[c] || []) {
+      if (D[k] !== c) continue; const a = k % W, b = k / W | 0, i = i0 + a, j = j0 + b, q = j * N + i, px = (i + .5) * TILE, py = (j + .5) * TILE; if (c > 4) { if (e.sdf[q] < 112 && e.dep[q] > 45 || this.hid(px, py, tx, ty, tall ? 0 : 1)) { if (++tests > 24) return null; if (!tall || g.sight(tx, ty, z0, px, py, w.floorAt(px, py) + tall) < .2) return this.straight(x, y, k, F, W, i0, j0); } }
+      for (let m = 0; m < 8; m++) { const u = a + NX[m], v = b + NY[m]; if (u < 0 || v < 0 || u >= W || v >= W) continue; const r = v * W + u, d = c + (m & 1 ? 7 : 5); if (d >= D[r] || !open(r) || m & 1 && !(open(b * W + u) && open(v * W + a))) continue; D[r] = d; F[r] = k; (B[d] ||= []).push(r); }
+    } return null;
+  },
+  // The tiles of a way as few straight pieces
+  straight(x, y, k, F, W, i0, j0) { const P = [], O = [], S = this.w.squads_, at = k => [(i0 + k % W + .5) * TILE, (j0 + (k / W | 0) + .5) * TILE], clear = (a, b, c, d) => { const n = Math.ceil(len(c - a, d - b) / .25); for (let i = 1; i <= n; i++) if (!S.free(a + (c - a) * i / n, b + (d - b) * i / n)) return false; return true; }; for (; F[k] >= 0; k = F[k]) P.unshift(at(k)); for (let i = 0; i < P.length;) { let j = P.length - 1; while (j > i && !clear(x, y, P[j][0], P[j][1])) j--; [x, y] = P[j]; O.push(x, y); i = j + 1; } return O.length ? O : null; },
+  // Nothing to hide behind: a few metres towards his comrades, but not towards the enemy
+  towards(p) { let b = null, bd = 28; for (const m of p.sq.men) { if (m === p || m.state || m.mode > 1) continue; const dx = m.x - p.x, dy = m.y - p.y, d = len(dx, dy); if (d < 3 || d >= bd || dx * (p.tx - p.x) + dy * (p.ty - p.y) > .35 * d * len(p.tx - p.x, p.ty - p.y)) continue; bd = d; b = m; } if (!b) return null; const k = Math.min(4.5, bd - 1.5) / bd; return [p.x + (b.x - p.x) * k, p.y + (b.y - p.y) * k]; },
 
   // --- the rope ------------------------------------------------------------------------------------------------------
   // Can he be pulled along this line? Sandbags and low walls are no obstacle, he is lifted over them
@@ -136,6 +165,6 @@ export const RESCUE = {
     const two = w.sol.some(m => m.act?.k === 'rope' && m.act.n === 2 && m.act.to === p.id && !m.state), v = clamp((A.d0 - HAUL) / 4.2, .8, 3.1) * (two ? 1 : .55), k = Math.min(v * DT, g); p.x += gx / g * k; p.y += gy / g * k; p.dir = a; return true;
   },
   // Somebody close by takes the end of the rope behind him
-  mate(s, p) { const w = this.w, a = s.dir, L = s.sq.men; let b = null, bd = 10; for (const m of L) { if (m === s || m.state || m.mode !== 0 || m.act && !work(m) || m.task && !work(m) || m.supp > .7 || m.away || m.post?.gun || m.w0) continue; const d = len(m.x - s.x, m.y - s.y) + (m.w[0].W.setup ? 6 : 0); if (d < bd) { bd = d; b = m; } } if (!b) return; if (work(b)) w.works.free(b); let x = s.x - cos(a) * HAUL, y = s.y - sin(a) * HAUL; if (!w.squads_.free(x, y)) { x = s.x - cos(a) * .5 - sin(a) * .8; y = s.y - sin(a) * .5 + cos(a) * .8; } b.keepGoal = b.goal; b.task = { k: 'haul', id: 0, by: s.id, to: p.id, x, y, t0: w.tick }; w.squads_.send(b, { x, y, dir: a, cover: 0 }, 1); },
+  mate(s, p) { const w = this.w, a = s.dir, L = s.sq.men; let b = null, bd = 10; for (const m of L) { if (m === s || m.state || m.mode !== 0 || m.act && !work(m) || m.task && !work(m) || m.supp > .7 || m.away || m.hand || m.post?.gun || m.w0) continue; const d = len(m.x - s.x, m.y - s.y) + (m.w[0].W.setup ? 6 : 0); if (d < bd) { bd = d; b = m; } } if (!b) return; if (work(b)) w.works.free(b); let x = s.x - cos(a) * HAUL, y = s.y - sin(a) * HAUL; if (!w.squads_.free(x, y)) { x = s.x - cos(a) * .5 - sin(a) * .8; y = s.y - sin(a) * .5 + cos(a) * .8; } b.keepGoal = b.goal; b.task = { k: 'haul', id: 0, by: s.id, to: p.id, x, y, t0: w.tick }; w.squads_.send(b, { x, y, dir: a, cover: 0 }, 1); },
   second(s, T) { const w = this.w, m = w.byId.get(T.by); if (!m || m.state || m.act?.k !== 'rope' || w.tick - T.t0 > 260) { if (s.act?.k !== 'rope' || !m || m.state) this.quit(s, null); return; } if (s.act) return; if (len(s.x - T.x, s.y - T.y) < .9) { s.legs.length = 0; w.nav.cancel(s); s.dash = 0; s.act = { k: 'rope', ph: 'haul', to: T.to, by: T.by, n: 2, t: 0, keep: 1 }; s.actT = 99; } },
 };

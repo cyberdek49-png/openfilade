@@ -3,7 +3,7 @@
 // billows out of it and walks through it along every line of sight. The sun is weakened by what it has to pass, flashes light it, it ends softly at the ground, at walls and at men, throws its
 // shadow and hides the particles behind it (shader.js, hidden()). It is thick exactly as long as the simulation blocks the sight there (combat.js, smokeBlock()).
 //
-//   const c = clouds.add({ x, y, z, R: 5, H: 3.2, T: 22, c: [r, g, b], fast: 1 })     R half width, H height (m), T life (s), fast: how quickly it grows (a bursting shell: 3); c.end() lets it go now
+//   const c = clouds.add({ x, y, z, R: 5, H: 3.2, T: 22, c: [r, g, b], fast: 1 })     R half width, H height (m), T life (s), fast: how quickly it grows (a bursting shell: 3), warm: 1 = dust, whose shade is brown instead of blue; c.end() lets it go now
 import * as THREE from 'three';
 import { COMMON } from '../shaders.js';
 
@@ -11,7 +11,7 @@ const HEAPS = 16, N = 64, ROW = 4, TEX = N * ROW, clamp = (x, a, b) => x < a ? a
 
 // Endless block of 64 x 64 x 64 texels. rgb: heads of smoke, round tops with sharp folds between them, 4, 8 and 16 to a side; a: slow waves
 let block = null, waves = null;
-function billows() {
+export function billows() {
   if (block) return block; const out = new Uint8Array(N * N * N * 4), D = new Float32Array(N * N * N), cut = new Uint32Array(1024); let s = 77123; const rnd = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
   [4, 8, 16].forEach((F, ch) => {
     const C = N / F, M = N - 1; D.fill(0); for (let i = 0; i < F * F * F; i++) { // heads thrown at random, one to a cell, each kept where it stands highest
@@ -36,6 +36,14 @@ vec3 skylight(){ float d = dusk(); return mix(uSkyCol, dot(uSkyCol, vec3(0.30, 0
 const LAY = /* glsl */`
 uniform sampler2D uLay;
 vec4 lay(vec4 w, vec2 tile, vec2 xz, out float off){ vec2 q = (xz - w.xy) * w.z, e = abs(q - 0.5) - 0.5; off = max(max(e.x, e.y), 0.0) / w.z; return textureLod(uLay, (tile + clamp(q, ${(.5 / N).toFixed(6)}, ${(1 - .5 / N).toFixed(6)})) / ${ROW}.0, 0.0); }
+`;
+// how much of a smoke bank gets past the cloud of the big bomb (mushroom.js), taken as an ellipsoid on a leaning column; single particles behind it are drawn before it instead (Fx.fill). [middle of the cap, radius | half its height, radius of the stem, foot, how dense (1 / m) | lean x, z]
+export const BEHIND = /* glsl */`
+uniform int uBigN; uniform vec4 uBig[6];
+float behind(vec3 p, vec3 v){
+  float L = 0.0; for (int i = 0; i < uBigN; i++) { vec4 a = uBig[i * 3], b = uBig[i * 3 + 1]; vec2 l = uBig[i * 3 + 2].xy; vec3 s = 1.0 / vec3(a.w, b.x, a.w), o = (p - a.xyz) * s, d = v * s; float A = dot(d, d), B = dot(o, d), D = B * B - A * (dot(o, o) - 1.0); if (D > 0.0) { D = sqrt(D); L += b.w * max((D - B) / A - max(-(D + B) / A, 0.0), 0.0); }
+    float h = max(a.y - b.z, 1.0); vec3 q = p - vec3(a.x - l.x, b.z, a.z - l.y); q.xz -= l / h * q.y; vec2 w = v.xz - l / h * v.y; A = max(dot(w, w), 1e-4); B = dot(q.xz, w); D = B * B - A * (dot(q.xz, q.xz) - b.y * b.y); if (D > 0.0 && b.y > 0.0) { D = sqrt(D); float t1 = (D - B) / A; if (v.y > 1e-3) t1 = min(t1, (h - q.y) / v.y); L += b.w * max(t1 - max(-(D + B) / A, 0.0), 0.0); } }
+  return exp(-L); }
 `;
 // for the particles: how much of their light gets past the clouds between them and the eye. v: towards the eye
 export const HIDDEN = LAY + /* glsl */`
@@ -79,12 +87,14 @@ void main(){
   } o = r; }`;
 const VERT = COMMON + SUNNY + ACROSS + /* glsl */`
 in vec4 iA, iB, iC, iD, iE; flat out vec4 vA, vB, vC, vP, vQ; flat out vec3 vE, vSn, vSk; out vec3 vW; // iD: rectangle in the picture plane around the middle of the bank
-void main(){ vec3 R = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), U = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]), D = vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]); vA = iA; vB = iB; vC = iC; vE = iE.xyz; vSn = sunny(); vSk = skylight(); { vec3 M, X, Y; vec2 h; across(iA, iB, M, X, Y, h); X *= 0.5 / h.x; Y *= 0.5 / h.y; vP = vec4(X, 0.5 - dot(X, M)); vQ = vec4(Y, 0.5 - dot(Y, M)); } float s = 0.5 / iA.z; vec3 m = vec3(iA.x + s, iA.w + iB.z * 0.5, iA.y + s);
+void main(){ vec3 R = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), U = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]), D = vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]); vA = iA; vB = iB; vC = iC; vE = iE.xyz; vSn = sunny(); vSk = skylight() * mix(vec3(1.0), vec3(0.91, 0.99, 1.09), uSnow * (1.0 - iE.w)) /* bluer over snow, like the shadow it casts */; vSk = mix(vSk, dot(vSk, vec3(0.30, 0.59, 0.11)) * vec3(1.20, 0.97, 0.78), iE.w); { vec3 M, X, Y; vec2 h; across(iA, iB, M, X, Y, h); X *= 0.5 / h.x; Y *= 0.5 / h.y; vP = vec4(X, 0.5 - dot(X, M)); vQ = vec4(Y, 0.5 - dot(Y, M)); } float s = 0.5 / iA.z; vec3 m = vec3(iA.x + s, iA.w + iB.z * 0.5, iA.y + s);
   if (iD.x > iD.z) { m = uCamPos - D; vW = m + (R * position.x + U * position.y) * 4.0 - (R + U) * 2.0; } else vW = m + R * mix(iD.x, iD.z, position.x) + U * mix(iD.y, iD.w, position.y); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`;
-const FRAG = BODY + /* glsl */`
+const FRAG = BODY + BEHIND + /* glsl */`
 flat in vec3 vSn, vSk; flat in vec4 vP, vQ; uniform sampler2D uBankSun, tDepth; uniform float uPxM; uniform vec2 uNF; uniform int uFxN; uniform vec4 uFxP[8]; uniform vec3 uFxC[8];
 float lit(vec3 p, float h){ float x = clamp((h - ${LOW}) * 6.0 / vB.z, 0.0, 6.0), part = step(3.0, x); vec2 q = clamp(vec2(dot(vP.xyz, p) + vP.w, dot(vQ.xyz, p) + vQ.w), ${(.5 / N).toFixed(6)}, ${(1 - .5 / N).toFixed(6)}); vec4 v = textureLod(uBankSun, (vB.xy + vec2((part + q.x) * 0.5, q.y)) / ${ROW}.0, 0.0); return dot(v, max(1.0 - abs(x - part * 3.0 - vec4(0.0, 1.0, 2.0, 3.0)), 0.0)); } // h: height above the ground
 vec4 far(vec4 d){ return uPersp > 0.5 ? uNF.x * uNF.y / (uNF.y - d * (uNF.y - uNF.x)) : mix(vec4(uNF.x), vec4(uNF.y), d); }
+// Seen from the side (eye level) a bank would stand there as a smooth dome: its top is torn, the higher the deeper, with thin rims. up: height over the foot as a share of the whole, low: 1 = the line of sight is flat, 0 = as steep as in the game
+float torn(float sw, float up, float low){ return low * (0.25 + 1.9 * (1.0 - smoothstep(0.30, 0.62, sw))) * smoothstep(0.12, 0.75, up) * min(vB.z, 3.2) * 0.42; }
 void main(){
   vec3 D = vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]), rd = uPersp > 0.5 ? normalize(vW - uCamPos) : -D, ro = vW; float pd = -(viewMatrix * vec4(vW, 1.0)).z, wall = 1e9, s0, s1;
   #ifdef SOFT
@@ -92,13 +102,13 @@ void main(){
   ivec2 px = ivec2(gl_FragCoord.xy); vec4 w4 = vec4(texelFetch(tDepth, px + ivec2(1), 0).r, texelFetch(tDepth, px + ivec2(-1, 1), 0).r, texelFetch(tDepth, px + ivec2(1, -1), 0).r, texelFetch(tDepth, px - ivec2(1), 0).r), n4 = vec4(1.0); float w0 = texelFetch(tDepth, px, 0).r, n0 = 1.5, nn = 1.0; w4 = (far(w4) - pd) / max(dot(rd, -D), 0.05); w0 = (far(vec4(w0)).x - pd) / max(dot(rd, -D), 0.05); wall = max(w0, max(max(w4.x, w4.y), max(w4.z, w4.w)));
   #endif
   if (!slab(ro, rd, s0, s1)) discard; if (uPersp > 0.5) s0 = max(s0, 0.15 - length(vW - uCamPos)); s1 = min(s1, wall); if (s1 <= s0) discard;
-  vec3 C = vec3(0.0), fl = vec3(0.0); float T = 1.0, al = 0.0, fr = 1.0, s = s0, foot = vA.w, top = vB.z, ds = clamp(top * 0.055, 0.05, STEP), sm = max(0.045, ds * 0.27) + (uPersp > 0.5 ? 0.0 : 0.4 / uPxM), dl = -1.0, sl = s0, sh = 1.0, sq = -1e9, sz = -1e9, s2 = 1e9, t = 0.0, lam = 0.5, am, de, sw; bool in_ = false, first = true;
+  vec3 C = vec3(0.0), fl = vec3(0.0); float T = 1.0, al = 0.0, fr = 1.0, s = s0, foot = vA.w, top = vB.z, ds = clamp(top * 0.055, 0.05, STEP) * (1.0 + 2.4 * (1.0 - smoothstep(0.2, 1.5, vB.w))), sm = max(0.045, ds * 0.27) + (uPersp > 0.5 ? 0.0 : 0.4 / uPxM), dl = -1.0, low = 1.0 - smoothstep(0.26, 0.46, abs(rd.y)), sl = s0, sh = 1.0, sq = -1e9, sz = -1e9, s2 = 1e9, t = 0.0, lam = 0.5, am, de, sw; bool in_ = false, first = true;
   for (int i = 0; i < STEPS; i++) {
     if (s >= s1 || T < 0.06) break; float go = sm * (1.0 + float(i * i) * 0.0014); vec3 p = ro + rd * s; float f = hull(p, am, de); if (f < -am) { sl = s; s = s < s1 - 0.05 ? min(s + clamp(-(f + am) * 0.8, max(ds, go), 0.9), s1 - 0.03) : s1; dl = -am; in_ = false; continue; } // out of reach of the highest billow
-    vec3 b = bent(p); float n = full(b, f, am, sw), d = f + am * (n * 2.0 - 1.1);
+    vec3 b = bent(p); float n = full(b, f, am, sw), up = (p.y - foot) / top, d = f + am * (n * 2.0 - 1.1) - torn(sw, up, low);
     if (d <= 0.0) { sl = s; s = s < s1 - 0.05 ? min(s + clamp(-d * 0.55, go, max(ds * 1.8, go)), s1 - 0.03) : s1; dl = d; in_ = false; continue; }
-    if (!in_) { in_ = true; sq = sz = -1e9; float lo = sl, hi = s; for (int k = 0; k < 4; k++) { if (k > 1 && d < 0.07) break; float h = mix(lo, hi, clamp(dl / (dl - d) + 0.12, 0.2, 0.85)), A, E, W; vec3 q = ro + rd * h; float g = hull(q, A, E); if (g < -A) { lo = h; dl = -A; continue; } float N = full(bent(q), g, A, W), m = g + A * (N * 2.0 - 1.1); if (m > 0.0) { hi = h; d = m; f = g; am = A; de = E; n = N; sw = W; p = q; } else { lo = h; dl = m; } } s = hi; } // where exactly was the surface crossed
-    float hg = clamp((p.y - foot) / (top * 0.72), 0.0, 1.0), crisp = smoothstep(0.30, 0.75, de) * smoothstep(0.0, 0.25, hg) * smoothstep(0.22, 0.52, sw + de * 0.18 + (vE.z - 1.0) * 0.2), rho = vB.w * vE.z * de * de * clamp(d * vE.z / mix(1.25, 0.11 * vE.z, crisp), 0.0, 1.0) , st = min(max(mix(sm, ds, clamp(d * 3.0, 0.0, 1.0)), min(go, ds)) * (T < 0.35 ? 1.7 : 1.0) * (2.4 - 1.4 * de), max(s1 - s, 0.01)), a = 1.0 - exp(-rho * st);
+    if (!in_) { in_ = true; sq = sz = -1e9; float lo = sl, hi = s; for (int k = 0; k < 4; k++) { if (k > 1 && d < 0.07) break; float h = mix(lo, hi, clamp(dl / (dl - d) + 0.12, 0.2, 0.85)), A, E, W; vec3 q = ro + rd * h; float g = hull(q, A, E); if (g < -A) { lo = h; dl = -A; continue; } float N = full(bent(q), g, A, W), m = g + A * (N * 2.0 - 1.1) - torn(W, (q.y - foot) / top, low); if (m > 0.0) { hi = h; d = m; f = g; am = A; de = E; n = N; sw = W; p = q; } else { lo = h; dl = m; } } s = hi; } // where exactly was the surface crossed
+    float hg = clamp((p.y - foot) / (top * 0.72), 0.0, 1.0), crisp = smoothstep(0.30, 0.75, de) * smoothstep(0.0, 0.25, hg) * smoothstep(0.22, 0.52, sw + de * 0.18 + (vE.z - 1.0) * 0.2) * (1.0 - 0.9 * low * smoothstep(0.15, 0.7, up)), rho = vB.w * vE.z * de * de * clamp(d * vE.z / mix(1.25, 0.11 * vE.z, crisp), 0.0, 1.0) , st = min(max(mix(sm, ds, clamp(d * 3.0, 0.0, 1.0)), min(go, ds)) * (T < 0.35 ? 1.7 : 1.0) * (2.4 - 1.4 * de), max(s1 - s, 0.01)), a = 1.0 - exp(-rho * st);
     if (a > 0.002) {
       // sun: the shade of the whole bank comes from the map, only the billows close by are looked at. lam: does this side of the billow look towards the light
       if (T * a > 0.06 || s > sq) { sq = s + 0.5;
@@ -122,7 +132,7 @@ void main(){
     }
     s += st; dl = d; sl = s;
   }
-  if (al < 0.004) discard; if (T < 0.06) { C /= 1.0 - T; al /= 1.0 - T; } o = vec4(C * vC.rgb, al);
+  if (al < 0.004) discard; if (T < 0.06) { C /= 1.0 - T; al /= 1.0 - T; } o = vec4(C * vC.rgb, al); if (uBigN > 0) { float s = 0.5 / vA.z; o *= behind(uPersp > 0.5 ? vec3(vA.x + s, vA.w + vB.z * 0.5, vA.y + s) : vW, -rd); } if (uHeat > 0.5) o = warmFx(o);
   float z = pd + min(s2, s) * dot(rd, -D); gl_FragDepth = clamp(uPersp > 0.5 ? uNF.y * (z - uNF.x) / (z * (uNF.y - uNF.x)) : (z - uNF.x) / (uNF.y - uNF.x), 0.0, 1.0);
 }`;
 // seen from the sun: optical depth, the same times its distance, where the smoke begins (as SHADOW_FRAG in shader.js)
@@ -147,22 +157,22 @@ export class Clouds {
     this.f = fx; this.L = []; this.flow = new THREE.Vector3(); this.kx = this.kz = 0; const G = fx.g, g = this.geo = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     const b = this.buf = new THREE.InstancedInterleavedBuffer(new Float32Array(HEAPS * 20), 20); b.setUsage(THREE.DynamicDrawUsage);['iA', 'iB', 'iC', 'iD', 'iE'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4))); g.instanceCount = 0;
     this.T = new Float32Array(N * N); this.D = new Float32Array(N * N); this.G = new Float32Array(81); const t = this.tex = new THREE.DataTexture(new Uint16Array(TEX * TEX * 4), TEX, TEX, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; const ts = this.texS = new THREE.DataTexture(new Uint16Array(TEX * TEX * 2), TEX, TEX, THREE.RGFormat, THREE.HalfFloatType); ts.minFilter = ts.magFilter = THREE.LinearFilter; ts.needsUpdate = true; this.E = new Float32Array(N * N);
-    const u = this.un = { ...G.U, uLay: { value: t }, uHeads: { value: null }, uShade: { value: this.texS }, uBankSun: { value: (this.lit = new THREE.WebGLRenderTarget(TEX * 2, TEX, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false })).texture }, uFlow: { value: this.flow }, tDepth: G.post.S.tDepth, uNF: fx.shared.uNF }; fx.shared.uLay.value = t; fx.shared.uHp.value = this.hp = Array.from({ length: HEAPS * 2 }, () => new THREE.Vector4());
+    const u = this.un = { ...G.U, uLay: { value: t }, uHeads: { value: null }, uShade: { value: this.texS }, uBankSun: { value: (this.lit = new THREE.WebGLRenderTarget(TEX * 2, TEX, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false })).texture }, uFlow: { value: this.flow }, tDepth: G.post.S.tDepth, uNF: fx.shared.uNF, uBig: fx.shared.uBig, uBigN: fx.shared.uBigN }; fx.shared.uLay.value = t; fx.shared.uHp.value = this.hp = Array.from({ length: HEAPS * 2 }, () => new THREE.Vector4());
     const mat = (v, f) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: v, fragmentShader: f, uniforms: u, defines: { STEPS: 84, STEP: '0.22', SHADE: '2.8', FINE: 2, BELOW: '3.0', SOFT: 1 }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation });
     const a = this.mat = mat(VERT, FRAG); a.blendSrc = THREE.OneFactor; a.blendDst = THREE.OneMinusSrcAlphaFactor; a.blendSrcAlpha = THREE.ZeroFactor; a.blendDstAlpha = THREE.OneFactor; a.premultipliedAlpha = true;
     const s = this.smat = mat(SVERT, SFRAG); s.depthTest = false; s.blendSrc = s.blendDst = THREE.OneFactor; s.blendEquationAlpha = THREE.MinEquation; s.blendSrcAlpha = s.blendDstAlpha = THREE.OneFactor;
     this.mesh = new THREE.Mesh(g, a); this.mesh.frustumCulled = false; this.mesh.renderOrder = -5; this.mesh.visible = false; G.fxScene.add(this.mesh); this.sm = new THREE.Mesh(g, s); this.sm.frustumCulled = false; this.sm.layers.set(1); this.sm.visible = false; this.n = 0; this.defs(true);
     const p = mat(PVERT, PFRAG); p.uniforms = { ...u }; delete p.uniforms.uBankSun; p.transparent = p.depthTest = false; p.blending = THREE.NoBlending; this.lm = new THREE.Mesh(g, p); this.lm.frustumCulled = false; this.lm.layers.set(2); this.lm.visible = false; this.eye = new THREE.OrthographicCamera(); this.eye.layers.set(2); // stands in the scene of the smoke shadow, but only this camera sees it
   }
-  add({ x, y, z, R = 5, H = 3.2, T = 22, c = [.86, .85, .84], fast = 1, dens = 4.4, wide = 1, jet = 1 }) {
-    const f = this.f, w = f.g.U.uWind.value, a = Math.atan2(w.y, w.x) + f.rr(-.22, .22), side = f.r() < .5 ? -1 : 1, q = { x, y, z, R, H, T, t: 0, c, fast, dens, jet: jet && a + side * f.rr(.35, .8), wx: Math.cos(a), wz: Math.sin(a), dx: 0, dz: 0, L: PLAN.map(p => [p[0] * (wide > 1 ? .8 : 1) + f.rr(-.07, .07), (p[1] * side + f.rr(-.07, .07)) * wide, p[2] * f.rr(.9, 1.14), p[3] * f.rr(.78, 1.18), p[4], p[5] * f.rr(.7, 1.3)]), end() { this.T = Math.min(this.T, this.t / .6); } }; this.L.push(q); return q;
+  add({ x, y, z, R = 5, H = 3.2, T = 22, c = [.86, .85, .84], fast = 1, dens = 4.4, wide = 1, jet = 1, warm = 0 }) {
+    const f = this.f, w = f.g.U.uWind.value, a = Math.atan2(w.y, w.x) + f.rr(-.22, .22), side = f.r() < .5 ? -1 : 1, q = { x, y, z, R, H, T, t: 0, c, fast, dens, thick: dens, warm, jet: jet && a + side * f.rr(.35, .8), wx: Math.cos(a), wz: Math.sin(a), dx: 0, dz: 0, L: PLAN.map(p => [p[0] * (wide > 1 ? .8 : 1) + f.rr(-.07, .07), (p[1] * side + f.rr(-.07, .07)) * wide, p[2] * f.rr(.9, 1.14), p[3] * f.rr(.78, 1.18), p[4], p[5] * f.rr(.7, 1.3)]), end() { this.T = Math.min(this.T, this.t / .6); } }; this.L.push(q); return q;
   }
   // the block of billows takes a moment: made while the game loads
   ready() { this.un.uHeads.value ||= billows(); }
   clear() { this.L.length = 0; }
   update(dt) {
     const w = this.f.g.U.uWind.value; this.flow.x += w.x * .22 * dt; this.flow.z += w.y * .22 * dt; this.flow.y += .20 * dt; if (!this.L.length) return; let m = 0; // from two thirds of its life on the canister is empty and the wind takes the bank along
-    for (const q of this.L) { q.t += dt; const k = ss(.60, .95, q.t / q.T) * dt * .7; q.dx += w.x * k; q.dz += w.y * k; if (q.t < q.T + 2.5) this.L[m++] = q; } this.L.length = m;
+    for (const q of this.L) { q.t += dt; if (q.warm) q.dens = q.thick * Math.exp(-3.8 * ss(.26, .86, q.t / q.T)); /* dust does not stay like smoke from a canister, it gets thinner from the start */ const k = ss(.60, .95, q.t / q.T) * dt * .7; q.dx += w.x * k; q.dz += w.y * k; if (q.t < q.T + 2.5) this.L[m++] = q; } this.L.length = m;
   }
   // The map of one heap. Returns [corner x, z, 1 / side, foot, tile u, v, height, how dense]
   draw(H, tile) {
@@ -205,7 +215,7 @@ export class Clouds {
       const heaps = new Map(); near.forEach((q, i) => { const r = top(i); (heaps.get(r) || heaps.set(r, []).get(r)).push(q); });
       for (const H of [...heaps.values()].slice(0, HEAPS)) {
         const m = this.draw(H, O.length); if (!m) continue; const s = .5 / m[2], cx = m[0] + s, cy = m[3] + m[6] * .5, cz = m[1] + s, k = persp ? 1.5 : 1, a = s * (Math.abs(rx) + Math.abs(rz)) * k, b = (s * (Math.abs(ux) + Math.abs(uz)) + m[6] * .5 * Math.abs(uy) + .3) * k, inside = persp && Math.abs(cx - ex) < s + 2 && Math.abs(cz - ez) < s + 2;
-        O.push({ m, D: inside ? 1e9 : (cx - ex) * dx + (cy - ey) * dy + (cz - ez) * dz, r: inside ? [1, 0, -1, 0] : [-a, -b, a, b], c: H[0].c, e: [H[0].x, H[0].z, clamp(2.1 / m[6], 1, 2.6), 0] });
+        O.push({ m, D: inside ? 1e9 : (cx - ex) * dx + (cy - ey) * dy + (cz - ez) * dz, r: inside ? [1, 0, -1, 0] : [-a, -b, a, b], c: H[0].c, e: [H[0].x, H[0].z, clamp(2.1 / m[6], 1, 2.6), H[0].warm] });
       }
     }
     O.forEach((o, i) => { this.hp[i * 2].set(o.m[0], o.m[1], o.m[2], o.m[3]); this.hp[i * 2 + 1].set(o.m[4], o.m[5], o.m[6], o.m[7]); }); O.sort((a, b) => a.D - b.D); const A = this.buf.array; let m = 0; for (const o of O) { A.set(o.m, m * 20); A.set([...o.c, Math.log2(7.55 / f.pxm * o.e[2]), ...o.r, ...o.e], m * 20 + 8); m++; }

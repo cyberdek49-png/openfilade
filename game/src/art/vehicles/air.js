@@ -1,8 +1,6 @@
 // Aircraft (helicopters, jets, transport, drones), everything that flies as ammunition, parachutes, air-dropped goods and debris.
 // X = forward, Y = up, Z = right. Origin on the ground under the rotor mast or the centre of gravity.
-//
-// Vehicle options (all optional):  VEHICLES.ah64({ discs: false })  leaves out the motion-blur discs, for looking at the model in the viewer:
-//   node tools/view.mjs art/vehicles/air.js ah64 --table VEHICLES --args '{"discs":false}'
+//   node tools/view.mjs art/vehicles/air.js ah64 --table VEHICLES     to look at one of them
 import { Model, v3, rng, hex, M, PAINT, ACCENT } from '../kit.js';
 
 const { sin, cos, sqrt, abs, max, min, hypot, PI } = Math;
@@ -189,8 +187,6 @@ function blade(m, { R, r0 = 0.9, c = 0.5, t = 0.1, droop = 0.2, twist = 7, dir =
   if (tab) { const r0t = R * tab, r1t = r0t + R * 0.085, a = twist * (0.75 - tab) * D, f = (r, z, u) => [r, -droop * (r / R) ** 2 + u - z * sin(a), dir * z * cos(a)]; m.mat(...dry('#3d3e3b')); for (const u of [0.006, -0.004]) { const q = [f(r0t, c * 0.7, u), f(r1t, c * 0.7, u), f(r1t, c * 0.79, u), f(r0t, c * 0.79, u)]; m.face((u > 0) === (dir < 0) ? q : q.reverse()); } for (const x of [0.88, 0.905]) { m.mat(...dry('#9a9a90')); const q = [f(R * x, -c * 0.1, 0.034), f(R * x + 0.03, -c * 0.1, 0.034), f(R * x + 0.03, c * 0.12, 0.03), f(R * x, c * 0.12, 0.03)]; m.face(dir < 0 ? q : q.reverse()); } }
   m.mat(SM, col); return m;
 }
-// Two one-sided discs back to back: the renderer turns them into motion blur. axis 'y' (main rotor) or 'z' (tail rotor).
-function disc(R, axis = 'y', seg = 40) { const m = spins(new Model().mat(M.plastic, '#1e1f1e')); for (const s of [1, -1]) for (let k = 0; k < seg; k += 2) { const p = a => { const g = a / seg * 2 * PI; return axis === 'y' ? [cos(g) * R, 0.004 * s, -sin(g) * R] : [cos(g) * R, sin(g) * R, 0.004 * s]; }, q = [[0, axis === 'y' ? 0.004 * s : 0, axis === 'y' ? 0 : 0.004 * s], p(k), p(k + 1), p(k + 2)]; m.face(s > 0 ? q : q.reverse()); } return m; }
 
 // Tyre with rim, axle along Z at (x, r, z): rounded shoulders, two grooves, dished rim with bolts.
 function tyre(m, x, y, z, r, w, { seg = 14, rim = '#6a6b62', hub = 0.56, bolts = 6, both = true } = {}) {
@@ -291,8 +287,11 @@ function ropeBeam(m, x, y, z0, z1) {
   m.mat(...BLACK).tube([[x + 0.32, y, z0 - 0.07], [x, y, z1 - 0.09], [x - 0.32, y, z0 - 0.07]], 0.02, { seg: 5, caps: false }); m.cyl([x, y, z0 - 0.1], [x, y, z1 + 0.07], 0.034, 0.034, { seg: 8 }); m.box(x, y - 0.08, z0, 0.2, 0.15, 0.04, { bevel: 0.008 }); m.cyl([x, y, z1 - 0.04], [x, y, z1 + 0.04], 0.052, 0.052, { seg: 8 });
   m.mat(...STEEL).tube([0, 1, 2, 3, 4, 5, 6, 7].map(i => [x + sin(i * PI / 4) * 0.055, y - 0.09 + cos(i * PI / 4) * 0.055, z1]), 0.012, { seg: 4, closed: true }); m.mat(SM, '#b8402c').box(x + 0.06, y - 0.01, z1, 0.02, 0.02, 0.05, { bevel: 0 }); return m;
 }
-// Main rotor model: blades from `opt`, hub from fn(m). n blades, first one at a0 degrees.
-function rotor(n, a0, opt, fn, arm) { const m = spins(air()); fn(m); for (let i = 0; i < n; i++) m.group(q => { q.rotY(a0 + i * 360 / n); arm && arm(q); blade(q, opt); }); return m; }
+// Main rotor model: blades from `opt`, hub from fn(m). n blades, first one at a0 degrees. The blades are a model of their own (.blades), a part that hangs on the hub: when they turn fast the renderer shows only their blur and their shadow.
+// For that every helicopter tells in `turns` how its rotors are: { part: [number of blades, radius, width of a blade, angle of the first one in degrees, 1 = turns anticlockwise (tail: from +X to +Y), -1 = clockwise] }
+function rotor(n, a0, opt, fn, arm) { const m = spins(air()), b = m.blades = spins(air()); fn(m); for (let i = 0; i < n; i++) { const a = a0 + i * 360 / n; if (arm) m.group(q => { q.rotY(a); arm(q); }); b.group(q => { q.rotY(a); blade(q, opt); }); } return m; }
+// The same for a tail rotor with the hub m. at: [angle, place along the axis] of every blade, root(q): what holds it
+function tailRotor(m, at, root, opt) { const b = m.blades = spins(air()), set = (q, [a, z]) => { q.move(0, 0, z); q.rotZ(a); q.rotX(90); }; for (const e of at) { m.group(q => { set(q, e); root(q); }); b.group(q => { set(q, e); blade(q, opt); }); } return m; }
 
 // ===================================================================================================================
 // Close-up detail: panel lines, flush panels, fasteners, lettering, see-through canopies, crew, rod ends
@@ -434,7 +433,7 @@ function boltRing(m, R, y, n, r = 0.014, a0 = 0) { for (let i = 0; i < n; i++) {
 // ===================================================================================================================
 // AH-64D/E Apache: fuselage 14.97 m, main rotor 14.63 m, tail rotor 2.79 m, wing span 5.23 m, wheel track 2.03 m
 // ===================================================================================================================
-function ah64({ discs = true, radar = true } = {}) {
+function ah64({ radar = true } = {}) {
   const h = air(), g = air(), R = 7.315, TR = 1.395, hub = [0, 3.62, 0], tail = [-9.05, 2.92, -0.46], P = paintTint(0.98), P2 = paintTint(1.05), PD = paintTint(0.82), FR = paintTint(0.7), DG = [SM, '#4b4e43'], RB = [M.rubber, [1.5, 1.48, 1.42]];
   // paint: sun-bleached on top, darker below, exhaust soot on the tail boom
   const T = (p, n) => (1 + 0.05 * smooth(0.3, 0.9, n[1]) - 0.1 * smooth(-0.2, -0.8, n[1])) * (1 - 0.3 * smooth(-1.6, -2.7, p[0]) * smooth(-6.8, -3.2, p[0]) * smooth(1.5, 2.2, p[1])), sk = (S, o = {}, mat = P) => { h.mat(...mat); return S.draw(h, { tone: T, ...o }); };
@@ -536,12 +535,11 @@ function ah64({ discs = true, radar = true } = {}) {
   });
   // --- tail rotor: two pairs of blades set like scissors, on the left of the fin
   const tr = spins(air()); tr.mat(...GUN).cyl([0, 0, 0.1], [0, 0, -0.1], 0.09, 0.07, { seg: 12, bevel: 0.01 }); tr.cyl([0, 0, -0.1], [0, 0, -0.19], 0.05, 0.045, { seg: 10, bevel: 0.008 }); tr.mat(...STEEL); for (let i = 0; i < 4; i++) tr.group(q => { q.rotZ(50 + i * 90); q.cyl([0.1, 0, -0.17], [0.22, 0.03, -0.06], 0.012, 0.012, { seg: 5, caps: false });  });
-  for (const [a, z] of [[20, 0.02], [200, 0.02], [80, -0.07], [260, -0.07]]) tr.group(q => { q.move(0, 0, z); q.rotZ(a); q.rotX(90); q.mat(...BLACK).box(0.18, -0.025, 0, 0.3, 0.05, 0.1, { bevel: 0 }); q.mat(...STEEL); for (const x of [0.25, 0.31]) stud(q, [x, 0.028, 0], [0, 1, 0], 0.016); blade(q, { R: TR, r0: 0.3, c: 0.254, t: 0.1, droop: 0, twist: 8, dir: 1, tip: 'square', n: 2, cuff: 0.6, band: '#b9b6a8' }); });
-  const parts = { hull: h, gun: g, rotor: rot, tail: tr }, mounts = { gun: [3.35, 0.95, 0], rotor: hub, tail };
-  if (discs) { parts.rotor_disc = disc(R); parts.tail_disc = disc(TR, 'z', 24); mounts.rotor_disc = hub; mounts.tail_disc = tail; }
+  tailRotor(tr, [[20, 0.02], [200, 0.02], [80, -0.07], [260, -0.07]], q => { q.mat(...BLACK).box(0.18, -0.025, 0, 0.3, 0.05, 0.1, { bevel: 0 }); q.mat(...STEEL); for (const x of [0.25, 0.31]) stud(q, [x, 0.028, 0], [0, 1, 0], 0.016); }, { R: TR, r0: 0.3, c: 0.254, t: 0.1, droop: 0, twist: 8, dir: 1, tip: 'square', n: 2, cuff: 0.6, band: '#b9b6a8' });
+  const parts = { hull: h, gun: g, rotor: rot, rotor_blades: rot.blades, tail: tr, tail_blades: tr.blades }, mounts = { gun: [3.35, 0.95, 0], rotor: hub, tail };
   return {
-    parts, mounts, parents: { gun: 'hull' }, dirt: 0,
-    muzzles: { main: { part: 'gun', at: [1.45, -0.31, 0] }, hellfireL: { at: [0.95, 1.2, -1.42] }, hellfireR: { at: [0.95, 1.2, 1.42] }, rocketL: { at: [1.02, 1.36, -2.14] }, rocketR: { at: [1.02, 1.36, 2.14] } },
+    parts, mounts, parents: { gun: 'hull', rotor_blades: 'rotor', tail_blades: 'tail' }, turns: { rotor: [4, R, 0.533, 32, 1], tail: [4, TR, 0.254, 20, 1] }, dirt: 0,
+    muzzles: { main: { part: 'gun', at: [1.45, -0.31, 0] }, missileL: { at: [0.95, 1.2, -1.42] }, missileR: { at: [0.95, 1.2, 1.42] }, rocketL: { at: [1.02, 1.36, -2.14] }, rocketR: { at: [1.02, 1.36, 2.14] } },
     exhaust: [[-2.45, 2.45, -1.15], [-2.45, 2.45, 1.15]], flares: [[-6.75, 1.72, 0.42, -90], [-6.75, 1.72, -0.42, 90]], seats: [], crewed: [],
     dims: { l: 14.97, w: 5.23, h: radar ? 4.87 : 3.84, clear: 0.93, rotorR: R, tailR: TR, blades: 4, tailBlades: 4, dir: 1 },
   };
@@ -550,7 +548,7 @@ function ah64({ discs = true, radar = true } = {}) {
 // ===================================================================================================================
 // UH-60 Black Hawk: fuselage 15.26 m, main rotor 16.36 m, tail rotor 3.35 m, width 2.36 m, stabilator 4.38 m, wheelbase 8.83 m
 // ===================================================================================================================
-function uh60({ discs = true, crew = true } = {}) {
+function uh60({ crew = true } = {}) {
   const h = air(), R = 8.18, TR = 1.675, hub = [0, 3.52, 0], tail = [-9.86, 3.55, 0.5], P = paintTint(0.94), P2 = paintTint(1.01), PD = paintTint(0.78), FR = paintTint(0.66), IN = [SM, '#8f9284'], DG = [SM, '#4b4e43'], RB = [M.rubber, [1.5, 1.48, 1.42]];
   const T = (p, n) => (1 + 0.05 * smooth(0.3, 0.9, n[1]) - 0.1 * smooth(-0.2, -0.8, n[1])) * (1 - 0.28 * smooth(-2.4, -3.4, p[0]) * smooth(-7.2, -3.8, p[0]) * smooth(1.6, 2.4, p[1])), sk = (S, o = {}, mat = P) => { h.mat(...mat); return S.draw(h, { tone: T, ...o }); };
   // --- fuselage: rounded nose, cockpit sill, box cabin with open doors, tapering tail boom
@@ -653,12 +651,11 @@ function uh60({ discs = true, crew = true } = {}) {
   });
   // --- tail rotor on the right side of the fin
   const tr = spins(air()); tr.mat(...GUN).cyl([0, 0, -0.08], [0, 0, 0.1], 0.11, 0.09, { seg: 12, bevel: 0.01 }); tr.cyl([0, 0, 0.1], [0, 0, 0.19], 0.05, 0.045, { seg: 8 }); tr.mat(...STEEL); for (let i = 0; i < 4; i++) tr.group(q => { q.rotZ(18 + 30 + i * 90); q.cyl([0.05, 0, 0.17], [0.24, -0.04, 0.05], 0.012, 0.012, { seg: 5, caps: false }); });
-  for (let i = 0; i < 4; i++) tr.group(q => { q.rotZ(18 + i * 90); q.rotX(90); q.mat(...BLACK).box(0.22, -0.03, 0, 0.34, 0.06, 0.12, { bevel: 0 }); q.mat(...STEEL); for (const x of [0.28, 0.36]) stud(q, [x, 0.033, 0], [0, 1, 0], 0.018); blade(q, { R: TR, r0: 0.36, c: 0.25, t: 0.1, droop: 0, twist: 10, dir: 1, tip: 'square', n: 2, cuff: 0.6, band: '#b9b6a8' }); });
-  const parts = { hull: h, gun_r: mg(1), gun_l: mg(-1), door_r: door(1), door_l: door(-1), rotor: rot, tail: tr }, mounts = { gun_r: [1.48, 1.42, 1.32], gun_l: [1.48, 1.42, -1.32], door_r: [-1.79, 0, 0], door_l: [-1.79, 0, 0], rotor: hub, tail };
-  if (discs) { parts.rotor_disc = disc(R); parts.tail_disc = disc(TR, 'z', 24); mounts.rotor_disc = hub; mounts.tail_disc = tail; }
+  tailRotor(tr, [18, 108, 198, 288].map(a => [a, 0]), q => { q.mat(...BLACK).box(0.22, -0.03, 0, 0.34, 0.06, 0.12, { bevel: 0 }); q.mat(...STEEL); for (const x of [0.28, 0.36]) stud(q, [x, 0.033, 0], [0, 1, 0], 0.018); }, { R: TR, r0: 0.36, c: 0.25, t: 0.1, droop: 0, twist: 10, dir: 1, tip: 'square', n: 2, cuff: 0.6, band: '#b9b6a8' });
+  const parts = { hull: h, gun_r: mg(1), gun_l: mg(-1), door_r: door(1), door_l: door(-1), rotor: rot, rotor_blades: rot.blades, tail: tr, tail_blades: tr.blades }, mounts = { gun_r: [1.48, 1.42, 1.32], gun_l: [1.48, 1.42, -1.32], door_r: [-1.79, 0, 0], door_l: [-1.79, 0, 0], rotor: hub, tail };
   return {
-    parts, mounts, parents: {}, yaws: { gun_r: -90, gun_l: 90 }, dirt: 0,
-    muzzles: { gun_r: { part: 'gun_r', at: [0.9, 0.02, 0] }, gun_l: { part: 'gun_l', at: [0.9, 0.02, 0] } }, ropes: [[0.8, 2.16, 1.49], [0.8, 2.16, -1.49]], exhaust: [[-2.9, 2.7, -1.2], [-2.9, 2.7, 1.2]], flares: [[-4.35, 1.5, -0.72, 90]],
+    parts, mounts, parents: { rotor_blades: 'rotor', tail_blades: 'tail' }, turns: { rotor: [4, R, 0.533, 24, 1], tail: [4, TR, 0.25, 18, 1] }, yaws: { gun_r: -90, gun_l: 90 }, dirt: 0,
+    muzzles: { doorR: { part: 'gun_r', at: [0.9, 0.02, 0] }, doorL: { part: 'gun_l', at: [0.9, 0.02, 0] } }, ropes: [[0.8, 2.16, 1.49], [0.8, 2.16, -1.49]], exhaust: [[-2.9, 2.7, -1.2], [-2.9, 2.7, 1.2]], flares: [[-4.35, 1.5, -0.72, 90]],
     seats: [[0.45, 0.76, 1.08, -90], [-0.4, 0.76, 1.08, -90], [0.45, 0.76, -1.08, 90], [-0.4, 0.76, -1.08, 90], [-0.7, 1.05, 0.27, 0], [-0.7, 1.05, -0.27, 0], [0.64, 1.05, 0.27, 180], [0.64, 1.05, -0.27, 180]], crewed: [],
     dims: { l: 15.26, w: 2.36, h: 3.76, clear: 0.5, rotorR: R, tailR: TR, blades: 4, tailBlades: 4, dir: 1, doorSlide: 1.81 },
   };
@@ -667,7 +664,7 @@ function uh60({ discs = true, crew = true } = {}) {
 // ===================================================================================================================
 // Mi-24V/P Hind: fuselage 17.5 m, main rotor 17.3 m (5 blades), tail rotor 3.91 m, stub wings 6.54 m with 12 degrees anhedral, wheelbase 4.39 m
 // ===================================================================================================================
-function hind({ discs = true, crew = true } = {}) {
+function hind({ crew = true } = {}) {
   const h = air(), g = air(), R = 8.65, TR = 1.955, hub = [0, 3.76, 0], tail = [-10.72, 3.72, -0.5], P = paintTint(0.97), P2 = paintTint(1.04), PD = paintTint(0.78), FR = paintTint(0.68), IN = [SM, '#7ea49b'], DG = [SM, '#4b4e43'], RB = [M.rubber, [1.2, 1.19, 1.14]];
   const T = (p, n) => (1 + 0.05 * smooth(0.3, 0.9, n[1]) - 0.1 * smooth(-0.2, -0.8, n[1])) * (1 - 0.36 * smooth(0.75, 0.2, p[0]) * smooth(-3.6, -0.2, p[0]) * smooth(2.35, 2.75, p[1]) * smooth(0.25, 0.6, abs(p[2]))), sk = (S, o = {}, mat = P) => { h.mat(...mat); return S.draw(h, { tone: T, ...o }); };
   // --- fuselage: narrow stepped nose with two open cockpit tubs, wide troop cabin, round tail boom
@@ -749,11 +746,11 @@ function hind({ discs = true, crew = true } = {}) {
   });
   // --- tail rotor, three blades, on the left
   const tr = spins(air()); tr.mat(...GUN).cyl([0, 0, 0.08], [0, 0, -0.12], 0.14, 0.11, { seg: 12, bevel: 0.015 }); tr.cyl([0, 0, -0.12], [0, 0, -0.22], 0.06, 0.05, { seg: 8 }); tr.mat(...STEEL); for (let i = 0; i < 3; i++) tr.group(q => { q.rotZ(14 + 40 + i * 120); q.cyl([0.05, 0, -0.2], [0.3, -0.1, -0.05], 0.013, 0.013, { seg: 5, caps: false }); });
-  for (let i = 0; i < 3; i++) tr.group(q => { q.rotZ(14 + i * 120); q.rotX(90); q.mat(...BLACK).box(0.28, -0.035, 0, 0.4, 0.07, 0.14, { bevel: 0.015 }); q.mat(...STEEL); for (const x of [0.34, 0.43]) stud(q, [x, 0.038, 0], [0, 1, 0], 0.02); blade(q, { R: TR, r0: 0.44, c: 0.31, t: 0.11, droop: 0, twist: 8, dir: 1, tip: 'square', n: 2, cuff: 0.6, band: '#a8553c' }); });
-  const parts = { hull: h, gun: g, rotor: rot, tail: tr }, mounts = { gun: [5.55, 0.82, 0], rotor: hub, tail }; if (discs) { parts.rotor_disc = disc(R); parts.tail_disc = disc(TR, 'z', 24); mounts.rotor_disc = hub; mounts.tail_disc = tail; }
+  tailRotor(tr, [14, 134, 254].map(a => [a, 0]), q => { q.mat(...BLACK).box(0.28, -0.035, 0, 0.4, 0.07, 0.14, { bevel: 0.015 }); q.mat(...STEEL); for (const x of [0.34, 0.43]) stud(q, [x, 0.038, 0], [0, 1, 0], 0.02); }, { R: TR, r0: 0.44, c: 0.31, t: 0.11, droop: 0, twist: 8, dir: 1, tip: 'square', n: 2, cuff: 0.6, band: '#a8553c' });
+  const parts = { hull: h, gun: g, rotor: rot, rotor_blades: rot.blades, tail: tr, tail_blades: tr.blades }, mounts = { gun: [5.55, 0.82, 0], rotor: hub, tail };
   return {
-    parts, mounts, parents: { gun: 'hull' }, dirt: 0,
-    muzzles: { main: { part: 'gun', at: [1.02, -0.12, 0] }, rocketL: { at: [0.72, 1.28, -1.94] }, rocketR: { at: [0.72, 1.28, 1.94] }, atgmL: { at: [0.7, 1.42, -3.35] }, atgmR: { at: [0.7, 1.42, 3.35] } },
+    parts, mounts, parents: { gun: 'hull', rotor_blades: 'rotor', tail_blades: 'tail' }, turns: { rotor: [5, R, 0.58, 10, -1], tail: [3, TR, 0.31, 14, 1] }, dirt: 0,
+    muzzles: { main: { part: 'gun', at: [1.02, -0.12, 0] }, rocketL: { at: [0.72, 1.28, -1.94] }, rocketR: { at: [0.72, 1.28, 1.94] }, missileL: { at: [0.7, 1.42, -3.35] }, missileR: { at: [0.7, 1.42, 3.35] } },
     exhaust: [[0.66, 3.02, -1.3], [0.66, 3.02, 1.3]], flares: [[-5.25, 2.06, 0.54, -90], [-5.25, 2.06, -0.54, 90]], ropes: [[1.24, 2.36, 1.5], [1.24, 2.36, -1.5]], seats: [], crewed: [],
     dims: { l: 17.5, w: 6.54, h: 3.97, clear: 0.64, rotorR: R, tailR: TR, blades: 5, tailBlades: 3, dir: -1 },
   };
@@ -762,7 +759,7 @@ function hind({ discs = true, crew = true } = {}) {
 // ===================================================================================================================
 // Ka-52 Alligator: fuselage 13.5 m, two coaxial rotors of 14.5 m (3 blades each), wing span 7.34 m, height 4.95 m, wheelbase 4.91 m
 // ===================================================================================================================
-function ka52({ discs = true, crew = true } = {}) {
+function ka52({ crew = true } = {}) {
   const h = air(), g = air(), R = 7.25, H1 = [0, 3.62, 0], H2 = [0, 4.74, 0], P = paintTint(0.92), P2 = paintTint(1.0), PD = paintTint(0.74), FR = paintTint(0.62), IN = [SM, '#789089'], DG = [SM, '#4b4e43'], DK = [SM, '#20221f'], RB = [M.rubber, [1.2, 1.19, 1.14]];
   const T = (p, n) => (1 + 0.05 * smooth(0.3, 0.9, n[1]) - 0.1 * smooth(-0.2, -0.8, n[1])) * (1 - 0.34 * smooth(-1.5, -2.3, p[0]) * smooth(-6.2, -2.8, p[0]) * smooth(1.7, 2.3, p[1]) * smooth(0.12, 0.4, abs(p[2]))), sk = (S, o = {}, mat = P) => { h.mat(...mat); return S.draw(h, { tone: T, ...o }); };
   // --- fuselage: blunt radome, wide side-by-side cockpit tub, slab-sided centre, slim tail
@@ -839,10 +836,10 @@ function ka52({ discs = true, crew = true } = {}) {
     m.mat(SM, '#4a4c43').hexa(0.18, 0.7, 0.18, 0.68, -0.08, 0.08, 0, 0.26, 0.24, { bevel: 0.03 }); m.mat(...GUN).cyl([0.66, 0, 0], [1.2, 0, 0], 0.078, 0.068, { seg: 10 }); for (const x of [0.72, 0.98]) m.cyl([x, 0, 0], [x + 0.045, 0, 0], 0.094, 0.094, { seg: 10 }); m.mat(...BLACK).hexa(1.1, 1.44, 1.1, 1.42, -0.055, 0.055, 0, 0.26, 0.23, { bevel: 0 }); m.mat(...STEEL); for (const z of [0.07, -0.07]) { row(m, [1.18, 0.057, z], [1.36, 0.057, z], [0, 1, 0], 0.09, 0.018); row(m, [0.3, 0.082, z], [0.56, 0.082, z], [0, 1, 0], 0.09, 0.018); }
     m.mat(...GUN); link(m, [0.29, top ? -0.31 : 0.32, dir * -0.12], [0.8, top ? -0.02 : 0.02, dir * -0.2], 0.018); m.mat(SM, '#4a4c43'); bar(m, [0.8, 0, dir * -0.2], [0.86, 0, dir * -0.05], 0.05, 0.05, 0); m.mat(...GUN).cyl([0.36, 0.02, dir * 0.19], [0.62, 0.02, dir * 0.17], 0.042, 0.042, { seg: 8 }); m.mat(...STEEL).cyl([0.6, 0.02, dir * 0.17], [0.9, 0.01, dir * 0.12], 0.02, 0.02, { seg: 5, caps: false }); ball(m, [0.9, 0.01, dir * 0.115], 0.036);
   });
-  const parts = { hull: h, gun: g, rotor: mk(38, 1, false), rotor2: mk(96, -1, true) }, mounts = { gun: [0.5, 1.3, 0.92], rotor: H1, rotor2: H2 }; if (discs) { parts.rotor_disc = disc(R); parts.rotor2_disc = disc(R); mounts.rotor_disc = H1; mounts.rotor2_disc = H2; }
+  const r1 = mk(38, 1, false), r2 = mk(96, -1, true), parts = { hull: h, gun: g, rotor: r1, rotor_blades: r1.blades, rotor2: r2, rotor2_blades: r2.blades }, mounts = { gun: [0.5, 1.3, 0.92], rotor: H1, rotor2: H2 };
   return {
-    parts, mounts, parents: { gun: 'hull' }, dirt: 0,
-    muzzles: { main: { part: 'gun', at: [2.12, -0.01, 0.08] }, rocketL: { at: [0.72, 1.31, -1.62] }, rocketR: { at: [0.72, 1.31, 1.62] }, atgmL: { at: [1.0, 1.34, -2.6] }, atgmR: { at: [1.0, 1.34, 2.6] } },
+    parts, mounts, parents: { gun: 'hull', rotor_blades: 'rotor', rotor2_blades: 'rotor2' }, turns: { rotor: [3, R, 0.53, 38, 1], rotor2: [3, R, 0.53, 96, -1] }, dirt: 0,
+    muzzles: { main: { part: 'gun', at: [2.12, -0.01, 0.08] }, rocketL: { at: [0.72, 1.31, -1.62] }, rocketR: { at: [0.72, 1.31, 1.62] }, missileL: { at: [1.0, 1.34, -2.6] }, missileR: { at: [1.0, 1.34, 2.6] } },
     exhaust: [[-2.0, 2.7, -1.62], [-2.0, 2.7, 1.62]], flares: [[-0.45, 2.1, 3.5, -90], [-0.45, 2.1, -3.5, 90]], seats: [], crewed: [],
     dims: { l: 13.6, w: 7.34, h: 4.95, clear: 0.78, rotorR: R, rotor2R: R, blades: 3, dir: 1, dir2: -1 },
   };

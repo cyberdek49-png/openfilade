@@ -2,6 +2,28 @@
 
 Newest version first. Battles saved with an older version open in every newer one.
 
+## 0.3.0 - 31 December 2026
+- **Drones you fly yourself.** DRONES in the top bar (Shift+D) lists every drone and every pilot with place, battery and radio link: fly it yourself, send it, let it hunt, call it back. A live window beside the map (Shift+P) shows what the chosen drone sees; a click takes the controls, Escape gives them back.
+- New scout drone of the recon team: hovers at 40 to 60 m, zooms, sees heat, points out targets to the guns with its laser and drops two grenades. It can be shot down and jammed. Land drones and one-way drones can be steered by hand too. Mouse, keyboard or gamepad.
+- Look through the sights: scope of the sniper, gunner's sight of tanks, infantry fighting vehicles and guided missiles (Shift+E). Lead a single man yourself (Shift+Q).
+- Infantry marches in column, staggered, wedge or line. Half of a squad covers while the other half runs. Men fire round their cover without looking, climb over fences and walls, and call out when a rifle jams. Prisoners can change sides.
+- Vehicles can be covered with cut branches: a tank that stands still is noticed at 72 m instead of 120 m. Vehicles no longer slip through each other.
+- A lost headquarters can be built again. Supply roads keep out of houses and use bridges you lay; lorries avoid places where they were shot at. The wounded crawl into cover, the fallen are brought home, outposts hire gunner, observer and medic. Nobody walls himself in any more.
+- Computer generals escort their supply lorries, attack together with allies, answer your marks on the map and use the scout drone.
+- From far away you see the real battlefield instead of a paper map (Options > Picture).
+- **Playing together without a server.** On any web page the game can now connect two browsers directly: the host sends an invitation code, his friend sends one back, and the battle runs between their computers.
+- Shell bursts throw long fingers of earth, tank guns and howitzers have a torn cloud of their own, rockets leave one clean line of smoke, bullets raise low torn dust and no white balls in snow. Soldiers fall by their own weight. The ground costs about a quarter less work per picture.
+- Helicopters fire from their pods and rails, with the flash where the weapon is; one that is shot down burns and trails black smoke, and a shot-down drone sparks. Rotors blur. The crew of a howitzer aims, fetches, loads and covers its ears. The thermal picture shows only what is really hot.
+- A squad sent to a sandbag wall lines the whole wall instead of crowding at one end.
+- Repaired: a finished battle kept about 350 MB on the graphics card; the first shell hole made the picture stutter; after a restart of the graphics driver the battle was drawn with empty pictures; a change of quality in the middle of a battle left the old shaders in use.
+- Ambushes out of a tunnel work: ten test ambushes ended with 56 ambushers and 3 enemies still fit, before with 0 and 30. The enemy no longer throws a grenade into the hatch in the very second he is surprised.
+- Gunners at heavy machine guns hold the gun by its grips, with their rifle put away. Nothing grows through the floor of a machine-gun nest, a tower or an outpost.
+- Whoever dies on a tower stays up there until the tower falls. Before, he lay on the ground below it when nobody had watched.
+- A tank drives into its dug pit straight. A man who climbs a fence no longer climbs back for ever.
+- Online: whoever drops out of a battle finds GO BACK IN in the menu and his seat is kept for 15 minutes. A computer that stands still for a moment is no longer thrown out, and neither are the guests of such a host.
+- Fire keeps its colour at dusk, burning fuel stays orange before it turns to smoke, and a burning house lights the ground around it.
+- A sound in the middle of the picture is heard at once.
+
 ## 0.2.2 - 30 December 2026
 - Smoke and dust end softly at the ground and at walls, and thin out at their rims. A fault that came in with 0.2.0 cut them off in hard lines.
 - White trails behind flying debris are one line of smoke instead of a string of beads.

@@ -187,13 +187,16 @@ export function rulesText(s) {
     case 'squads': add('squads'); add(p['squads.goal'] === 'hold' ? 'squadsHold' : 'squadsWipe', { t: valText('squads.hold', p['squads.hold']) }); add(p['squads.relief'] ? 'squadsRelief' : 'squadsNone', { n: t('rule.times.' + p['squads.relief']), t: valText('squads.gap', p['squads.gap']) }); break;
     case 'sd': add(p['sd.sites'] > 1 ? 'sd' : 'sd1', { n: p['sd.sites'] }); add('sdPlant', { p: valText('sd.plant', p['sd.plant']), f: valText('sd.fuse', p['sd.fuse']), d: valText('sd.defuse', p['sd.defuse']) }); add('sdTime', { t: valText('sd.time', p['sd.time']) }); add(p['sd.rounds'] > 1 ? 'sdRounds' : 'sdOne', { n: p['sd.rounds'], w: (p['sd.rounds'] >> 1) + 1 }); break;
     case 'defend': add(p['defend.first'] ? 'defend' : 'defendNow', { t: valText('defend.first', p['defend.first']) }); if (s.teams[0].seats.length > 1) add('defendCo', { n: s.teams[0].seats.length }); add(p['defend.waves'] ? 'defendWin' : 'defendEndless', { n: p['defend.waves'] }); add('defendLose', { t: valText('defend.hold', p['defend.hold']) }); break;
-    case 'front': add('front', { n: p.tickets }); add(p['front.role'] === 'attack' ? 'frontA' : 'frontD'); add('frontHq'); if (p['front.reserve']) add('frontRes'); if (p.limit) add('frontTime', { n: p.limit }); break;
+    case 'front': add('front', { n: p.tickets }); add(p['front.role'] === 'attack' ? 'frontA' : 'frontD'); add('frontHq'); if (p['front.reserve']) add('frontRes'); if (mapOpt(s.map).time === 'dusk' && nightOf(p.limit, 'dusk')) add(p.limit ? 'frontDusk' : 'frontDark', { n: p.limit }); else if (p.limit) add('frontTime', { n: p.limit }); break;
     case 'sandbox': add('sandbox'); add('sandbox2'); add(p['sandbox.enemy'] === 'ai' ? 'sandboxAi' : p['sandbox.enemy'] === 'idle' ? 'sandboxIdle' : 'sandboxNone'); break;
   } if (p.limit && ['skirmish', 'squads'].includes(s.mode)) add('limit', { n: p.limit }); return o;
 }
 export const facName = f => t('fac.' + f), aiName = (f, n) => { const [a, b] = nameOf(f, n); return t('ai.rank' + n % 4) + ' ' + (f === 'rebel' ? a : b); };
 export const titleOf = o => t('menu.' + (o.mode || 'skirmish'));
 
+// A battle of FRONTLINES that begins at dusk goes on into the night, one that begins by day ends in the evening: from which minute to which the light goes over. NIGHT = false: switched off until its light has been looked at in the real picture
+const NIGHT = false;
+export const nightOf = (limit, time) => { if (!NIGHT || time !== 'dusk' && !limit) return null; const L = limit || 40; return (time === 'dusk' ? [L * .06, L * .5] : [L * .62, L]).map(v => Math.round(v * 2) / 2); };
 // --- the result -------------------------------------------------------------------------------------------------------------
 export function buildOpt(s, { seed = newSeed(), player = '', watch = false } = {}) {
   const p = s.p, r = rng32(seed), mode = s.mode === 'skirmish' ? p.goal : s.mode, gen = GENERALS.slice(0, -1); let me = watch ? -1 : 0, n = 0;
@@ -207,7 +210,7 @@ export function buildOpt(s, { seed = newSeed(), player = '', watch = false } = {
     case 'sandbox': rules.endless = true; rules.limit = 0; rules.sandbox = { free: g('free'), instant: g('instant'), place: g('place'), tech: g('tech'), god: g('god'), enemy: g('enemy') }; if (g('enemy') !== 'ai') teams.forEach((T, i) => T.players.forEach(q => { if (q.ai) q.ai = { general: 'idle', difficulty: 0, supply: 0 }; })); break;
     case 'tutorial': rules.endless = true; rules.limit = 0; rules.tutorial = { lesson: s.lesson }; break;
   }
-  const M_ = { ...s.map, sides: Math.max(2, teams.length) }, map = mapOpt(M_); return { mode: s.mode, map, seed, teams, rules, me, speed: p.speed, title: titleOf(s), place: placeOf(M_), code: M_.edits ? '' : mapCode(M_), setup: structuredClone(s) };
+  const M_ = { ...s.map, sides: Math.max(2, teams.length) }, map = mapOpt(M_); if (rules.front && nightOf(p.limit, map.time)) rules.front.night = nightOf(p.limit, map.time); return { mode: s.mode, map, seed, teams, rules, me, speed: p.speed, title: titleOf(s), place: placeOf(M_), code: M_.edits ? '' : mapCode(M_), setup: structuredClone(s) };
 }
 // The same facts one by one, for lists and headlines
 export const factsOf = o => { const m = o.map || {}; return { mode: titleOf(o), sides: (o.teams || []).map(T => T.players.length).join(' v '), place: o.place || (m.seed ? placeOf(m) : ''), size: m.size ? valText('size', m.size) : '', theme: m.theme ? valText('theme', m.theme) : '', time: m.time ? valText('time', m.time) : '', code: o.code || (m.seed && !m.edits ? mapCode(m) : '') }; };

@@ -13,9 +13,10 @@ export const MAX = { text: 1 << 16, opt: 1 << 19, chunk: 1 << 15, state: 48e6, c
 export const STATE = 1, HEAD = 6;
 
 // Time and packing go through this object, so that a test can put its own in: a whole network battle then runs in one process, as fast as the computer can, and always in the same way
-export const SYS = { now: () => Date.now(), later: (f, ms) => setTimeout(f, ms), stop: t => clearTimeout(t), pack: u8 => pipe(u8, new CompressionStream('deflate-raw')), unpack: u8 => pipe(u8, new DecompressionStream('deflate-raw')) };
-const pipe = async (u8, s) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(s)).arrayBuffer());
-export const pack = u8 => SYS.pack(u8), unpack = u8 => SYS.unpack(u8);
+export const SYS = { now: () => Date.now(), later: (f, ms) => setTimeout(f, ms), stop: t => clearTimeout(t), pack: u8 => pipe(u8, new CompressionStream('deflate-raw')), unpack: (u8, max) => pipe(u8, new DecompressionStream('deflate-raw'), max) };
+// max: what comes from other people may not blow up to any size
+async function pipe(u8, s, max = Infinity) { const r = new Blob([u8]).stream().pipeThrough(s).getReader(), L = []; let n = 0, at = 0; for (;;) { const { done, value } = await r.read(); if (done) break; if ((n += value.length) > max) { r.cancel().catch(() => {}); throw new Error('too large'); } L.push(value); } const all = new Uint8Array(n); for (const p of L) { all.set(p, at); at += p.length; } return all; }
+export const pack = u8 => SYS.pack(u8), unpack = (u8, max) => SYS.unpack(u8, max);
 
 // A state cut into binary messages
 export function* cut(id, n, z, bytes) { const N = MAX.chunk; let at = 0, first = true; do { const part = bytes.subarray(at, at + N), h = first ? HEAD + 12 : HEAD, out = new Uint8Array(h + part.length), D = new DataView(out.buffer); at += part.length; out[0] = STATE; out[1] = (first ? 1 : 0) | (at >= bytes.length ? 2 : 0); D.setUint32(2, id); if (first) { D.setUint32(6, n); D.setUint32(10, z); D.setUint32(14, bytes.length); } out.set(part, h); first = false; yield out; } while (at < bytes.length); }

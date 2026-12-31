@@ -15,6 +15,7 @@ import { SQUADS, VEHICLES, STRUCTURES, cardsFor } from '../sim/data/units.js';
 import { General, STYLES, PLAN_TEXT, skill } from '../ai/index.js';
 
 const CSS = `
+.h-sb:not(.h-tk) .tb2,.h-sb:not(.h-tk) .tb2.mid{margin-top:3.7rem}/* below the long row of buttons */
 .tb-btns .sbc::before{content:"";position:absolute;left:0;right:0;top:-1px;height:.2rem;background:var(--sc);border-radius:.5rem .5rem 0 0}.tb-btns .sbc{color:#cfd0d1!important}
 .h-left.sbx>.tl{display:none!important}
 .sbp{width:45.4rem;margin:1.1rem 0 0 .44rem;padding:1.05rem 1.16rem 1.16rem;display:flex;flex-direction:column;gap:.85rem;flex:0 1 auto;min-height:0}
@@ -53,7 +54,7 @@ class Wipe {
 
 export class SandBox {
   constructor(h) {
-    this.h = h; this.on = !!h.w?.rules?.sandbox && !!h.P; this.t = 0; if (!this.on) return; addCss('sandbox', CSS, '.hud'); const T = h.topbar, b = (cn, html, fn, tip) => { const e = btn('of-btn soft ' + cn, null, html, () => { h.sound('click'); fn(); }); h.tips.on(e, tip, { side: 'down' }); return e; }, k = id => `<i class="k">${id}</i>`;
+    this.h = h; this.on = !!h.w?.rules?.sandbox && !!h.P; this.t = 0; if (!this.on) return; addCss('sandbox', CSS, '.hud'); h.root.classList.add('h-sb'); const T = h.topbar, b = (cn, html, fn, tip) => { const e = btn('of-btn soft ' + cn, null, html, () => { h.sound('click'); fn(); }); h.tips.on(e, tip, { side: 'down' }); return e; }, k = id => `<i class="k">${id}</i>`;
     this.o = { team: 1, tab: 0, kind: null, n: 1, vet: 0 }; this.rest = new Map(); this.open = '';
     this.bA = b('', t('hud.ai') + k('K'), () => this.show('ai'), () => t('tip.ai')); this.bU = b('', t('hud.units') + k('U'), () => this.show('units'), () => t('tip.units')); this.bB = b('', t('hud.build') + `<i class="k">${h.key$('wheel')}</i>`, () => { if (h.rightOff) h.toggleRight(false); else h.toggleRight(true); }, () => t('tip.build') + h.cap('wheel')); this.bC = b('sbc', '<span></span>', () => this.command(), () => t('tip.command')); T.bTips.after(this.bA, this.bU, this.bB, this.bC); show(this.bU, !!h.w.rules.sandbox.place);
     this.box = el('div', 'sbp of-pan2 hit'); T.tl.before(this.box); show(this.box, false); this.label();

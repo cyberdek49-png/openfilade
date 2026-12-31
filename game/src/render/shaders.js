@@ -3,6 +3,8 @@ export const COMMON = /* glsl */`
 precision highp sampler2DArray; precision highp sampler2DShadow;
 uniform vec3 uSunDir, uSunCol, uSkyCol, uGndCol, uViewDir, uCamPos, uDust, uSnowCol;
 uniform float uPersp, uTime, uSnow, uWet, uCloud, uExposure;
+uniform float uHeat;          // 1 = thermal picture (thermal.js): everything writes how warm it is instead of its colour, r = warmth, g = head and shoulders of a living enemy
+vec4 warmFx(vec4 o){ float l = max(o.r, max(o.g, o.b)), h = clamp(max(o.r - 1.25 * o.b - 0.9 * o.a, (l - 4.0) * 0.8), 0.0, 1.3), a = o.a * mix(0.5, 1.0, min(h, 1.0)); return vec4(a * 0.20 + h, 0.0, 0.0, a); } // effects (premultiplied): fire is hot, smoke and dust are cold and hide only half as much
 uniform vec4 uMap;            // map width, height (m), 1/width, 1/height
 uniform mat4 uShadowM; uniform vec4 uShadowP; // texel (uv), depth bias, normal offset (m), strength
 uniform sampler2D uNoise;     // tiling RGBA noise, 256 px
@@ -40,6 +42,8 @@ float cloudAt(vec3 wp){
   float n = texture(uNoise, q).r * 0.65 + texture(uNoise, q * 2.7 + 0.31).g * 0.35;
   return 1.0 - uCloud * smoothstep(0.47, 0.66, n);
 }
+// The same surface in the thermal picture: dark grey with its own light and shade; snow is colder than all that looks out of it
+vec3 cold(vec3 c){ float l = dot(c, vec3(0.3, 0.59, 0.11)) * uExposure, k = l / (l + 0.55); return vec3(0.07 + 0.25 * mix(k, 1.0 - k, uSnow), 0.0, 0.0); }
 // Sun + sky + ground bounce. trans = light passing through leaves/cloth.
 vec3 shade(vec3 alb, vec3 N, vec3 V, vec3 wp, float rough, float metal, float ao, float sh, float trans){
   vec3 L = uSunDir; float nl = dot(N, L);
@@ -62,7 +66,7 @@ vec3 shade(vec3 alb, vec3 N, vec3 V, vec3 wp, float rough, float metal, float ao
   vec3 R = reflect(-V, N); vec3 env = mix(uGndCol * 0.8, uSkyCol * 1.25, smoothstep(-0.25, 0.45, R.y));
   vec3 Fa = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - nv, 5.0);
   col += env * Fa * ao * (1.0 - rough * 0.65);
-  return col;
+  return uHeat > 0.5 ? cold(col) : col;
 }
 vec3 bumpN(vec3 N, vec3 wp, float h0, float hx, float hy, float k){
   vec3 sx = dFdx(wp), sy = dFdy(wp), r1 = cross(sy, N), r2 = cross(N, sx); float det = dot(sx, r1);
@@ -84,7 +88,7 @@ in vec4 iT;   // accent colour rgb, alpha/dither
 #endif
 #ifdef SKIN
 uniform sampler2D uAnim; in vec3 aBone; in vec4 iAn; // frame A, frame B, blend, unused
-mat4 boneM(float b, float f){ int y = int(f), x = int(b) * 3; vec4 r0 = texelFetch(uAnim, ivec2(x, y), 0), r1 = texelFetch(uAnim, ivec2(x + 1, y), 0), r2 = texelFetch(uAnim, ivec2(x + 2, y), 0);
+mat4 boneM(float b, float f){ int i = int(f), x = (i & 15) * 69 + int(b) * 3, y = i >> 4; /* 16 poses of 23 bones side by side (render/soldiers.js) */ vec4 r0 = texelFetch(uAnim, ivec2(x, y), 0), r1 = texelFetch(uAnim, ivec2(x + 1, y), 0), r2 = texelFetch(uAnim, ivec2(x + 2, y), 0);
   return transpose(mat4(r0, r1, r2, vec4(0.0, 0.0, 0.0, 1.0))); }
 mat4 boneB(float b){ mat4 a = boneM(b, floor(iAn.x)) * (1.0 - fract(iAn.x)) + boneM(b, floor(iAn.x) + 1.0) * fract(iAn.x); if (iAn.z > 0.001) a = a * (1.0 - iAn.z) + (boneM(b, floor(iAn.y)) * (1.0 - fract(iAn.y)) + boneM(b, floor(iAn.y) + 1.0) * fract(iAn.y)) * iAn.z; return a; }
 #endif
@@ -127,7 +131,7 @@ void solidVertex(){
   #ifdef INST
   { float ly = max(p.y, 0.0); p.x += iQ.x * ly; p.z += iQ.y * ly; } // the man leans into his movement
   #ifdef FOLDS
-  vS = vec4(fract(aBone.x), fract(aBone.y), iQ.z, iP.w); // the bones use the whole numbers only
+  vS = vec4(fract(aBone.x), fract(aBone.y), iQ.z, uHeat > 0.5 ? smoothstep(1.29, 1.36, position.y) : iP.w); // the bones use the whole numbers only. Thermal picture: 1 = head and shoulders
   #endif
   #endif
   #endif
@@ -149,7 +153,7 @@ void solidVertex(){
   if (vL > 99.5) vC.rgb *= iT.rgb; // uniform colour of this soldier
   #endif
   if (vL > 99.5) vL = vL < 100.5 ? P.x : P.x; // paint and cloth slots take the layer of this vehicle or soldier
-  vX = vec4(P.y, P.z, p.y, P.w);
+  vX = vec4(P.y, uHeat > 0.5 ? position.x : P.z, p.y, P.w); // thermal picture: how far forward on the part, in place of the highlight
   vec4 w = vec4(p, 1.0);
   #ifdef INST
   w = instanceMatrix * w; n = mat3(instanceMatrix) * n;
@@ -254,11 +258,31 @@ void main(){
   // burnt out
   if (vX.x > 0.0) { float b = smoothstep(0.0, 0.35, vX.x * 1.35 - nz.g * 0.35 - (1.0 - h) * 0.0); vec3 ch = mix(vec3(0.030, 0.027, 0.025), vec3(0.16, 0.085, 0.045), smoothstep(0.52, 0.75, nz.b) * 0.7) * (0.55 + 0.9 * h); alb = mix(alb, ch, b * 0.94); rough = mix(rough, 0.95, b); metal *= 1.0 - b; }
   rough = mix(rough, rough * 0.55, uWet * (1.0 - metal)); alb *= 1.0 - 0.3 * uWet;
+  #ifdef FOLDS
+  if (uHeat > 0.5) { // thermal picture: skin shines, cloth keeps some of it back, webbing and steel most of it; from further off only the warm shape is left. vT: -(1 + how warm), living enemy, glow of the barrel
+    float px = 1.0 / max(min(length(dFdx(vW)), length(dFdy(vW))), 1e-5), far = smoothstep(90.0, 18.0, px), live = 0.0, foe = 0.0, hot = 0.0, m = skin ? hair ? 0.74 : 1.0 : cloth ? 0.80 : gear ? mix(0.36, 0.62, far) : mix(0.24, 0.40, far);
+    #ifdef INST
+    if (vT.r < -0.5) { live = clamp(-vT.r - 1.0, 0.0, 1.0); foe = vT.g; hot = vT.b; }
+    #endif
+    m *= (0.74 + 0.26 * max(dot(N, V), 0.0)) * mix(0.82, 1.0, ao); outColor = vec4(max(mix(0.19, m, live), hot * smoothstep(0.28, 0.50, vX.y)), foe * vS.w, 0.0, 1.0); return;
+  }
+  #endif
   float sh = shadowAt(vW, normalize(vN));
   #ifdef FOLDS
   vec3 col = shade(alb, normalize(N + V * max(0.0, 0.34 - dot(N, V))), V, vW, clamp(rough, 0.08, 1.0), metal, ao, sh, 0.0); // no bright dots along edges that are seen from the side
   #else
   vec3 col = shade(alb, N, V, vW, clamp(rough, 0.08, 1.0), metal, ao, sh, 0.0);
+  if (uHeat > 0.5) { // thermal picture: glass shows the cold sky; engine and exhaust, belts and wheels, barrels are as warm as they have worked (thermal.js part()), a wreck glows all over
+    float w = vL == GLASS ? 0.05 + 0.12 * col.r : vL == GLASS_LIT ? 0.07 + 0.25 * uLit : col.r;
+    #ifdef INST
+    if (vT.r < -0.5) { float k = -vT.r, e = k - 1.0, d = length(vec2(vX.y - vT.g, (vX.z - vT.b) * 1.3)); if (k < 2.5) w += e * (0.62 * exp(-d * d * 0.7) + 0.16 * exp(-d * d * 0.12) + (vL == TRACK || vL == RUBBER ? 0.34 : 0.03)); else if (k < 4.5) w += (k - 3.0) * 0.72 * smoothstep(0.3, 1.6, vX.y); else w = mix(w, 1.12, min(k - 5.0, 1.0) * (0.42 + 0.58 * smoothstep(0.30, 0.66, nz.g * 0.6 + nz.b * 0.4))); }
+    #endif
+    outColor = vec4(w, 0.0, 0.0, 1.0);
+    #if defined(CUT) && defined(A2C)
+    outColor.a = ca;
+    #endif
+    return;
+  }
   #endif
   #ifdef FOLDS
   { float e = 1.0 - max(dot(N, V), 0.0), nl = dot(N, uSunDir); if (skin && !hair) col += alb * vec3(0.50, 0.21, 0.12) * uSunCol * (0.15 * smoothstep(-0.35, 0.05, nl) * smoothstep(0.6, 0.05, nl) * sh); // light that leaves the skin again beside the edge of the shade

@@ -20,7 +20,7 @@ void main(){ int s = int(vB.y + 0.5); vec3 c = uTc[s]; vec2 p = vec2(vF.x * 1.6 
   else if (s == 2) { m = 1.0 - smoothstep(0.0, w, abs(p.y) - 0.045); m = max(m, 1.0 - smoothstep(0.0, w, seg(p, vec2(-0.30, -0.26), vec2(-0.30, 0.26), 0.035))); }
   c = mix(c, s == 3 ? c : vec3(0.80, 0.77, 0.70), m * 0.92); c *= 0.90 + 0.10 * step(0.03, min(min(vF.x, 1.0 - vF.x), min(vF.y, 1.0 - vF.y)));
   vec3 n = normalize(gl_FrontFacing ? vN : -vN); if (dot(n, uViewDir) < 0.0) n = -n; vec3 L = uSunDir; float d = dot(n, L), sh = shadowAt(vW, n), thru = max(-d, 0.0) * 0.45 + max(d, 0.0); // light also shines through the cloth
-  vec3 col = c * (uSunCol * thru * sh + mix(uGndCol, uSkyCol, n.y * 0.5 + 0.5)) ; col += c * vB.w * 0.6; o = vec4(col, 1.0); }`;
+  vec3 col = c * (uSunCol * thru * sh + mix(uGndCol, uSkyCol, n.y * 0.5 + 0.5)) ; col += c * vB.w * 0.6; o = vec4(uHeat > 0.5 ? cold(col) : col, 1.0); }`;
 
 export class FlagLayer {
   constructor(gfx, bank, { map, height = 8.6, cap = 24 } = {}) {

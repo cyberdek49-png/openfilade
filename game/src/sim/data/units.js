@@ -34,7 +34,7 @@ export const SQUADS = Object.fromEntries([
   SQ('rifle', 'Rifle Squad', 275, 41, ['leader', 'rifle', 'rifle', 'at', 'support', 'rifle', 'rifle', 'rifle', 'rifle'], { up: { med: [6, 'medic'], research: [7, 'marksman'] }, desc: 'Backbone of the army. Takes and holds ground, storms trenches and houses. A medic joins once you own a Medic Tent, a marksman with a Research Centre.' }),
   SQ('mg', 'MG Team', 190, 34, ['mg', 'support', 'mg', 'support', 'rifle'], { desc: 'Two machine guns. Pins whatever it can see. Slow to set up, deadly from windows and trenches.' }),
   SQ('at', 'AT Team', 145, 20, ['at', 'at', 'rifle'], { desc: 'Two rocket gunners. Four hits kill a tank from the front, one or two from behind.' }),
-  SQ('recon', 'Recon Team', 420, 32, ['marksman', 'drone', 'rifle', 'rifle'], { desc: 'Sees far and flies FPV drones: let it hunt on its own or steer the drone yourself.' }),
+  SQ('recon', 'Recon Team', 420, 32, ['marksman', 'drone', 'rifle', 'rifle'], { desc: 'Sees far. A scout drone finds targets for your guns, four FPV drones attack them: let them fly on their own or steer them yourself.' }),
   SQ('engineer', 'Engineers', 440, 34, ['engineer', 'engineer', 'engineer', 'engineer', 'rifle', 'rifle'], { desc: 'Repair vehicles and buildings, lay mines and wire, blow walls open.' }),
   SQ('manpads', 'MANPADS Team', 400, 24, ['manpads', 'rifle'], { desc: 'Shoulder-fired missiles against helicopters and jets.' }),
   SQ('mortar', 'Mortar Section', 440, 36, ['mortar', 'loader', 'mortar', 'loader'], { desc: 'Two tubes. High-explosive or smoke on any spot within 250 m. Loaders fetch new rounds.' }),
@@ -44,6 +44,7 @@ export const SQUADS = Object.fromEntries([
   SQ('sf', 'Special Forces', 735, 8, ['leader', 'saw', 'sniper', 'at', 'drone'], { need: 'research', drop: 1, vet: 3, desc: 'Fully trained veterans. They parachute exactly where you point.' }),
   SQ('medevac', 'Medevac', 42, 8, ['medic'], { need: 'medic', auto: 'medevac', from: 'medic', desc: 'Goes out on his own to fetch the wounded within 170 m of the tent.' }),
   SQ('hqguard', 'HQ Guard', 0, 0, ['mg', 'at', 'manpads'], { hidden: 1 }), SQ('outpostcrew', 'Outpost Crew', 0, 0, ['gunner', 'gunner', 'observer'], { hidden: 1 }), SQ('runner', 'Runner', 30, 6, ['runner'], { hidden: 1, auto: 'runner', from: 'outpost', desc: 'Fetches two crates at a time from the base for the outpost.' }), SQ('crew', 'Vehicle Crew', 0, 0, ['crew', 'crew', 'crew'], { hidden: 1 }),
+  SQ('opgunner', 'Gunner', 26, 7, ['gunner'], { hidden: 1, from: 'outpost', post: 2, desc: 'Takes one of the two heavy machine guns of the outpost.' }), SQ('opwatch', 'Observer', 26, 7, ['observer'], { hidden: 1, from: 'outpost', post: 1, desc: 'Watches the ground in front of the outpost with his binoculars. Takes a gun when its gunner falls.' }), SQ('opmedic', 'Medic', 42, 8, ['medic'], { hidden: 1, from: 'outpost', post: 1, desc: 'Stays in the outpost and treats everybody who is hit in it or close by.' }), // post = how many of them an outpost has, sim/outpost.js
 ].map(s => [s.id, s]));
 
 // Vehicles. cls: trk | whl | heli. hp and armour: explosive points x1 front, x1.5 side, x3 rear; soft = every hit counts x4.2, weak = extra factor for direct hits of one kind of weapon, small arms hurt it. v = top speed m/s on good ground, acc m/s2, tr = turn rate rad/s, seats = passengers.
@@ -99,7 +100,7 @@ export const STRIKES = {
 // small = soldiers can build it with shovels, hands = only soldiers can (a digger cannot lay mines). under = below ground (tunnels.js). Prices of the defences are those of the sharp reference picture.
 const B = (id, name, cost, hp, size, o) => ({ id, name, cost, hp, size, t: 12, sight: 60, tab: 'base', side: ['west', 'east', 'rebel'], ...o }), D = (id, name, cost, hp, size, o) => B(id, name, cost, hp, size, { tab: 'def', sight: 0, small: 1, ...o });
 export const STRUCTURES = Object.fromEntries([
-  B('hq', 'Headquarters', 0, 3600, [30, 30], { hidden: 1, sight: 95, base: 1, crates: 20, cram: 1 }),
+  B('hq', 'Headquarters', 600, 3600, [30, 30], { t: 26, hidden: 1, sight: 95, base: 1, crates: 20, cram: 1, desc: 'Only when yours is lost. Comes with its guard, a gun against rockets and drones, and a supply drop from the air every two minutes.' }),
   B('fob', 'Forward Base', 175, 1440, [22, 22], { t: 13, sight: 80, base: 1, crates: 12, desc: 'Every other building needs one nearby. Unlocks lorries. Refills men and guns around it. The number at the cursor is what each delivery will bring.' }),
   B('barracks', 'Barracks', 170, 700, [16, 11], { t: 12, desc: 'Trains infantry. More barracks train faster and make units cheaper.' }),
   B('factory', 'Factory', 340, 900, [20, 14], { t: 14, side: ['west', 'east'], desc: 'Assembles vehicles. Tanks also need a Research Centre.' }),
@@ -130,9 +131,9 @@ export const STRUCTURES = Object.fromEntries([
   D('aidpost', 'Tunnel Aid Post', 120, 420, [7.2, 7.2], { t: 26, side: ['rebel'], under: 1, beds: 8, need: 'medic', desc: 'Eight beds below ground, out of reach of the guns. Medevacs carry the wounded down.' }),
   D('tbarracks', 'Tunnel Barracks', 130, 520, [7.2, 7.2], { t: 26, side: ['rebel'], under: 1, desc: 'Trains infantry below ground. They walk out of the nearest hatch.' }),
 ].map(b => [b.id, b]));
-// Cards in the right-hand panel, in order. Trench tools are free and appear first among the defences.
+// Cards in the right-hand panel, in order. Trench tools are free and appear first among the defences. The headquarters stands last: its card is only there while the player has none (cards.js), so no other card moves when it comes.
 export const CARDS = {
-  base: ['fob', 'barracks', 'factory', 'research', 'helipad', 'medic', 'outpost', 'silo'],
+  base: ['fob', 'barracks', 'factory', 'research', 'helipad', 'medic', 'outpost', 'silo', 'hq'],
   def: ['t:fire', 't:comm', 't:sap', 't:pit', 't:dugout', 'wire', 'mines', 'camonet', 't:tank', 'twall', 'hedgehogs', 'mgnest', 'tower', 'tunnel', 'tile', 'dump', 'charge', 'aidpost', 'tbarracks', 'bunker', 'pillbox', 'dline', 'sandbags', 'aagun', 'ied'],
   inf: ['rifle', 'mg', 'at', 'recon', 'engineer', 'manpads', 'mortar', 'sniper', 'atgm', 'support', 'sf', 'medevac'],
   veh: ['digger', 'lorry', 'ammo', 'ambulance', 'utility', 'bridgelayer', 'mrap_west', 'stryker', 'bradley', 'leopard2', 'gepard', 'howitzer', 'uh60', 'ah64', 'mrap_east', 'btr80', 'bmp3', 't90', 'kub', 'grad', 'tos', 'hind', 'ka52', 'technical', 'rebel4x4', 'radar_truck', 'katyusha', 'landdrone', 't72', 'scud', 's:jdam', 's:a10', 's:su35', 's:airstrike', 's:napalm', 's:mines', 's:shahed', 's:barrage'],

@@ -14,7 +14,7 @@ import { factsOf, rulesText, aiText } from './modes-def.js';
 import { settings } from './settings.js';
 
 export const STAGES = { ground: 0, houses: .16, ways: .34, sides: .46, models: .54, light: .7, picture: .8, sound: .92 };
-export const TIPS = 30;
+export const TIPS = 32;
 const painted = () => new Promise(ok => { let done = false; const f = () => { if (!done) { done = true; ok(); } }; requestAnimationFrame(() => requestAnimationFrame(f)); setTimeout(f, 120); });
 let lastTip = Math.floor(Math.random() * TIPS);
 
@@ -30,7 +30,7 @@ export function loadingScreen(sh, opt = {}) {
     progress(v) { if (!over) set(v); },
     note(title, text) { said = true; over_.textContent = title; tip.textContent = text; },
     async done() { if (over) return; over = true; set(1); await painted(); el.classList.add('gone'); await new Promise(ok => setTimeout(ok, settings.get('calm') ? 60 : 420)); if (el.isConnected) sh.close(); },
-    fail(e, again = () => sh.start(opt)) { if (over) return; over = true; clearInterval(timer); sh.sound('ui_deny'); fill(box, h('div.ld-bad', h('h2', t('load.failed')), h('p', t('load.failed.t')), h('code', String(e?.message || e || '').slice(0, 300)), h('div.dlg-b', again && btn(t('load.again'), again, 'go', { 'data-first': '' }), btn(t('pau.quit'), () => sh.home(), again ? undefined : 'go')))); },
+    fail(e, again = () => sh.start(opt)) { if (over) return; over = true; clearInterval(timer); sh.sound('ui_deny'); fill(box, h('div.ld-bad', h('h2', t('load.failed')), h('p', t(has(e?.message) ? e.message : 'load.failed.t')), has(e?.message) ? null : h('code', String(e?.message || e || '').slice(0, 300)), h('div.dlg-b', again && btn(t('load.again'), again, 'go', { 'data-first': '' }), btn(t('pau.quit'), () => sh.home(), again ? undefined : 'go')))); },
   };
   return { el, api, shade: 'dark', title: F.place, music: null, back: () => true, show: () => map.resize(), dispose: () => { clearInterval(timer); map.dispose(); } };
 }

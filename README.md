@@ -20,7 +20,7 @@ You give the orders. Your men are the ones who have to carry them out. Every sol
 <td><a href="docs/media/storm.webp"><img src="docs/media/storm_s.webp" alt="A wall of fire across a desert plain, infantry in front of it"></a><br><b>Bring the rain.</b><br>Mortars, howitzers, rocket launchers, jets, gunships, fire bombs and one missile silo. Craters stay. Woods burn.</td>
 </tr>
 <tr>
-<td><a href="docs/media/drone.webp"><img src="docs/media/drone_s.webp" alt="View through the goggles of an FPV drone, a tank behind a house"></a><br><b>Fly it yourself.</b><br>Let the drones hunt on their own, or put on the goggles and steer one onto the engine deck by hand.</td>
+<td><a href="docs/media/drone.webp"><img src="docs/media/drone_s.webp" alt="View through the goggles of an FPV drone, a tank behind a house"></a><br><b>Fly it yourself.</b><br>Let the drones hunt on their own, or put on the goggles and steer one onto the engine deck by hand. A live window beside the map shows what your drone sees.</td>
 <td><a href="docs/media/medic.webp"><img src="docs/media/medic_s.webp" alt="A medic kneels beside a wounded man in the snow"></a><br><b>Nobody gets left behind.</b><br>Every man is hit, bleeds and calls for help on his own. Comrades drag him into cover, a medic works on him, an ambulance takes him to a bed.</td>
 </tr>
 </table>
@@ -40,6 +40,8 @@ And this is what it looks like while you play:
 
 Your first five minutes: *Tutorial* explains everything step by step. If you would rather be thrown in, take *Skirmish* and build a barracks, then infantry, then a supply lorry. Hold the flags. When a squad is pinned down, smoke first, then the assault.
 
+Worth trying early: `Shift+D` lists your drones, `Shift+K` puts you into the pilot's goggles, `Shift+P` opens the live window, `Shift+E` looks through the sight of a sniper or a tank, `Shift+Q` lets you lead a single man. Mouse, keyboard or gamepad.
+
 What there is:
 - three sides (West, East, Rebels), 12 kinds of squads, 30 vehicles and aircraft, 28 buildings and field works, air strikes from the guided bomb to the carpet
 - five computer generals with a character of their own, from 25 % to 400 %, alone, in teams or everybody against everybody
@@ -47,7 +49,7 @@ What there is:
 - villages, towns, farmland, rivers, tower blocks, old towns and desert ruins, in autumn, winter, summer and desert, by day or at dusk; the maps are generated, and there is a map editor
 - saved battles, recordings of every battle, English, German and Chinese
 
-**With friends:** for now the online battle runs through a small relay that one of you starts on his computer (in the folder `game`: `npm run build`, then `npm run relay`); everybody opens the address it prints. Being built right now: open lobbies with chat, from browser to browser, without a server and free for everybody.
+**With friends, free and without a server:** *Multiplayer*, open a game, send your friend the invitation code, he sends one back, and your two browsers talk directly. Being built right now: open lobbies with chat, so that you find each other without codes, free for everybody. Whoever would rather run a small server of his own: `npm run build`, then `npm run relay` in the folder `game`.
 
 ## Change it
 
@@ -73,8 +75,7 @@ Open http://localhost:8080. Now open `game/src/sim/data/units.js`, find `'leopar
 
 ## What is not good yet
 
-This is version 0.2 and it is honest about it:
-- Two things in the trailer come with version 0.3 and are not in the game yet: the view through a rifle scope and the thermal picture.
+This is version 0.3 and it is honest about it:
 - It was built on a machine without a graphics card. How many frames a second it makes on yours is something we do not know: [tell us](https://github.com/cyberdek49-png/openfilade/issues/new?title=Frames%20per%20second%20on%20...&body=Graphics%20card%3A%0AScreen%20size%3A%0AQuality%20setting%20(Options%20%3E%20Picture)%3A%0AFrames%20per%20second%20at%20the%20start%20%2F%20in%20a%20big%20fight%3A). There are lower levels under *Options > Picture*.
 - Firefox and Safari have hardly been tried.
 - The generals can be beaten by a fast rush.

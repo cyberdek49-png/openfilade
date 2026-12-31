@@ -1,7 +1,7 @@
 // The computer opponent. One General per computer player, asked once per tick: think(world) -> commands {p, c, ...}, the same commands a human's mouse makes. He never changes the world himself and never looks at what his side does not know.
 //
 // new General(world, playerIndex, { style, level, seed, land })   style: gambit | echelon | dem | fox | siege | random (styles.js)   level: 25..400 percent   land: coarse map shared by several generals (know.js survey)
-// Parts, mixed into the class: know.js (land, memory of the enemy, danger, ways), base.js (supply, buildings, production), war.js (flags, task forces, attacks, retreats), works.js (trenches, wire, mines, nests), fire.js (guns, strikes, drones, helicopters), aides.js (support units, carriers, repairs)
+// Parts, mixed into the class: know.js (land, memory of the enemy, danger, ways), base.js (supply, buildings, production), war.js (flags, task forces, attacks, retreats), works.js (trenches, wire, mines, nests), fire.js (guns, strikes, drones, helicopters), aides.js (support units, carriers, repairs), roads.js (escorts for the lorries, raids), team.js (allies and their marks on the map)
 // State: plain data only (numbers, strings, arrays, typed arrays, Map, plain objects, one Rng), so a save game can take it along. No reference to the world or its objects: units are remembered by id.
 //   u      Map unit id -> note { id, k kind, v 1 = vehicle, n men (or share of hp), n0, x, y, f force, job, hurtT, busy (tick until which nobody else gives orders), px, py (place he was sent to) }
 //   F      Map force id -> task force, see war.js        q  orders waiting to be given, dearest first: a general has two hands, S.apm orders a minute
@@ -14,27 +14,29 @@ import { WAR } from './war.js';
 import { WORKS } from './works.js';
 import { FIRE } from './fire.js';
 import { AIDES } from './aides.js';
-const own = { w: null, t: -1, p: -1, S: [], V: [], B: [] }; // lists of the player who is thinking right now, not part of the state
+import { ROADS } from './roads.js';
+import { TEAM } from './team.js';
+const own = { strict: false }, LISTS = new WeakMap(); // LISTS: world -> lists of the player who is thinking right now; not part of the state, and gone with its battle
 
 export class General {
   constructor(w, i, opt = {}) {
     const P = w.players[i]; this.isGeneral = true; this.p = i; this.team = P.team; this.side = P.faction; this.level = clamp(Math.round(opt.level ?? 100), 25, 400); this.seed = (opt.seed ?? w.opt?.seed ?? 1) | 0; this.rng = new Rng(this.seed * 7349 + i * 977 + 5);
-    const s = ALIAS[opt.style] || opt.style; this.style = s === 'random' ? this.rng.pick(STYLE_IDS) : STYLES[s] ? s : 'gambit'; this.K = { ...STYLES[this.style] }; for (const k in this.K) if (typeof this.K[k] === 'number' && k !== 'pair') this.K[k] *= this.rng.range(.92, 1.08); this.S = skill(this.level); // no two battles with the same man are quite the same
+    const s = ALIAS[opt.style] || opt.style; this.style = s === 'random' ? this.rng.pick(STYLE_IDS) : STYLES[s] ? s : 'gambit'; this.K = { ...STYLES[this.style] }; for (const k in this.K) if (typeof this.K[k] === 'number' && !['pair', 'hush', 'fake'].includes(k)) this.K[k] *= this.rng.range(.92, 1.08); this.S = skill(this.level); // no two battles with the same man are quite the same
     this.G = opt.land || survey(w); const N = this.G.n * this.G.n; this.risk = [new Float32Array(N), new Float32Array(N), new Float32Array(N)]; this.loss = new Float32Array(N); this.mem = new Map(); this.intel = {};
     this.u = new Map(); this.F = new Map(); this.nf = 1; this.q = []; this.tok = 4 + this.S.q * 6; this.gap = 0; this.pend = []; this.plans = []; this.log = []; this.errs = 0; this.err = ''; this.sent = 0; this.tally = { att: 0, won: 0, back: 0, storm: 0 }; this.now = w.tick; this.born = w.tick; this.bare = 0;
-    const st = w.map.starts, me = st[this.team] || st[0]; this.home = [me.x, me.y]; this.foes = st.map((s, k) => k === this.team || !w.teams[k] ? null : { t: k, x: s.x, y: s.y, ex: s.ex, ey: s.ey }).filter(Boolean); this.war0(w); this.base0(w); this.works0(w); this.fire0(w);
+    const st = w.map.starts, me = st[this.team] || st[0]; this.home = [me.x, me.y]; this.foes = st.map((s, k) => k === this.team || !w.teams[k] ? null : { t: k, x: s.x, y: s.y, ex: s.ex, ey: s.ey }).filter(Boolean); this.war0(w); this.base0(w); this.works0(w); this.fire0(w); this.road0(); this.team0();
   }
   // --- once a tick ---------------------------------------------------------------------------------------------------
   think(w) {
     const P = w.players[this.p], out = []; if (!P || P.out || w.over) return out; const t = this.now = w.tick, ph = (t + this.p * 3) % 20, slot = ((t + this.p * 3) / 20) | 0;
     try {
-      this.news(w); if (ph % 10 === 0) this.look(w); else if (ph === 1) this.census(w); else if (ph === 3 && slot % 3 === 0) this.chart(w); else if (ph === 5) this.economy(w); else if (ph === 7 && slot % 2 === 0) this.works(w); else if (ph === 9) this.guns(w); else if (ph === 11 && slot % 2 === 1) this.wings(w); else if (ph === 13 && slot % 3 === 1) this.strategy(w); else if (ph === 15) this.aides(w); else if (ph === 17) this.buses(w); else if (ph === 19 && slot % 5 === 0) this.spirit(w); else if (ph & 1 || ph % 4 === 2) this.forces(w);
+      if (!this.ally) { this.road0(); this.team0(); } if (!this.host) { this.press ||= []; this.vain ||= {}; this.host = []; } /* a general out of an older saved game */ this.news(w); if (ph % 10 === 0) this.look(w); else if (ph === 1) this.census(w); else if (ph === 3 && slot % 3 === 0) this.chart(w); else if (ph === 5) this.economy(w); else if (ph === 7 && slot % 2 === 0) this.works(w); else if (ph === 9) this.guns(w); else if (ph === 11 && slot % 2 === 1) this.wings(w); else if (ph === 13 && slot % 3 === 1) this.strategy(w); else if (ph === 15) this.aides(w); else if (ph === 17) this.buses(w); else if (ph === 19 && slot % 5 === 0) this.spirit(w); else if (ph & 1 || ph % 4 === 2) this.forces(w);
     } catch (e) { this.errs++; this.err = String(e && e.stack || e).slice(0, 700); if (own.strict) throw e; }
     this.send(w, out); return out;
   }
   // Own squads, vehicles, structures (references, valid for this tick only)
   own(w) {
-    if (own.w === w && own.t === w.tick && own.p === this.p) return own; own.w = w; own.t = w.tick; own.p = this.p; own.S = w.squads.filter(q => q.pl === this.p && !q.gone && !q.veh && q.men.length); own.V = w.veh.filter(v => v.pl === this.p && !v.dead); own.B = w.str.filter(s => s.pl === this.p && !s.gone && !s.def.line && !s.def.flat); return own;
+    let o = LISTS.get(w); if (!o) LISTS.set(w, o = { t: -1, p: -1, S: [], V: [], B: [] }); if (o.t === w.tick && o.p === this.p) return o; o.t = w.tick; o.p = this.p; o.S = w.squads.filter(q => q.pl === this.p && !q.gone && !q.veh && q.men.length); o.V = w.veh.filter(v => v.pl === this.p && !v.dead); o.B = w.str.filter(s => s.pl === this.p && !s.gone && !s.def.line && !s.def.flat); return o;
   }
   unit(w, id) { const o = w.byId.get(id); return o && !o.gone && !o.dead && o.pl === this.p ? o : null; }
   // Notes about every own unit; whoever is missing men has bled here
@@ -44,10 +46,10 @@ export class General {
   }
   note(w, o, n, n0, v) {
     const t = w.tick; let u = this.u.get(o.id); if (!u) { this.u.set(o.id, u = { id: o.id, k: v ? o.kind : o.kind, c: v ? o.def.cls2 : 'inf', v, n, n0, x: o.x, y: o.y, t0: t, t, f: 0, job: '', hurtT: -9999, hurt: 0, busy: 0, px: o.x, py: o.y, pt: -9999, post: null, still: t }); this.arrived(w, o, u); }
-    if (n < u.n - (v ? .02 : 0)) { const d = v ? (u.n - n) * 6 : u.n - n; this.bleed(o.x, o.y, d); u.hurt = u.hurt * (t - u.hurtT < 400 ? 1 : 0) + d; u.hurtT = t; const F = this.F.get(u.f); if (F) F.lost += d; } if (t - u.hurtT > 600) u.hurt = 0; if (len(o.x - u.x, o.y - u.y) > 1.5) u.still = t; u.n = n; if (n > u.n0 || !v) u.n0 = Math.max(n0, n); u.x = o.x; u.y = o.y; u.t = t;
+    if (n < u.n - (v ? .02 : 0)) { const d = v ? (u.n - n) * 6 : u.n - n; this.bleed(o.x, o.y, d); if (v && o.run) this.ambushed(w, o.x, o.y); u.hurt = u.hurt * (t - u.hurtT < 400 ? 1 : 0) + d; u.hurtT = t; const F = this.F.get(u.f); if (F) F.lost += d; } if (t - u.hurtT > 600) u.hurt = 0; if (len(o.x - u.x, o.y - u.y) > 1.5) u.still = t; u.n = n; if (n > u.n0 || !v) u.n0 = Math.max(n0, n); u.x = o.x; u.y = o.y; u.t = t;
   }
   // What the game tells this player: refusals, new units
-  news(w) { for (const e of w.ev) if (e.t === 'note' && e.pl === this.p) this.refused(w, e); else if (e.t === 'siren') this.siren = { t: w.tick, x: e.x, y: e.y, team: e.team, T: e.T || 20 }; }
+  news(w) { for (const e of w.ev) if (e.t === 'note' && e.pl === this.p) this.refused(w, e); else if (e.t === 'vdead' && e.by) this.caught(w, e); else if (e.t === 'ping' && e.team === this.team && e.pl !== this.p) this.heard(w, e); else if (e.t === 'siren') this.siren = { t: w.tick, x: e.x, y: e.y, team: e.team, T: e.T || 20 }; }
 
   // --- giving orders -------------------------------------------------------------------------------------------------
   // One order (or a chain with q: 1) for units; replaces what is still waiting for the same units
@@ -80,7 +82,7 @@ export class General {
     if (low || lost || crush || dry || beaten) this.doom = (this.doom || 0) + 1; else this.doom = 0; if (this.doom >= (dry ? 16 : 7) || this.weak >= 24 || this.few >= 18) { this.gone = 1; this.plan(w, 'giveup', [this.home]); this.pend.push({ p: this.p, c: 'giveup' }); }
   }
 }
-export const PARTS = { KNOW, BASE, WAR, WORKS, FIRE, AIDES };
-for (const part of [KNOW, BASE, WAR, WORKS, FIRE, AIDES]) for (const k in part) { if (k in General.prototype) throw new Error('two parts of the general have a function called ' + k); General.prototype[k] = part[k]; } // one name twice, and he sits there and does nothing
+export const PARTS = { KNOW, BASE, WAR, WORKS, FIRE, AIDES, ROADS, TEAM };
+for (const part of [KNOW, BASE, WAR, WORKS, FIRE, AIDES, ROADS, TEAM]) for (const k in part) { if (k in General.prototype) throw new Error('two parts of the general have a function called ' + k); General.prototype[k] = part[k]; } // one name twice, and he sits there and does nothing
 // For tests: errors are thrown instead of counted
 export const strict = v => { own.strict = v; };

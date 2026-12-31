@@ -6,7 +6,7 @@
 //   game.setMode({ k: 'order', o: 'attack' | 'assault' | 'retreat' | 'smoke' | 'grenade' | 'rocket' | 'fire' | 'drone' })   order with a target
 //   game.setMode({ k: 'direct' })                      the player is the gunner of the selected tanks: turret follows the pointer, left click fires, right click drives (mode.drives), F or Esc ends
 //   game.setMode({ k: 'pulldown' })                    take down own buildings: first press marks (drag over the pieces of a line), second press confirms
-//   game.setMode({ k: 'ping', p: 'look' })             { k: 'fpv', drone: id } steers a drone
+//   game.setMode({ k: 'ping', p: 'look' })             { k: 'fpv', drone: id } steers a drone;   { k: 'scope' }, { k: 'sight' }, { k: 'man' }: the player shoots or walks himself, hand.js or looks through it, { k: 'errand', ... } sends one somewhere (both pilot.js)
 // A mode offers: enter() -> reason or nothing, exit(), down / drag / up (p, button), wheel, key(id) (true = used), tick(dt, p), undo(). drawing = a stroke is being drawn (the HUD fades its lower bar). Everything works while the game is paused.
 // For the drawing side: cursor (cursors.js), tip { title, sub, lines, tone, x, y, why: words of the refusal, key: its reason; both together let the overlay say what the violet ground means }, ghost { kind, x, y, dir, ok }, prims() (ground shapes, drawn by render/ghosts.js; plots are outlines without filling: what is planned must never look like water), pieces() (models of a row: kind, side, x, y, dir, tone = a colour of C) and zone { kind, dir() } (which rule decides where the ground is violet).
 // PRIMS  { t: 'line', p: [[x, y], ...], c, a, w (m) | px, dash: [on, off] in m }   { t: 'poly', p, fill, a, edge, ea, px }   { t: 'ring', x, y, r, c, a, px, dash }   { t: 'disc', x, y, r, fill, a }   { t: 'sector', x, y, r, a0, a1, fill, a, edge }
@@ -17,6 +17,8 @@ import { WEAPONS } from '../sim/data/weapons.js';
 import { TRENCH, SHAPES, resamplePath } from '../sim/earth.js';
 import { flight, isLob } from '../sim/artillery.js';
 import { addText, has, t, num, clock, nameOfKind, orderName } from './text.js';
+import { handModes } from './hand.js';
+import { pilotMode, errandMode } from './pilot.js';
 addText({
   'act.m.draft': 'Finish the line first: {key} digs it, {esc} drops it',
   'act.m.place': 'Click to place, drag to turn', 'act.m.aim': 'Press and drag to aim', 'act.m.line': 'Drag a line', 'act.m.next': 'Next stretch, right click to stop', 'act.m.trench': 'Draw, or click from point to point', 'act.m.trench2': 'Click on, Enter to finish', 'act.m.section': '{n} sections', 'act.m.section1': '1 section', 'act.m.perload': 'per delivery', 'act.m.tint.near': 'Violet: too close to a base', 'act.m.tint.far': 'Violet: too far from a base', 'act.m.tint.enemy': 'Violet: enemy ground', 'act.m.tint.fog': 'Violet: out of sight', 'act.m.tint.edge': 'Violet: outside the map', 'act.m.tint.house': 'Violet: a house stands here', 'act.m.tint.block': 'Violet: something is in the way', 'act.m.tint.road': 'Violet: roads stay open', 'act.m.tint.water': 'Violet: water', 'act.m.tint.steep': 'Violet: too steep', 'act.m.tint.trench': 'Violet: a trench runs here', 'act.m.tint.unit': 'Violet: units stand here', 'act.m.tint.all': 'Violet: blocked ground', 'act.m.short': '{n} supply short', 'act.m.nothing': 'Nothing to take back',
@@ -308,27 +310,11 @@ class Ping extends Mode {
   go(k, a) { this.g.send({ c: 'ping', x: a.x, y: a.y, k }); this.done(); }
 }
 
-// ---------------------------------------------------------------- steering a drone from its own camera
-// Sends { c: 'fpv', id, yaw, pitch, thr, dive } at most ten times a second, { c: 'fpv', id, end: 1 } when the player lets go. The renderer shows the drone's view while game.mode.k === 'fpv' (game.mode.drone = its id, yaw and pitch are the newest input).
-class Fpv extends Mode {
-  constructor(g, i, m) { super(g, i, m); this.drone = m.drone; this.steers = true; this.cursor = 'none'; this.born = now(); this.yaw = this.pitch = 0; this.thr = .6; this.sent = 0; this.out = 0; }
-  body() { const d = this.w.byId.get(this.drone); return d && !d.gone ? d : null; }
-  enter() {
-    const g = this.g, d = this.body(), c = g.cam; if (!d) return t('act.nodrone'); this.yaw = d.dir || 0; this.pitch = clamp(d.look || 0, -.6, .3); this.home = { x: c.x, y: c.y, span: c.span, yaw: c.yaw }; g.pilot = this.drone; if (d.m !== 'man') g.send({ c: 'fpv', id: this.drone, on: 1 }); this.in.el.requestPointerLock?.()?.catch?.(() => {}); // refused without a click: then the pointer steers like a stick
-    this.mv = e => { if (!this.in.locked) return; this.yaw += e.movementX * .0032; this.pitch = clamp(this.pitch - e.movementY * .0032, -1.35, .8); }; window.addEventListener('mousemove', this.mv);
-  }
-  exit() { const g = this.g; window.removeEventListener('mousemove', this.mv); if (this.in.locked) { this.in.unlocking = true; document.exitPointerLock?.(); } if (this.body() && !this.out) g.send({ c: 'fpv', id: this.drone, end: 1 }); g.pilot = 0; if (this.home) g.cam.set(this.home); }
-  unlocked() { this.g.setMode(null); }
-  tick(dt) {
-    const K = this.in.keys, g = this.g, p = this.p, d = this.body(), h = id => K.held(id) ? 1 : 0; if (this.out || !d || d.dead) { this.out ||= now(); if (now() - this.out > 850) g.setMode(null); return; } // the picture breaks up, then the battlefield is back
-    if (!this.in.locked && p.inside) { const s = v => Math.sign(v) * Math.max(0, Math.abs(v) - .07) ** 1.4, a = s(p.px / g.cam.w * 2 - 1), b = p.py / g.cam.hpx * 2 - 1; this.yaw += a * dt * 2.7; this.pitch += (clamp(-b * 1.25, -1.35, .8) - this.pitch) * Math.min(1, dt * 7); } this.thr = clamp(this.thr + (h('panUp') - h('panDown')) * dt * 1.4, .2, 1); this.yaw += (h('panRight') - h('panLeft')) * dt * 1.8;
-    g.cam.set({ x: d.x + Math.cos(d.dir) * 26, y: d.y + Math.sin(d.dir) * 26, span: 60 }); /* the renderer keeps ready what lies around this point */ const s = [this.yaw.toFixed(3), this.pitch.toFixed(3), this.thr.toFixed(2), !!this.dive].join(), q = now() - this.sent; if (q > 95 && s !== this.last || q > 1000) { this.sent = now(); this.last = s; g.send({ c: 'fpv', id: this.drone, yaw: +wrap(this.yaw).toFixed(3), pitch: +this.pitch.toFixed(3), thr: +this.thr.toFixed(2), dive: this.dive ? 1 : 0 }); }
-  }
-  down(p, b) { if (b) return false; this.dive = true; return true; }
-  up() { this.dive = false; }
-}
+// ---------------------------------------------------------------- looking through a drone and steering it: pilot.js
+const Fpv = pilotMode(Mode), Errand = errandMode(Mode, C);
 
-const KINDS = { build: Build, line: Line, tiles: Tiles, trench: Trench, strike: Strike, drop: Drop, order: Order, ping: Ping, fpv: Fpv, direct: Direct, pulldown: PullDown };
+const KINDS = { build: Build, line: Line, tiles: Tiles, trench: Trench, strike: Strike, drop: Drop, order: Order, ping: Ping, fpv: Fpv, errand: Errand, direct: Direct, pulldown: PullDown };
+Object.assign(KINDS, handModes(Mode)); // scope, sight, man: one man or one gun in the player's own hands
 // Card ids work as well: { card: 't:fire' | 's:jdam' | 'wire' | 'fob' | 'sf' }
 export function createMode(game, input, m) { if (m.card) { const c = m.card; m = c[1] === ':' ? c[0] === 't' ? { k: 'trench', type: c.slice(2), ...m } : { k: 'strike', kind: c.slice(2), ...m } : STRUCTURES[c] ? { k: 'build', kind: c, ...m } : { k: 'drop', kind: c, ...m }; } const D = STRUCTURES[m.kind]; if (m.k === 'build' && D?.line) m = { ...m, k: 'line' }; if (m.k === 'line' && D?.under) m = { ...m, k: 'tiles' }; const K = KINDS[m.k]; return K ? new K(game, input, m) : null; }
 export const modeName = m => m.kind ? nameOfKind(m.kind) : m.type ? TRENCH[m.type].name : '';

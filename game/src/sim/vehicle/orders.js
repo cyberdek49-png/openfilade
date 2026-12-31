@@ -2,12 +2,12 @@
 // v.order = {t, ...}, v.queue = orders after it. Types:
 //   move {x, y, dir, rev}      attack | assault {x, y} drive until contact, stop, fight, go on by bounds      attack {id} | {b, f} fires from where it stands, otherwise drives only as far as needed
 //   fire | shell {x, y, n} n shells (3) or bursts on a spot      retreat {x, y} smoke, backs out with the front to the enemy      reverse {pts} backward along a drawn line      face {dir}      unload {x, y, dir}
-//   tow {id}  unhitch {x, y, dir}  bridge {x, y, dir}  deploy {dir}  pack      Orders of other kinds (digging ...) belong to their own modules and are left alone.
+//   tow {id}  unhitch {x, y, dir}  bridge {x, y, dir}  deploy {dir}  pack  leaf (cover it with cut branches)      Orders of other kinds (digging ...) belong to their own modules and are left alone.
 //   v.why = 'range' | 'line' | 'armour' | 'load' | null: why it does not shoot although there is something to shoot at
-import { clamp, sin, cos, atan2, sqrt, len, wrap } from '../gmath.js';
+import { clamp, sin, cos, atan2, sqrt, len, wrap, PI } from '../gmath.js';
 import { F_DEEP, F_DECK, F_BLD, F_VEH } from '../grid.js';
 import { NEED } from './drive.js'; import { TRK } from '../nav.js';
-const OWN = new Set(['move', 'attack', 'assault', 'fire', 'shell', 'retreat', 'reverse', 'face', 'unload', 'tow', 'unhitch', 'bridge', 'deploy', 'pack']), CLOSE = { garrison: 1, man: 1, mount: 1, repair: 1, revive: 1 };
+const OWN = new Set(['move', 'attack', 'assault', 'fire', 'shell', 'retreat', 'reverse', 'face', 'unload', 'tow', 'unhitch', 'bridge', 'deploy', 'pack', 'leaf']), CLOSE = { garrison: 1, man: 1, mount: 1, repair: 1, revive: 1 };
 
 export const ORDERS = {
   // Command from outside for several vehicles. c = {o, x, y, dir, q, run, rev, id, b, f, s, v, pts, n}
@@ -18,6 +18,7 @@ export const ORDERS = {
     if ((o === 'attack' || o === 'fire') && c.b !== undefined && c.b >= 0) { const b = w.grid.buildings[c.b]; if (!b || b.dead) return; for (const v of L) this.give(v, { t: 'attack', b: c.b, f: c.f, x: b.x, y: b.y }, c.q); return; }
     if (o === 'fire' || o === 'shell') { const P = c.pts?.length ? c.pts : [[x, y]]; L.forEach((v, i) => { const p = P[i % P.length]; if (v.def.bomb) this.give(v, { t: 'attack', x: p[0], y: p[1], bomb: 1 }, c.q); else this.give(v, { t: 'shell', x: p[0], y: p[1], n: c.n || (P.length > 1 ? 1 : 3), w: c.w }, c.q); }); return; }
     if (o === 'face') { for (const v of L) this.give(v, { t: 'face', dir: x === undefined ? c.dir : atan2(y - v.y, x - v.x) }, c.q); return; } if (o === 'tow' || o === 'unhitch' || o === 'bridge' || o === 'deploy' || o === 'pack') { let n = 0; for (const v of L) { if (o === 'tow' && (!this.canTow(v, w.byId.get(c.id ?? c.v)) || n++)) continue; if (o === 'bridge' && !v.def.bridge || o === 'unhitch' && !v.tow || (o === 'deploy' || o === 'pack') && !v.setup) continue; this.give(v, { t: o, x, y, dir: c.dir, id: c.id ?? c.v }, c.q); } if (o === 'tow' && !n) w.note(L[0].pl, 'notow', L[0]); return; }
+    if (o === 'leaf') { for (const v of L) if (this.canLeaf(v)) this.give(v, { t: 'leaf' }, c.q); return; }
     if (o === 'reverse') { if (!c.pts?.length) return; const f = L[0]; for (const v of L) this.give(v, { t: 'reverse', pts: c.pts.map(p => [p[0] + v.x - f.x, p[1] + v.y - f.y]) }, c.q); return; }
     if (x === undefined) return; const n = L.length, mx = L.reduce((a, v) => a + v.x, 0) / n, my = L.reduce((a, v) => a + v.y, 0) / n, D = len(x - mx, y - my), dir = c.dir ?? (D > 6 ? atan2(y - my, x - mx) : L[0].dir), P = this.places(L, x, y, dir); if (n > 1 && o === 'move' && !c.rev) this.shareOut(P, x, y); L.forEach((v, i) => { this.give(v, { t: o, x: P[i][0], y: P[i][1], dir: c.dir ?? (o === 'retreat' ? undefined : n > 1 || D > 14 ? dir : undefined), hard: c.dir !== undefined ? 1 : 0, rev: c.rev ? 1 : 0, group: n > 2 ? 1 : 0 }, c.q); });
     if (n > 2) { const by = {}; for (const v of L) if (v.goal && v.req && v.order?.group && !v.goal.pit && len(v.x - v.goal.x, v.y - v.goal.y) > 45) (by[v.nk] ||= []).push(v); for (const k in by) { const B = by[k]; if (B.length > 2) this.routeGroup(B, x, y); } } // one search for all of them
@@ -25,14 +26,18 @@ export const ORDERS = {
   // Places for a group around a point: rows across the direction, everybody keeps his side
   places(L, x, y, dir) {
     const w = this.w, n = L.length, c = cos(dir), s = sin(dir), gap = 8.4, row = Math.min(5, n <= 3 ? n : Math.ceil(sqrt(n * 1.6))), out = new Array(n), used = [], T = []; for (let i = 0; i < n; i++) { const r = (i / row) | 0, m = Math.min(row, n - r * row), k = i % row - (m - 1) / 2; T.push([x - c * r * 12 - s * k * gap, y - s * r * 12 + c * k * gap, k, r]); } const I = L.map((v, i) => i).sort((a, b) => ((L[b].x - L[a].x) * c + (L[b].y - L[a].y) * s) || a - b); // those in front take the front row
-    for (let r = 0; r * row < n; r++) { const J = I.slice(r * row, (r + 1) * row).sort((a, b) => (-(L[a].x - L[b].x) * s + (L[a].y - L[b].y) * c) || a - b); J.forEach((i, k) => { const v = L[i], t = T[r * row + k]; let b = null, bs = 1e9; if (n === 1) b = this.near(v, x, y); else for (let q = 0; q < 26; q++) { const R = q ? 2.4 + ((q - 1) >> 3) * 3.2 : 0, X = t[0] + cos(q * .785) * R, Y = t[1] + sin(q * .785) * R, g = w.grid.idx(X, Y); if (g < 0 || w.nav.clr[v.nk][g] < NEED[v.nk] + 1 || w.grid.t[g] & F_DECK) continue; let ok = true; for (const u of used) if (len(u[0] - X, u[1] - Y) < 6.6) ok = false; if (!ok || R >= bs) continue; bs = R; b = [X, Y]; } b ||= this.near(v, t[0], t[1]); used.push(b); out[i] = b; }); } return out;
+    for (let r = 0; r * row < n; r++) { const J = I.slice(r * row, (r + 1) * row).sort((a, b) => (-(L[a].x - L[b].x) * s + (L[a].y - L[b].y) * c) || a - b); J.forEach((i, k) => { const v = L[i], t = T[r * row + k]; let b = null, bs = 1e9; if (n === 1) b = this.near(v, x, y, dir); else for (let q = 0; q < 26; q++) { const R = q ? 2.4 + ((q - 1) >> 3) * 3.2 : 0, X = t[0] + cos(q * .785) * R, Y = t[1] + sin(q * .785) * R, g = w.grid.idx(X, Y); if (g < 0 || w.nav.clr[v.nk][g] < NEED[v.nk] + 1 || w.grid.t[g] & F_DECK || !this.edge(v, X, Y, c, s, -.1)) continue; let ok = true; for (const u of used) if (len(u[0] - X, u[1] - Y) < 6.6) ok = false; if (!ok || R >= bs) continue; bs = R; b = [X, Y]; } b ||= this.near(v, t[0], t[1], dir); used.push(b); out[i] = b; }); } return out;
   },
-  // The place itself if a vehicle fits there, else the closest one
-  near(v, x, y) { const w = this.w, S = w.map.size; x = clamp(x, 4, S - 4); y = clamp(y, 4, S - 4); const q = w.grid.idx(x, y); if (q >= 0 && w.nav.clr[v.nk][q] >= NEED[v.nk]) return [x, y]; const m0 = w.nav.nearest(v.x, v.y, v.nk, 0, 4), c = w.nav.nearest(x, y, v.nk, m0 >= 0 ? w.nav.comp[v.nk][m0] : 0, 40); return c >= 0 ? w.nav.pt(c, v.nk) : [x, y]; },
+  // The place itself if a vehicle fits there with its whole hull (dir = how it will stand), else the closest one
+  near(v, x, y, dir = atan2(y - v.y, x - v.x)) {
+    const w = this.w, S = w.map.size; x = clamp(x, 4, S - 4); y = clamp(y, 4, S - 4); const q = w.grid.idx(x, y), c = cos(dir), s = sin(dir), n = NEED[v.nk], C = w.nav.clr[v.nk]; if (q >= 0 && C[q] >= n) { if (C[q] > 13 || w.grid.t[q] & F_DECK || this.edge(v, x, y, c, s, -.1)) return [x, y]; for (const r of [.7, 1.4, 2.1, 2.8, 3.6]) for (let k = 0; k < 12; k++) { const X = x + cos(k * PI / 6) * r, Y = y + sin(k * PI / 6) * r, g = w.grid.idx(X, Y); if (g >= 0 && C[g] >= n && !(w.grid.t[g] & F_DECK) && this.edge(v, X, Y, c, s, -.1) && w.nav.clearLine(x, y, X, Y, v.nk)) return [X, Y]; } return [x, y]; }
+    return this.nearNav(v, x, y);
+  },
+  nearNav(v, x, y) { const w = this.w; const m0 = w.nav.nearest(v.x, v.y, v.nk, 0, 4), c = w.nav.nearest(x, y, v.nk, m0 >= 0 ? w.nav.comp[v.nk][m0] : 0, 40); return c >= 0 ? w.nav.pt(c, v.nk) : [x, y]; },
   give(v, o, q = 0) { if (q && (v.order || v.queue.length)) { v.queue.push(o); return; } v.queue.length = 0; this.begin(v, o); },
   // Stops at once: orders, way, turning. (Deployed guns stay deployed.)
-  stop(v) { v.queue.length = 0; v.order = null; v.fp = null; this.halt(v); v.out = v.out?.quick ? v.out : null; if (v.work && v.work.k === 'hitch') v.work = null; },
-  clean(v) { v.fp = null; v.face = null; v.why = null; v.skip = {}; v.seek = 0; if (v.out && !v.out.quick && !v.out.sq) v.out = null; },
+  stop(v) { v.queue.length = 0; v.order = null; v.fp = null; this.halt(v); v.out = v.out?.quick ? v.out : null; if (v.work && (v.work.k === 'hitch' || v.work.k === 'leaf')) v.work = null; },
+  clean(v) { if (v.work?.k === 'leaf') v.work = null; v.fp = null; v.face = null; v.why = null; v.skip = {}; v.seek = 0; if (v.out && !v.out.quick && !v.out.sq) v.out = null; },
   begin(v, o) {
     const w = this.w, t = w.tick; this.clean(v); v.order = o; o.t0 = t; o.st = 0; if (v.towed && o.t !== 'deploy') { v.order = null; return; } if (v.medOut > t) { v.recall = o; v.order = null; return; } /* first the medics come back, sim/medic/ambulance.js */ if (v.empty || v.def.men && !v.crew.length) { v.order = null; if (v.empty) w.note(v.pl, 'vempty', v); return; } if (v.imm && (o.t === 'move' || o.t === 'retreat' || o.t === 'reverse')) w.note(v.pl, v.imm === 1 ? 'track' : 'engine', v);
     if (o.t === 'move') { const B = o.rev ? null : this.pitAt(v, o.x, o.y); if (B) { o.x = B.x; o.y = B.y; o.dir = B.dir; } this.go(v, o.x, o.y, { dir: o.dir, hard: o.hard, rev: o.rev, pit: B ? 1 : 0 }); return; } if (o.t === 'attack' || o.t === 'assault') { if (v.def.bomb) return; if (o.id || o.b !== undefined) { this.strike(v, o); return; } this.go(v, o.x, o.y, { dir: o.dir, hard: o.hard }); return; } if (o.t === 'shell' || o.t === 'fire') { this.strike(v, o); return; }
@@ -108,7 +113,7 @@ export const ORDERS = {
       case 'face': if (v.face === null) this.done(v, 1); break;
       case 'unload': if (v.way || v.req || v.goal) break; if (!o.st) { o.st = 1; if (!this.unload(v, { dir: o.dir })) this.done(v, 1); } else if (!v.out) this.done(v, 1); break;
       case 'tow': this.towTick(v, o); break; case 'unhitch': this.unhitchTick(v, o); break; case 'bridge': this.bridgeTick(v, o); break;
-      case 'deploy': if (v.deploy >= 1) this.done(v, 1); break; case 'pack': if (v.deploy <= 0) this.done(v, 1); break;
+      case 'leaf': this.leafTick(v, o); break; case 'deploy': if (v.deploy >= 1) this.done(v, 1); break; case 'pack': if (v.deploy <= 0) this.done(v, 1); break;
     } this.whyNot(v);
   },
   // Something to shoot at and yet silence: the reason for the player

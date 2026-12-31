@@ -66,7 +66,7 @@ export class Trench {
   // May the ground be dug here? Returns the reason against it or ''.
   bad(x, y, wd, own = 0) {
     const w = this.w, g = w.grid, S = w.map.size; if (x < 4 || y < 4 || x > S - 4 || y > S - 4) return 'edge'; for (let k = 0; k < 9; k++) { const r = k ? wd / 2 + .35 : 0, a = k * PI / 4, q = g.idx(x + cos(a) * r, y + sin(a) * r); if (q < 0) return 'edge'; const f = g.t[q]; if (g.blk && (g.rock(q) || w.map.roofAt(x, y))) return 'block'; if (f & (F_WATER | F_DEEP)) return 'water'; if (f & F_BLD) return 'house'; const o = g.obj[q]; if (o >= 0 && g.alive[o]) { const D = STATICS[w.map.statics.k[o]]; if (D.cls === 'rock' || D.hp >= 400) return 'block'; } }
-    for (const t of w.str) if (!t.gone && t.id !== own && !t.def.under && !FRIEND[t.kind] && Math.abs(t.x - x) < 24 && Math.abs(t.y - y) < 24 && t.inside(x, y, wd / 2 + .3)) return 'block'; const N2 = w.map.N2, i = clamp((x / 1.2) | 0, 0, N2 - 1), j = clamp((y / 1.2) | 0, 0, N2 - 1); return w.map.roadD[j * N2 + i] < 128 ? 'road' : '';
+    for (const t of w.str) if (!t.gone && t.id !== own && !t.def.under && !FRIEND[t.kind] && Math.abs(t.x - x) < 24 && Math.abs(t.y - y) < 24 && t.inside(x, y, wd / 2 + .3)) return 'block'; const N2 = w.map.N2, i = clamp((x / 1.2) | 0, 0, N2 - 1), j = clamp((y / 1.2) | 0, 0, N2 - 1); return w.map.roadD[j * N2 + i] < 128 && w.map.roadK[j * N2 + i] !== 4 /* through a track that lorries have worn one may dig, they go round */ ? 'road' : '';
   }
   // Nearest thing a trench can run into: another trench, a planned one of the same team, the back door of a bunker or outpost that is not built yet
   joint(x, y, team, R) {

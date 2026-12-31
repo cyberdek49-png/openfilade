@@ -11,7 +11,7 @@ export const LAYER = {
 export const ROAD = {
   autumn: { track: '#826c52', rut: '#65523f', road: '#8d7860', tar: '#7a756a', spoil: '#6c5b48', deep: '#3d332a', shoulder: '#9c8b52', scorch: '#2a2220' },
   summer: { track: '#826c52', rut: '#65523f', road: '#8d7860', tar: '#7a756a', spoil: '#6c5b48', deep: '#3d332a', shoulder: '#8f8a4c', scorch: '#2a2220' },
-  winter: { track: '#ddd2cd', rut: '#b9b2b3', road: '#c8bdb7', tar: '#87827f', spoil: '#7d7067', deep: '#4c484c', shoulder: '#dcd1cc', scorch: '#2e2826' },
+  winter: { track: '#e4dedc', rut: '#bbb7bb', road: '#cfc8c5', tar: '#87827f', spoil: '#7d7067', deep: '#4c484c', shoulder: '#e3dcda', scorch: '#2e2826' },
   desert: { track: '#d2a672', rut: '#b99264', road: '#d2a672', tar: '#96836f', spoil: '#a67c55', deep: '#5b4030', shoulder: '#d4a875', scorch: '#37261a' },
 };
 // thrown-up earth: film of dirt, then the clods lying on it: tan, dark, slate, pale
@@ -22,7 +22,7 @@ export const SOIL = {
 export const TARGET = {
   autumn: { meadow: '#ac9142', lawn: '#918847', dry: '#b99b4e', forest: '#7f652f', furrow: '#6f5a42', crop: '#ac9148', dirt: '#87755f', mud: '#5a4a39', gravel: '#8f8470', asphalt: '#7b766b', concrete: '#938d83', sand: '#b79c6e', rock: '#827a6c', bed: '#5e4f38', wheat: '#b8983f', yard: '#86775a' },
   summer: { meadow: '#7b8239', lawn: '#6a7a35', dry: '#a3964c', forest: '#5d5a2b', furrow: '#6e5840', crop: '#808a40', dirt: '#87755f', mud: '#5a4a39', gravel: '#8f8470', asphalt: '#7b766b', concrete: '#938e84', sand: '#b79c6e', rock: '#827a6c', bed: '#5e4f38', wheat: '#b89d45', yard: '#847556' },
-  winter: { meadow: '#e8ddd8', lawn: '#e3d9d4', dry: '#ddd2cc', forest: '#dbd1cc', furrow: '#dacfca', crop: '#ded4cf', dirt: '#d6cbc5', mud: '#a0958f', gravel: '#c8beb8', asphalt: '#8e8985', concrete: '#aca6a3', sand: '#dbd1cb', rock: '#9f9996', bed: '#95908c', wheat: '#d1c6c1', yard: '#d8cdc8' },
+  winter: { meadow: '#ede8e6', lawn: '#e9e3e1', dry: '#e3dcd9', forest: '#e0dad8', furrow: '#e3dddb', crop: '#e6e0de', dirt: '#dcd4d0', mud: '#a0958f', gravel: '#cec7c4', asphalt: '#8e8985', concrete: '#aca6a3', sand: '#e1dbd9', rock: '#9f9996', bed: '#95908c', wheat: '#dfd8d6', yard: '#ded6d3' },
   desert: { meadow: '#d6aa76', lawn: '#8b8a49', dry: '#d4aa75', forest: '#d6aa76', furrow: '#a5784c', crop: '#8f8c4e', dirt: '#d2a672', mud: '#997047', gravel: '#cfa472', asphalt: '#98836e', concrete: '#bfa78c', sand: '#d6a975', rock: '#b48b65', bed: '#c1966a', wheat: '#c9a15a', yard: '#d2a672' },
 };
 export const TINT = {

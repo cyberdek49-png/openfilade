@@ -4,7 +4,7 @@
 //   const W = new Masonry(gfx, bank, map);   await W.load();   W.show(on, k, all)  on = one flag per hall, k = direction of the camera in steps of 15 degrees, all = nothing cut down
 import { Batch, lodOf, mat, pose } from './bank.js';
 import { M, TEAM } from '../art/mats.js';
-const { min, max, abs, floor, cos, sin, hypot, round, atan2, PI } = Math, PIECE = 4.8, LODS = [0, .06, .14, .32];
+const { min, max, abs, floor, cos, sin, hypot, round, atan2, PI } = Math, PIECE = 4.8, LODS = [0, .06, .14, .32, -.6];
 export const rectsOf = h => [...h.rooms.map(r => [r.x, r.y, cos(r.dir), sin(r.dir), r.hx, r.hy]), ...h.ways.map(w => { const dx = w.b[0] - w.a[0], dy = w.b[1] - w.a[1], l = hypot(dx, dy), L = l + (w.gate >= 0 ? 1.6 : 0); return [w.a[0] + dx / l * L / 2, w.a[1] + dy / l * L / 2, dx / l, dy / l, L / 2, w.w / 2]; })];
 export const rects = map => (map.halls || []).flatMap(rectsOf);
 // metres from (x, y) to the floor of a hall, below 0 on it

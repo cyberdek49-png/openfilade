@@ -55,6 +55,11 @@ export function slerp(a, b, t) {
   if (d > 0.9995) return qnorm([a[0] + (b[0] * s - a[0]) * t, a[1] + (b[1] * s - a[1]) * t, a[2] + (b[2] * s - a[2]) * t, a[3] + (b[3] * s - a[3]) * t]);
   const h = Math.acos(d), k = Math.sin(h), p = Math.sin((1 - t) * h) / k, r = Math.sin(t * h) / k * s; return [a[0] * p + b[0] * r, a[1] * p + b[1] * r, a[2] * p + b[2] * r, a[3] * p + b[3] * r];
 }
+// The same, but it goes on the way round on which it began, W[i] = b as it was seen last: two poses half a turn apart do not change over in the middle of it
+export function slerpBy(a, b, t, W, i) {
+  const w = W[i]; if (w && a[0] * w[4] + a[1] * w[5] + a[2] * w[6] + a[3] * w[7] < 0) a = [-a[0], -a[1], -a[2], -a[3]]; let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], s = (w ? b[0] * w[0] + b[1] * w[1] + b[2] * w[2] + b[3] * w[3] : d) < 0 ? -1 : 1; if (d * s < -.9) s = -s; d *= s; W[i] = [b[0] * s, b[1] * s, b[2] * s, b[3] * s, a[0], a[1], a[2], a[3]]; if (d > .9995) return slerp(a, b, t);
+  const h = Math.acos(d), k = Math.sin(h), p = Math.sin((1 - t) * h) / k, r = Math.sin(t * h) / k * s; return [a[0] * p + b[0] * r, a[1] * p + b[1] * r, a[2] * p + b[2] * r, a[3] * p + b[3] * r];
+}
 export function arc(a, b) { a = norm(a); b = norm(b); const d = dot(a, b); if (d < -0.99999) { const p = Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]; return axis(cross(a, p), 180); } const c = cross(a, b); return qnorm([c[0], c[1], c[2], 1 + d]); }
 // Rotation that takes the frame (a0, b0) to (a1, b1); a is matched exactly, b as closely as possible.
 export function frame(a0, b0, a1, b1) { return qmul(basisQ(a1, b1), qinv(basisQ(a0, b0))); }
@@ -82,8 +87,8 @@ export class Pose {
   local(b, v) { return rot(qinv(this.q[b]), sub(v, this.x[b])); }
 }
 // Blends two poses (global rotations, joints recomputed so that limbs keep their length).
-export function mix(a, b, t, out = new Pose()) {
-  for (let i = 0; i < NB; i++) { out.q[i] = slerp(a.q[i], b.q[i], t); if (PARENT[i] < 0) out.x[i] = lerp(a.x[i], b.x[i], t); }
+export function mix(a, b, t, out = new Pose(), way = null) {
+  for (let i = 0; i < NB; i++) { out.q[i] = way ? slerpBy(a.q[i], b.q[i], t, way, i) : slerp(a.q[i], b.q[i], t); if (PARENT[i] < 0) out.x[i] = lerp(a.x[i], b.x[i], t); }
   out.sw = t < .5 ? a.sw : b.sw; out.sp = t < .5 ? a.sp : b.sp; return out.place(0);
 }
 

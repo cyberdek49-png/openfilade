@@ -13,7 +13,7 @@ const QUAD = new THREE.BufferGeometry(); QUAD.setAttribute('position', new THREE
 // Full-screen pass over the finished picture (also used by ghosts.js and warmap.js)
 export class Pass {
   constructor(gfx) { this.g = gfx; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.mesh = new THREE.Mesh(QUAD, null); this.mesh.frustumCulled = false; this.scene = new THREE.Scene(); this.scene.add(this.mesh); }
-  material(fragment, uniforms, o = {}) { return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: 'out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'in vec2 vUv; out vec4 o;\n' + fragment, uniforms, depthTest: false, depthWrite: false, transparent: true, ...o }); }
+  material(fragment, uniforms, o = {}) { return this.g.keep(new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: 'out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'in vec2 vUv; out vec4 o;\n' + fragment, uniforms, depthTest: false, depthWrite: false, transparent: true, ...o })); }
   run(m, target = null) { const r = this.g.renderer; this.mesh.material = m; r.setRenderTarget(target); r.render(this.scene, this.cam); }
 }
 
@@ -25,7 +25,7 @@ export class Outline {
   }
   // The mesh's own vertex code (skinning, instances), only the colour is different
   mask(mat) {
-    let m = this.mats.get(mat); if (m) return m; m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, defines: { ...mat.defines }, uniforms: { ...mat.uniforms, tScene: this.depth, uFree: this.free }, side: THREE.DoubleSide, vertexShader: mat.vertexShader.replace('void main(){ solidVertex(); }', 'flat out float vOwn; out float vUp; void main(){ solidVertex(); vOwn = iP.z; vUp = vW.y - instanceMatrix[3].y; }'), fragmentShader: `uniform highp sampler2D tScene; uniform vec2 uFree; flat in float vOwn; in float vUp; out vec4 o; void main(){ if (vOwn < 0.5) discard; float d = texelFetch(tScene, ivec2(gl_FragCoord.xy), 0).r, e = 0.00016; if (vOwn > 1.5) e = max(e, (uFree.x - vUp) * uFree.y); o = vec4(1.0, d < gl_FragCoord.z - e ? 1.0 : 0.0, 0.0, 1.0); }` }); this.mats.set(mat, m); return m;
+    let m = this.mats.get(mat); if (m) return m; m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, defines: { ...mat.defines }, uniforms: { ...mat.uniforms, tScene: this.depth, uFree: this.free }, side: THREE.DoubleSide, vertexShader: mat.vertexShader.replace('void main(){ solidVertex(); }', 'flat out float vOwn; out float vUp; void main(){ solidVertex(); vOwn = iP.z; vUp = vW.y - instanceMatrix[3].y; }'), fragmentShader: `uniform highp sampler2D tScene; uniform vec2 uFree; flat in float vOwn; in float vUp; out vec4 o; void main(){ if (vOwn < 0.5) discard; float d = texelFetch(tScene, ivec2(gl_FragCoord.xy), 0).r, e = 0.00016; if (vOwn > 1.5) e = max(e, (uFree.x - vUp) * uFree.y); o = vec4(1.0, d < gl_FragCoord.z - e ? 1.0 : 0.0, 0.0, 1.0); }` }); this.mats.set(mat, this.g.keep(m)); return m;
   }
   // Can nothing but grass be right in front of this man? What is lower than TALL covers him from at most `far` metres away. So where nothing solid stands that close on the camera's side, and he is not down in a trench, a crater or a house,
   // everything low that covers him in the picture is grass. All other men keep the plain comparison: there every cover counts.

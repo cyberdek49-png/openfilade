@@ -38,6 +38,7 @@ import { SelectionPanel } from './selection.js';
 import { OrderBar } from './orderbar.js';
 import { Feed } from './feed.js';
 import { ScoreBoard } from './scoreboard.js';
+import { DronePanel } from './dronepanel.js';
 import { ModeBar } from './modebar.js';
 import { SandBox } from './sandbox.js';
 import { Watch } from './watch.js';
@@ -63,7 +64,7 @@ const CSS = `
 /* snow and sand are bright: denser glass, so that the grey labels stay readable */.h-light .of-pan{background:rgba(14,13,11,.77)}
 /* far out the ground is a paper map (h-paper): all glass becomes nearly solid, else its small letters fade into the light paper */.h-paper{--pan:rgba(14,13,11,.92);--pan2:rgba(11,10,9,.93);--btn:rgba(18,17,15,.92)}.h-paper.h-paper :is(.of-pan,.sp.sv,.pill,.chip,.ob-s,.sp-hd,.tr-i,.tb-btns .of-btn):not(.on,.dr){background:rgba(14,13,11,.92)!important}.h-paper.h-paper .of-pan2{background:var(--pan2)}.h-paper .sv-l span:not(.on){color:#9a9ca1}.h-paper .sv-h .cap{color:#babcc0}.h-paper.h-paper :is(.fdl,.cap-r){background:linear-gradient(90deg,rgba(9,9,8,.93) 82%,rgba(9,9,8,0))!important}
 .h-lean .rs,.h-lean .tbs{display:none!important}.h-lean .mm{margin-top:1.3rem}
-.h-fpv .h-left>:not(.fd),.h-fpv .h-right,.h-fpv .h-bottom,.h-fpv .h-top>:not(.al):not(.slw),.h-fpv>.hd,.h-fpv>.rv{display:none!important}
+.h-fpv.h-rec .h-left{top:10.8rem}.h-fpv .hp-b,.h-fpv .h-left>:not(.fd),.h-fpv .h-right,.h-fpv .h-bottom,.h-fpv .h-top>:not(.al):not(.slw),.h-fpv>.hd,.h-fpv>.rv{display:none!important}
 .hud .pill{display:flex;align-items:center;gap:.9rem;height:2.78rem;padding:0 1.15rem;font-size:max(1.1rem,9.6px);font-weight:600;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:#dcdcd8;background:rgba(12,12,11,.8);border-radius:var(--r)}
 .hud .pill i.s{width:1px;height:1.7rem;background:rgba(222,222,212,.28)}
 .hud .pill b{font-size:1.5rem;font-weight:550;letter-spacing:0;color:#f4f4f1}
@@ -80,7 +81,7 @@ export class Hud {
     // the signs over the units (overlay.js) are pictures that need a moment to load: all are asked for now, so that no unit stands without its sign in the first seconds
     for (const k of [...Object.keys(SQUADS), ...Object.keys(VEHICLES), ...Object.keys(STRUCTURES)]) for (const c of ['#f5f3ee', '#ffffff']) iconImage(k, c, 192).catch(() => {});
     // order of creation = order inside the regions
-    this.feed = new Feed(this); this.topbar = new TopBar(this); this.feed.place(); this.map = new MiniMap(this); this.watch = new Watch(this); this.cards = new Cards(this); this.modebar = new ModeBar(this); this.sand = new SandBox(this); this.lesson = new Lesson(this); this.sel = new SelectionPanel(this); this.order = new OrderBar(this); this.board = new ScoreBoard(this); R.append(this.tips.box); sty(R, '--side', SIDE[this.faction]); this.parts = [this.topbar, this.sand, this.lesson, this.modebar, this.map, this.watch, this.cards, this.sel, this.order, this.feed, this.board];
+    this.feed = new Feed(this); this.topbar = new TopBar(this); this.feed.place(); this.map = new MiniMap(this); this.watch = new Watch(this); this.cards = new Cards(this); this.modebar = new ModeBar(this); this.sand = new SandBox(this); this.lesson = new Lesson(this); this.sel = new SelectionPanel(this); this.order = new OrderBar(this); this.board = new ScoreBoard(this); this.drones = new DronePanel(this); R.append(this.tips.box); sty(R, '--side', SIDE[this.faction]); this.parts = [this.topbar, this.sand, this.lesson, this.modebar, this.map, this.watch, this.cards, this.sel, this.order, this.feed, this.board, this.drones];
     this.vis = true; this.hints = game.settings?.get?.('hints') !== false; if (game.settings?.on) this.off.push(game.settings.on('hints', v => { this.hints = v !== false; }) || (() => {})); this.layout();
   }
   // --- what the parts ask for ------------------------------------------------------------------------------------------
@@ -111,7 +112,7 @@ export class Hud {
       case 'secure': case 'clear': case 'breach': { const o = known(id) ? id : id === 'breach' ? 'rocket' : 'assault'; return same === o ? this.mode(null) : mode(o); }
       case 'shell': return this.act('fire'); case 'direct': return this.mode(g.mode?.k === 'direct' ? null : { k: 'direct' });
       case 'vsmoke': if (w.cmds?.popsmoke) this.send({ c: 'popsmoke', ids }); else for (const v of U) if (v.isVeh) this.send({ c: 'smoke', ids: [v.id], x: v.x + Math.cos(v.dir) * 25, y: v.y + Math.sin(v.dir) * 25 }); this.sound('confirm'); return true;
-      case 'flares': this.send({ c: 'flares', ids }); this.sound('confirm'); return true;
+      case 'flares': this.send({ c: 'flares', ids }); this.sound('confirm'); return true; case 'leaf': this.send({ c: 'leaf', ids }); this.sound('confirm'); return true;
       case 'pulldown': return this.mode(g.mode?.k === 'pulldown' ? null : { k: 'pulldown' });
     } return false;
   }
@@ -121,7 +122,7 @@ export class Hud {
   // selection
   get picked() { return this.game.sel?.list || []; }
   isSelected(e) { return this.picked.includes(e); }
-  select(L, add) { const g = this.game; if (g.mode && !add && g.mode.k !== 'fpv') g.setMode?.(null); /* whoever picks a unit wants to command it, not to go on building */ g.sel?.set?.(L, add); }
+  select(L, add) { const g = this.game; if (g.mode && !add && !g.mode.steers) g.setMode?.(null); /* whoever picks a unit wants to command it, not to go on building */ g.sel?.set?.(L, add); }
   deselect(e) { this.game.sel?.drop?.(e); }
   groupOf(e) { return this.game.sel?.groupOf?.(e) ?? -1; }
   same(e) { return this.game.sel?.same?.(e.kind) || [e]; }
@@ -160,19 +161,19 @@ export class Hud {
   tick(ev) { if (this.w.over && this.watching && !this.shown) { this.shown = 1; const g = this.game; if (g.team !== undefined) g.team = this.P ? this.P.team : -1; } for (const p of this.parts) this.safe(p, 'tick', ev); } // the result belongs to the side of the player, not to the side a spectator looked at last
   // A fault in one part of the HUD must not stop the battle: it is reported once, the other parts go on
   safe(p, f, ...a) { if (p[f]) try { p[f](...a); } catch (e) { const k = this.parts.indexOf(p) + f + e?.message; if (!this.broken.has(k)) { this.broken.add(k); console.error(`HUD part ${this.parts.indexOf(p)}, ${f}():`, e); } } }
-  update(dt) { const now = this.now = performance.now() / 1000; this.count(now); if (!this.w || !this.vis) return; this.covers(now); const tn = this.spec + this.palette + this.faction; if (tn !== this.tn) { this.tn = tn; this.tints(); this.map.ly.tKey = ''; } const fpv = this.game.mode?.k === 'fpv'; cls(this.root, 'h-fpv', fpv); cls(this.root, 'h-paper', (this.game.ghosts?.far || 0) > .3); for (const p of this.parts) this.safe(p, 'update', now, dt); this.tips.brief = this.hints === false; this.tips.update(dt); }
+  update(dt) { const now = this.now = performance.now() / 1000; this.count(now); if (!this.w || !this.vis) return; this.covers(now); const tn = this.spec + this.palette + this.faction; if (tn !== this.tn) { this.tn = tn; this.tints(); this.map.ly.tKey = ''; } const fpv = this.game.mode?.k === 'fpv' || !!this.game.mode?.eye /* the lens of a scope or a gun sight */; cls(this.root, 'h-fpv', fpv); cls(this.root, 'h-rec', fpv && this.game.mode.kd === 'recon'); cls(this.root, 'h-paper', (this.game.ghosts?.far || 0) > .3); for (const p of this.parts) this.safe(p, 'update', now, dt); this.tips.brief = this.hints === false; this.tips.update(dt); }
   action(id) {
     if (this.watching && /^tab|^wheel/.test(id)) return id === 'wheel' ? true : this.watch.pick(+id[3] - 2);
     switch (id) {
       case 'tab1': case 'tab2': case 'tab3': case 'tab4': return this.cards.open(+id[3] - 1, true); case 'wheel': return this.cards.open(-1, true);
-      case 'panel': this.toggleRight(); return true; case 'map': this.map.toggleBig(); return true; case 'players': this.board.toggle(); return true; case 'strike': return this.feed.next(); case 'enter': return this.feed.talk();
+      case 'panel': this.toggleRight(); return true; case 'map': this.map.toggleBig(); return true; case 'players': this.board.toggle(); return true; case 'drones': this.drones.toggle(); return true; case 'dronecam': this.drones.camera(); return true; case 'strike': return this.feed.next(); case 'enter': return this.feed.talk();
       case 'clear': if (this.watching) return false; this.sel.clear(); return true; case 'breach': case 'secure': return !this.watching && !!this.give(id); case 'bound': case 'ambush': case 'fly': case 'rearm': case 'thrift': return !this.watching && this.sel.press(id);
       case 'under': return this.topbar.under(); case 'startnow': return this.modebar.now(); case 'log': this.feed.rad.click(); return true;
-      case 'menu': return this.feed.shut() || this.sand.shut() || this.map.shut() || this.board.shut() || this.cards.shut() || this.sel.shut();
+      case 'menu': return this.feed.shut() || this.sand.shut() || this.map.shut() || this.board.shut() || this.drones.shut() || this.cards.shut() || this.sel.shut();
     } return false;
   }
   key(e) { return this.feed.key(e) || this.cards.key(e) || this.sand.key(e); }
   // The same display once more in another language (game.js, anew): what the player had opened and what was reported stays. Only plain data goes over, never something of the old page
-  take(o) { const c = (k, ...F) => { const a = this[k], b = o[k]; if (a && b) for (const f of F) if (b[f] !== undefined) a[f] = b[f]; }; this.names = o.names; this.hints = o.hints; this.shown = o.shown; c('feed', 'said', 'cool', 'seen', 'runs', 'open'); c('sel', 'hulls', 'marks', 'open', 'more'); c('modebar', 'sir', 'open'); c('sand', 'o', 'rest'); if (this.sand.on) this.sand.label(); if (this.map.ly && o.map.ly) this.map.ly.pings = o.map.ly.pings; this.feed.showLog(); this.cards.open(Math.max(0, o.cards.tab), false, true); if (o.rightOff) { this.rightOff = true; this.layout(); } if (!o.vis) this.hide(true); }
+  take(o) { const c = (k, ...F) => { const a = this[k], b = o[k]; if (a && b) for (const f of F) if (b[f] !== undefined) a[f] = b[f]; }; this.names = o.names; this.hints = o.hints; this.shown = o.shown; c('feed', 'said', 'cool', 'seen', 'runs', 'open'); c('sel', 'hulls', 'marks', 'open', 'more'); c('modebar', 'sir', 'open'); c('sand', 'o', 'rest'); this.drones.take(o.drones); if (this.sand.on) this.sand.label(); if (this.map.ly && o.map.ly) this.map.ly.pings = o.map.ly.pings; this.feed.showLog(); this.cards.open(Math.max(0, o.cards.tab), false, true); if (o.rightOff) { this.rightOff = true; this.layout(); } if (!o.vis) this.hide(true); }
   dispose() { for (const f of this.off) f?.(); for (const p of this.parts) p.dispose?.(); this.root.remove(); }
 }

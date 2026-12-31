@@ -5,7 +5,7 @@ import { Batch, lodOf, mat, pose } from './bank.js';
 import { STATICS } from '../sim/statics.js';
 import { M, TEAM } from '../art/mats.js';
 import { WIRES } from '../art/props.js';
-const { hypot, atan2, cos, sin, floor, min, max } = Math, CH = 40, LODS = [0, .06, .14, .32], PLANT = new Set(['tree', 'bush']), SKIP = new Set(['stump', 'log']);
+const { hypot, atan2, cos, sin, floor, min, max } = Math, CH = 40, LODS = [0, .06, .14, .32, -.5], PLANT = new Set(['tree', 'bush']), SKIP = new Set(['stump', 'log']);
 const LOOKS = { car_sedan: 4, car_hatch: 4, car_van: 3, truck_civil: 2, haybale_round: 2, fence_wood_picket: 2, fence_plank: 3, fence_mesh: 2, fence_metal_sheet: 2, wall_brick: 2, wall_stone: 3, wall_mud: 2, gravestone: 3, woodpile: 2, snowman: 3 };
 const hash = (i, k) => { const s = sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - floor(s); };
 

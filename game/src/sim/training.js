@@ -14,14 +14,14 @@ export const CHARGE = 21.5, LORRIES = 3, RUNNERS = 3, SUPPORT = { helipad: 'heli
 
 export class Training {
   constructor(w, B) {
-    this.w = w; this.B = B; w.training = this; const C = w.cmds; C.train = (w, c) => w.training.train(c); C.cancel = (w, c) => w.training.cancel(c); C.buystrike = (w, c) => w.training.buy(c.p, c.kind); C.rally = (w, c) => { for (const s of w.mine({ p: c.p, ids: [c.id] })) if (s.isStr) s.rally = Number.isFinite(c.x + c.y) ? { x: clamp(c.x, 3, w.map.size - 3), y: clamp(c.y, 3, w.map.size - 3) } : null; };
+    this.w = w; this.B = B; w.training = this; this.RUNNERS = RUNNERS; const C = w.cmds; C.train = (w, c) => w.training.train(c); C.cancel = (w, c) => w.training.cancel(c); C.buystrike = (w, c) => w.training.buy(c.p, c.kind); C.rally = (w, c) => { for (const s of w.mine({ p: c.p, ids: [c.id] })) if (s.isStr) s.rally = Number.isFinite(c.x + c.y) ? { x: clamp(c.x, 3, w.map.size - 3), y: clamp(c.y, 3, w.map.size - 3) } : null; };
   }
   // --- prices and requirements ---------------------------------------------------------------------------------------
   // Off-map support is asked for as 's:mines' (there is a minefield called mines too)
   def(id) { return id[1] === ':' ? id[0] === 's' ? STRIKES[id.slice(2)] || null : TRENCH[id.slice(2)] || null : SQUADS[id] || VEHICLES[id] || STRUCTURES[id] || STRIKES[id] || TRENCH[id] || null; }
   // Forward bases become dearer with every base the player owns, Rebels pay half for men, every barracks and factory takes 2 % off everything
   price(pl, id) {
-    const w = this.w, P = w.players[pl], D = this.def(id); if (!P || !D || this.B.free) return 0; const side = P.faction; let n = D.costs?.[side] ?? D.cost ?? 0; if (id === 'fob') n *= 1 + .2 * this.B.bases(pl); else if (id === 'hq') n = 600; else if (SQUADS[id]) n *= P.side.disc; return w.cost(pl, n);
+    const w = this.w, P = w.players[pl], D = this.def(id); if (!P || !D || this.B.free) return 0; const side = P.faction; let n = D.costs?.[side] ?? D.cost ?? 0; if (id === 'fob') n *= 1 + .2 * this.B.bases(pl); else if (SQUADS[id]) n *= P.side.disc; return w.cost(pl, n);
   }
   owns(pl, kind) { const P = this.w.players[pl]; return kind === 'base' ? (P.has.hq || 0) + (P.has.fob || 0) > 0 : (P.has[kind] || 0) > 0; }
   // First thing that is missing for a card, or ''. 'base' = any base
@@ -51,8 +51,13 @@ export class Training {
     const w = this.w, pl = c.p, P = w.players[pl], D = SQUADS[c.kind] || VEHICLES[c.kind]; if (!D || this.B.off) return; if (D.hidden && D.from !== 'outpost') return; if (D.side && !D.side.includes(P.faction)) return; if (D.drop) { this.drops(c, D); return; } const n = clamp(c.n | 0 || 1, 1, 10); let k = 0, why = ''; for (; k < n; k++) { why = this.one(pl, c.kind, D, c.at); if (why) break; } if (k) w.ev.push({ t: 'order', pl, kind: c.kind, n: k }); else w.note(pl, why, w.byId.get(c.at));
   }
   one(pl, kind, D, at) {
-    const w = this.w, P = w.players[pl], tech = w.rules.sandbox?.tech; let L = this.makers(pl, kind); if (!L.length || !tech && this.need(pl, kind)) return 'need'; const a = at ? L.find(s => s.id === at) : null; if (VEHICLES[kind] && this.limit(pl, D)) return 'limit'; if (kind === 'runner') { L = L.filter(s => this.runners(s) < RUNNERS); if (!L.length || a && !L.includes(a)) return 'limit'; } const men = D.men || 0, cost = this.price(pl, kind); if (w.army(pl) + this.menQueued(pl) + (VEHICLES[kind] ? D.slots : men) > (w.rules.cap || 1e9)) return 'cap'; if (P.men < men) return 'men'; if (!this.B.charge(pl, cost)) return 'poor'; P.men -= men;
+    const w = this.w, P = w.players[pl], tech = w.rules.sandbox?.tech; let L = this.makers(pl, kind); if (!L.length || !tech && this.need(pl, kind)) return 'need'; const a = at ? L.find(s => s.id === at) : null; if (VEHICLES[kind] && this.limit(pl, D)) return 'limit'; if (kind === 'runner' || D.post) { const full = s => { const S = this.B.staff(s, kind); return S.n >= S.max; }; if (a && full(a)) return 'limit'; L = L.filter(s => !full(s)); if (!L.length) return 'limit'; } const men = D.men || 0, cost = this.price(pl, kind); if (w.army(pl) + this.menQueued(pl) + (VEHICLES[kind] ? D.slots : men) > (w.rules.cap || 1e9)) return 'cap'; if (P.men < men) return 'men'; if (!this.B.charge(pl, cost)) return 'poor'; P.men -= men;
     const s = a || L.slice().sort((x, y) => this.wait(x) - this.wait(y) || x.id - y.id)[0], e = { id: w.nextId++, kind, t: 0, T: Math.max(1, Math.round(D.t * 20)), n: 1, cost, men }; s.q.push(e); if (this.B.instant) e.t = e.T; return '';
+  }
+  // What a building sells itself, for its card: [{ kind, n: there are or on order, max: 0 = as many as he likes }]
+  wares(s) {
+    const w = this.w, pl = s.pl, L = [], q = k => { let n = 0; for (const e of s.q) if (e.kind === k) n++; return n; }; if (s.gone || s.built < 1) return L; if (s.kind === 'outpost') for (const kind of ['opgunner', 'opwatch', 'opmedic', 'runner']) L.push({ kind, ...this.B.staff(s, kind) }); else if (s.def.base) { const H = w.players[pl].has; L.push({ kind: 'lorry', n: w.eco.count(s.id) + q('lorry'), max: LORRIES }, { kind: 'ammo', n: this.alive(pl, 'ammo') + this.queued(pl, 'ammo'), max: 0 }, { kind: 'digger', n: this.alive(pl, 'digger') + this.queued(pl, 'digger'), max: 1 + (H.hq || 0) + (H.fob || 0) }); }
+    else if (s.kind === 'medic') { let n = this.queued(pl, 'medevac'); for (const u of w.squads) if (u.pl === pl && !u.gone && u.kind === 'medevac') for (const m of u.men) if (m.state < 2) n++; L.push({ kind: 'medevac', n, max: 0 }, { kind: 'ambulance', n: this.alive(pl, 'ambulance') + this.queued(pl, 'ambulance'), max: w.players[pl].has.medic || 1 }); } return L;
   }
   runners(s) { let n = 0; for (const q of this.w.squads) if (!q.gone && q.kind === 'runner' && q.home === s.id && q.men.length) n++; for (const e of s.q) if (e.kind === 'runner') n++; return n; }
   menQueued(pl) { let n = 0; for (const s of this.w.str) if (s.pl === pl && !s.gone) for (const e of s.q) if (!e.st) n += VEHICLES[e.kind] ? VEHICLES[e.kind].slots : e.men; return n; }
@@ -78,7 +83,7 @@ export class Training {
     const w = this.w, pl = s.pl, P = w.players[pl]; if (e.st) { const D = STRIKES[e.kind] && !SQUADS[e.kind] ? P.strikes : P.drops; D[e.kind] = (D[e.kind] || 0) + 1; w.ev.push({ t: 'ready', pl, kind: e.kind, id: 0, at: s.id }); return true; } const D = VEHICLES[e.kind], R = this.rallyOf(s); let id = 0;
     if (D) { if (!w.vehicles.create) { this.back(pl, e); return true; } const at = this.exit(s, D); if (!at) return false; const v = w.vehicles.create(pl, e.kind, at.x, at.y, at.dir); id = v.id; v.home = s.id; if (D.auto === 'supply') w.eco.enlist(v, s); else if (e.kind === 'ambulance') v.tent = s.id; else if (D.cls === 'heli') { if (s.rally) this.go(v, R.x, R.y); } else this.go(v, R.x, R.y); P.stat.veh2 = (P.stat.veh2 || 0) + 1; }
     else {
-      const S = SQUADS[e.kind], roles = this.roles(pl, e.kind); let q; if (s.def.under) q = w.tunnels.muster(s, e.kind, roles, R); else { let [x, y] = s.at('door'); const c = w.nav.nearest(x, y, INF, 0, 8); if (c >= 0 && !w.squads_.free(x, y)) [x, y] = w.nav.pt(c, INF); q = w.squads_.create(pl, e.kind, x, y, { dir: s.dir, roles, spread: 1.15 }); q.home = s.id; if (!S.auto) w.squads_.give(q, { t: 'move', x: R.x, y: R.y, dir: s.rally ? undefined : s.dir }); } if (!q) return false; id = q.id; }
+      const S = SQUADS[e.kind], roles = this.roles(pl, e.kind); let q; if (S.post) q = this.B.hire(s, e.kind); else if (s.def.under) q = w.tunnels.muster(s, e.kind, roles, R); else { let [x, y] = s.at('door'); const c = w.nav.nearest(x, y, INF, 0, 8); if (c >= 0 && !w.squads_.free(x, y)) [x, y] = w.nav.pt(c, INF); q = w.squads_.create(pl, e.kind, x, y, { dir: s.dir, roles, spread: 1.15 }); q.home = s.id; if (!S.auto) w.squads_.give(q, { t: 'move', x: R.x, y: R.y, dir: s.rally ? undefined : s.dir }); } if (!q) return false; id = q.id; }
     s.nth++; w.ev.push({ t: 'ready', pl, kind: e.kind, id, at: s.id, x: s.x, y: s.y }); return true;
   }
   go(v, x, y) { const w = this.w; if (w.vehicles.order) w.vehicles.order([v], { o: 'move', x, y, p: v.pl }); }

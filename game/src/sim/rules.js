@@ -12,7 +12,7 @@
 // COMMANDS of the modes: startnow = startwave (defend, front), reserve {i} (front), spawn {kind, x, y, team, dir, n, vet}, wipe {x, y, r, team} and heal {ids} (sandbox), lesson {k, n} and skip (tutorial)
 import { len } from './gmath.js';
 import { MODES } from './modes/index.js';
-import { listen } from './modes/field.js';
+import { answer } from './modes/field.js';
 export const CAPTURE = 40, BLEED_S = 14, MEN_MIN = 4, MEN_HQ = 3, MEN_MAX = 300, BASE_TICKETS = 25; // seconds one squad needs for a flag; seconds per ticket and missing flag; men a minute and flag; men a minute for a side that has a base, with or without flags
 
 export class Rules {
@@ -30,6 +30,7 @@ export class Rules {
   drives(pl) { return !!this.mode.drives?.(this.w, this, pl); }
   sight(team, add) { this.mode.sight?.(this.w, this, team, add); } // places a side sees without having anybody there: add(x, y, radius)
   head(team) { return this.mode.head?.(this.w, this, this.w.teams[team] ? team : 0) || null; } // whoever only watches (-1) reads it from the side of the first team
+  answer(q, path) { answer(q, path); } // the way finder has an answer to a question of the modes (ask in field.js)
   waves(pl = 0) { return this.mode.waves?.(this.w, this, pl) || null; }
   reserve(pl = 0) { return this.w.players[pl] && this.mode.reserve?.(this.w, this, pl) || null; }
 
@@ -43,7 +44,7 @@ export class Rules {
 
   // --- the tick ----------------------------------------------------------------------------------------------------
   step() {
-    const w = this.w, t = w.tick, B = this.mode; listen(w); for (const e of w.ev) if (e.t === 'sdead') { const s = w.byId.get(e.id); if (s?.def?.base && s.gone && (e.built ?? 1) >= 1) this.baseLost(s); }
+    const w = this.w, t = w.tick, B = this.mode; for (const e of w.ev) if (e.t === 'sdead') { const s = w.byId.get(e.id); if (s?.def?.base && s.gone && (e.built ?? 1) >= 1) this.baseLost(s); }
     if (t % 10 === 0 && !B.noflags) this.capture(.5); if (t % 20 === 0) { this.count(); if (!B.noflags) this.recruits(); if (this.scored && !w.over) this.bleed(); } if (t % 100 === 0) this.hist.push([t, ...w.teams.map(T => Math.round(T.tickets))]);
     B.step?.(w, this); if (t % 20 === 0 && !w.over) { this.check(); const L = w.rules.limit; if (L && !w.over && !w.rules.endless && t >= L * 1200) this.timeUp(); }
   }

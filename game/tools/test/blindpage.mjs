@@ -4,7 +4,7 @@ import { build } from 'esbuild'; import { cpSync, mkdtempSync, rmSync, symlinkSy
 import { relay } from '../../server/relay.mjs'; import { openPage } from '../lib/browser.mjs';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const EMPTY = {
-  'gfx.js': 'export class Gfx { constructor() { this.post = {}; this.view = { x: 0, y: 0, z: 0, span: 60 }; } configure() { return false; } setQuality() {} setView() {} resize() {} render() {} }',
+  'gfx.js': 'export class Gfx { constructor() { this.post = {}; this.view = { x: 0, y: 0, z: 0, span: 60 }; } configure() { return false; } ease() {} setQuality() {} setView() {} resize() {} render() {} }',
   'textures.js': 'export const loadTextures = async () => {};',
   'view.js': 'export class View { constructor(g) { this.game = g; this.w = g.w; } async load(st) { await st("picture", 0, () => 0); await st("models", 0, () => 1); } see(o) { const t = this.game.team; return t < 0 || o.team === t || this.w.visible(t, o.x, o.y); } apply() {} setQuality() {} tick() {} frame() {} mark() {} cutFloor() {} setUnder() {} dispose() {} }',
   'ghosts.js': 'export class Ghosts { constructor(g, G) { this.covers = false; this.war = { get f() { return G.cam.viewW > 150 ? 1 : 0; }, holds: (x, y) => [...G.w.str.filter(s => s.def.base && !s.gone && s.team === G.team), ...G.w.game.flags.filter(f => f.owner === G.team)].some(e => Math.hypot(e.x - x, e.y - y) < 90) ? 1 : 0 }; } update() {} after() {} dispose() {} }', // the paper map (render/warmap.js) as far as others ask about it: seen from far, and whose ground it is

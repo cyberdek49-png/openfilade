@@ -6,7 +6,7 @@
 import { SQUADS, VEHICLES } from '../sim/data/units.js';
 import { DEFAULT_MAP, MAP_V } from '../sim/mapgen.js';
 import { rng32, placeNames, hashStr } from './places.js';
-import { MAP_TYPES, GENERALS, SIDES, mapOpt, mapCode, cardCost } from './modes-def.js';
+import { MAP_TYPES, GENERALS, SIDES, mapOpt, mapCode, cardCost, nightOf } from './modes-def.js';
 
 export const RW = 2400, RH = 1600; // the region in tens of metres: 24 by 16 kilometres
 export const SIZES = { small: 9, medium: 14, large: 20 }, PACE = { short: { t: .6, min: 15, k: 1.7 /* a lost battle weighs more: about five battles, one hour */ }, normal: { t: 1, min: 30 }, long: { t: 1.7, min: 60 } }, TAKE = [500, 1000, 2000, 3000, 4500, 6000], ARMY = 24, FIRST = 8, LATER = 12;
@@ -122,7 +122,7 @@ export function battleOf(war, { name = '', color = 0, foeColor = 1, foeName = ''
   const o = war.order, S = war.sectors[o.s], att = attackerOf(war), T = PACE[war.pace], tk = i => Math.max(20, Math.round((60 + 1.4 * war.morale[i]) * T.t + (i !== att ? S.fort * 8 : 0))), out = u => ({ kind: u.kind, vet: u.vet, uid: u.uid, hp: u.hp, men: u.men.map(m => ({ ...m })) }), mine = o.late ? [[], [...inGroup(war, 'army'), ...inGroup(war, 'res')]] : [inGroup(war, 'army'), inGroup(war, 'res')], E = theirs(war, o.s, att === 1), first = Math.ceil(E.length * (att ? .5 : .65)), foe = [E.slice(0, first), E.slice(first)], take = [o.take, foeStake(war, o.s)]; war.supply[1] -= o.paid ? 0 : take[1]; o.paid = 1; o.foe = take[1];
   const map = { ...S.map, time: (war.day + war.seed) % 4 === 3 ? 'dusk' : 'day', sides: 2 }; o.tickets = [tk(0), tk(1)];
   return { mode: 'front', map: { ...mapOpt(map), v: map.v ?? 1 }, seed, teams: [{ faction: war.fac[0], players: [{ name, color, faction: war.fac[0], ai: null }] }, { faction: war.fac[1], players: [{ name: foeName, color: foeColor, faction: war.fac[1], ai: { general: war.general, difficulty: war.diff, supply: war.diff / 100 } }] }], me: 0, speed, place: S.name, code: mapCode(map), war: war.id,
-    rules: { mode: 'front', tickets: Math.max(...o.tickets), start: 0, supply: 1, cap: 0, fog: true, minimap: 'research', friendly: true, limit: T.min, front: { attacker: att, tickets: o.tickets, start: [take[0], Math.max(500, take[1])], army: [mine[0].map(out), foe[0].map(out)], reserve: [mine[1].map(out), foe[1].map(out)], fort: att ? [S.fort, 0] : [0, S.fort], hq: { men: 3, r: 70, time: 180 }, every: Math.round(200 * T.t + 60), first: 150, day: war.day, sector: S.id, name: S.name } } };
+    rules: { mode: 'front', tickets: Math.max(...o.tickets), start: 0, supply: 1, cap: 0, fog: true, minimap: 'research', friendly: true, limit: T.min, front: { ...(nightOf(T.min, map.time) ? { night: nightOf(T.min, map.time) } : {}), attacker: att, tickets: o.tickets, start: [take[0], Math.max(500, take[1])], army: [mine[0].map(out), foe[0].map(out)], reserve: [mine[1].map(out), foe[1].map(out)], fort: att ? [S.fort, 0] : [0, S.fort], hq: { men: 3, r: 70, time: 180 }, every: Math.round(200 * T.t + 60), first: 150, day: war.day, sector: S.id, name: S.name } } };
 }
 // Reads the finished battle: who is left, what is left, who did what
 export function report(war, w) {
