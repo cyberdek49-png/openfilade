@@ -14,7 +14,7 @@
 // EVENTS     down {id, x, y, dx, dy, by, why}   up {id, by}   drag {id, by}   line {k: 'throw' | 'miss' | 'got' | 'in', id: thrower, to, x, y, z, tx, ty, tz, T}   litter {k: 'load' | 'lift' | 'down', id, p, a, b, x, y}   aid {k: 'go' (an ambulance sets out for him) | 'out' | 'lift' | 'load' | 'in', v, id, p}   bed {id, at}   healed {id, at, x, y}
 //            body {k: 'up' | 'down' | 'in', id, ...} the dead are carried away, see fallen.js      care {id: the wounded man, by, x, y, z} treatment begins   band {id, x, y, z} he bandages himself      say {k: 'medic' calls | 'treat' | 'rope' | 'rope_got' | 'healed'}      NOTES  notent (no tent for the order heal), healthy (nobody is hurt)
 // Worlds without build.js never call step(): first aid by comrades works there too, tents and ambulances do not exist.
-import { pow, len, atan2 } from './gmath.js';
+import { TURN } from './fault.js'; import { pow, len, atan2 } from './gmath.js';
 import { NEAR, SLOT } from './near.js';
 import { RESCUE } from './medic/rescue.js';
 import { BEDS } from './medic/beds.js';
@@ -75,7 +75,7 @@ export class Medical {
 
   // --- the clock of the module (needs build.js) ----------------------------------------------------------------------
   start() { this.on = 1; }
-  step() { const w = this.w, t = w.tick; this.stepBeds(); this.stepFallen(); if (this.lits.length) this.stepLits(); if (t % 20 === 5) this.dispatch(); for (const v of w.veh) if (v.kind === 'ambulance') this.ambulance(v); }
+  step() { const w = this.w, t = w.tick; this.stepBeds(); this.stepFallen(); if (this.lits.length) this.stepLits(); if (t % 20 === 5) this.dispatch(); for (const v of w.veh) if (v.kind === 'ambulance') { w[TURN] = v; this.ambulance(v); } }
   hash(h) { for (const s of this.w.sol) if (s.state === 1) h.n(s.bleed).i(s.helper | 0).i(s.need | 0); else if (s.tent) h.i(s.tent).n(s.healT || 0); for (const L of this.lits) h.i(L.id).i(L.p).i(L.a | 0).i(L.b | 0); for (const v of this.w.veh) if (v.amb) h.i(v.amb.m.length).i(v.amb.id | 0).i(v.amb.fallen | 0); for (const p of this.bodies) h.i(p.id).n(p.x).n(p.y); }
   check(bad) {
     const w = this.w; for (const s of w.sol) { if (s.state > 1) continue; if (s.mode === 5 && !s.tent && !s.lit && !s.by) bad.push(`man #${s.id} is carried by nobody`); if (s.state === 1 && !(s.bleed > 0)) bad.push(`wounded #${s.id} without a clock`); if (s.tent) { const T = w.byId.get(s.tent); if (T && !T.gone && T.beds?.[s.bed] !== s.id) bad.push(`man #${s.id} lies in a bed that does not know him`); } if ((s.bear || s.carry === 'man') && s.task?.k !== 'bear' && s.task?.k !== 'amb') bad.push(`man #${s.id} carries nothing`); }

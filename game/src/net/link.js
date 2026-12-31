@@ -9,13 +9,13 @@ const STUN = ['stun.l.google.com:19302', 'stun.cloudflare.com:3478', 'global.stu
 export function servers() { const Q = new URLSearchParams(globalThis.location?.search || ''), q = Q.get('stun'), L = q === null ? STUN : q.split(',').filter(Boolean), t = (Q.get('turn') || '').split(','), S = L.length ? [{ urls: L.map(s => 'stun:' + s) }] : []; if (t[0]) S.push({ urls: 'turn:' + t[0], username: t[1] || '', credential: t[2] || '' }); return S; }
 
 class Line {
-  constructor(S, peer) { this.S = S; this.peer = peer; this.first = S.me < peer; this.T = null; this.on = false; this.tries = 0; this.born = SYS.now(); }
+  constructor(S, peer) { this.S = S; this.peer = peer; this.first = S.me < peer; this.T = null; this.on = false; this.tries = 0; this.born = SYS.now(); this.last = 0; /* when something came over it */ }
   get waiting() { return this.T?.ch.bufferedAmount || 0; }
   send(m) { try { if (!this.on || this.T.ch.readyState !== 'open') return false; this.T.ch.send(m); return true; } catch { return false; } }
   // One attempt. Everything it waits for looks first whether it is still the running one
   make(a, call) {
     this.clear(); const pc = new this.S.RTC({ iceServers: servers() }), T = this.T = { a, call, pc, ch: pc.createDataChannel('play', { negotiated: true, id: 1, ordered: false, maxRetransmits: 0 }), late: [], early: [], told: 0, at: SYS.now() }; T.ch.binaryType = 'arraybuffer';
-    T.ch.onopen = () => this.up(T); T.ch.onclose = () => this.failed(T); T.ch.onerror = () => {}; T.ch.onmessage = e => { if (this.T === T) this.S.heard(this.peer, e.data); }; pc.onconnectionstatechange = () => { if (this.T !== T) return; const s = pc.connectionState; if (s !== 'disconnected') { undue(T.shaky); T.shaky = null; } if (s === 'connected') this.up(T); else if (s === 'failed') this.failed(T); else if (s === 'disconnected') T.shaky ||= due(() => this.failed(T), SHAKY); };
+    T.ch.onopen = () => this.up(T); T.ch.onclose = () => this.failed(T); T.ch.onerror = () => {}; T.ch.onmessage = e => { if (this.T !== T) return; this.last = SYS.now(); this.S.heard(this.peer, e.data); }; pc.onconnectionstatechange = () => { if (this.T !== T) return; const s = pc.connectionState; if (s !== 'disconnected') { undue(T.shaky); T.shaky = null; } if (s === 'connected') this.up(T); else if (s === 'failed') this.failed(T); else if (s === 'disconnected') T.shaky ||= due(() => this.failed(T), SHAKY); };
     // The address from outside comes a moment after those of the house. Nobody waits long for a server that does not answer: what comes later is sent after it
     T.found = new Promise(ok => { SYS.later(ok, 1500); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') ok(); }; pc.onicecandidate = e => { const c = e.candidate; if (!c?.candidate) { ok(); return; } if (/ typ srflx/.test(c.candidate)) SYS.later(ok, 150); if (!T.told) return; T.late.push({ candidate: c.candidate, sdpMid: c.sdpMid, sdpMLineIndex: c.sdpMLineIndex }); if (T.late.length === 1) SYS.later(() => { if (this.T === T) this.tell(T, { t: 'more', c: T.late.splice(0) }); }, 600); }; }); T.limit = due(() => this.failed(T), LONG); return T;
   }

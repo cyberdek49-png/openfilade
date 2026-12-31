@@ -4,6 +4,7 @@
 //   this.mem Map id -> { id, k kind, c 'inf' | class of vehicle | 'str', x, y, t last seen, t0 first seen, n men seen, e men he reckons with (whoever sees three helmets over a trench knows that a squad has nine), in (men in a house), tr (men in a trench), b house, vx, vy, gone }
 import { SQUADS } from '../sim/data/units.js';
 import { clamp, len } from '../sim/gmath.js';
+import { known, cars, works } from './today.js';
 export const BLOCK = 10, DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1];
 // Fighting worth: [against men, reach, against vehicles, reach, against aircraft, reach]; squads per man, everything else per piece
 export const PUNCH = {
@@ -54,12 +55,11 @@ export const KNOW = {
 
   // --- looking (twice a second) -------------------------------------------------------------------------------------
   look(w) {
-    const T = this.team, t = w.tick, F = w.foes[T], M = this.mem, fog = w.rules.fog, acc = new Map(), X = e => fog ? e.kx[T] : e.x, Y = e => fog ? e.ky[T] : e.y;
-    for (const s of F.sol) { if (!w.knows(T, s) || s.mode === 2 || s.mode === 4 || !s.sq) continue; const q = s.sq; let a = acc.get(q.id); if (!a) acc.set(q.id, a = { id: q.id, k: q.kind, c: 'inf', team: s.team, x: 0, y: 0, n: 0, in: 0, tr: 0, b: -1 }); a.x += X(s); a.y += Y(s); a.n++; if (s.mode === 1) { a.in++; a.b = s.b; } else if (s.inT) a.tr++; }
+    const T = this.team, t = w.tick, F = w.foes[T], M = this.mem, fog = w.rules.fog, X = e => fog ? e.kx[T] : e.x, Y = e => fog ? e.ky[T] : e.y;
     const put = a => { const o = M.get(a.id), dt = o ? (t - o.t) * .05 : 0; a.t = t; a.t0 = o && t - o.t < 400 ? o.t0 : t; if (o && dt > .2 && dt < 6) { a.vx = o.vx * .5 + (a.x - o.x) / dt * .5; a.vy = o.vy * .5 + (a.y - o.y) / dt * .5; } else { a.vx = o && dt <= .2 ? o.vx : 0; a.vy = o && dt <= .2 ? o.vy : 0; } if (a.c === 'inf') a.n = Math.max(a.n, o && t - o.nt < 500 ? o.n - (a.n < o.n ? (t - o.t) * .004 : 0) : 0); a.nt = o && a.n <= o.n && t - o.nt < 500 ? o.nt : t; if (a.c === 'inf') a.e = Math.max(a.n, o ? a.n + (o.e - a.n) * (a.in + a.tr ? .992 : .965) : (SQUADS[a.k]?.men || 5) * .72); a.gone = 0; M.set(a.id, a); };
-    for (const a of acc.values()) { a.x /= a.n; a.y /= a.n; put(a); }
-    for (const v of F.veh) if (w.knows(T, v) && !v.empty) put({ id: v.id, k: v.kind, c: v.def.cls2, team: v.team, x: X(v), y: Y(v), n: 1, hp: Math.round(v.hp / v.def.hp * 4) / 4, dir: v.dir });
-    for (const s of F.str) if (w.knows(T, s) && s.kind !== 'tile') { const o = M.get(s.id); if (o) { o.t = t; o.built = s.built >= 1 ? 1 : 0; o.team = s.team; } else M.set(s.id, { id: s.id, k: s.kind, c: 'str', team: s.team, x: s.x, y: s.y, n: 1, t, t0: t, nt: t, vx: 0, vy: 0, gone: 0, dir: s.dir, built: s.built >= 1 ? 1 : 0 }); }
+    for (const [id, k, team, x, y, n, inside, tr, b] of known(w, T)) put({ id, k, c: 'inf', team, x: x / n, y: y / n, n, in: inside, tr, b, hp: undefined, dir: undefined, built: undefined, t, t0: t, nt: t, vx: 0, vy: 0, e: undefined, gone: 0, hunt: undefined });
+    for (const v of cars(w, T)) put({ id: v.id, k: v.kind, c: v.def.cls2, team: v.team, x: X(v), y: Y(v), n: 1, in: undefined, tr: undefined, b: undefined, hp: Math.round(v.hp / v.def.hp * 4) / 4, dir: v.dir, built: undefined, t, t0: t, nt: t, vx: 0, vy: 0, e: undefined, gone: 0, hunt: undefined });
+    for (const s of works(w, T)) { const o = M.get(s.id); if (o) { o.t = t; o.built = s.built >= 1 ? 1 : 0; o.team = s.team; } else M.set(s.id, { id: s.id, k: s.kind, c: 'str', team: s.team, x: s.x, y: s.y, n: 1, in: undefined, tr: undefined, b: undefined, hp: undefined, dir: s.dir, built: s.built >= 1 ? 1 : 0, t, t0: t, nt: t, vx: 0, vy: 0, e: undefined, gone: 0, hunt: undefined }); /* three sorts of enemies, one sort of object */ }
     let dr = 0, pl = 0; for (const a of F.air) if (w.knows(T, a)) { if (a.isPlane) pl++; else if (a.kind !== 'recon') dr++; } const I = this.intel, old = o => !o || t - o.t > 9000; if (old(I.fpv)) I.fpv = { n: 0, t, now: 0 }; I.fpv.now = dr; if (dr) { I.fpv.n = Math.max(I.fpv.n, dr); I.fpv.t = t; } if (old(I.plane)) I.plane = { n: 0, t, now: 0 }; I.plane.now = pl; if (pl) { I.plane.n = Math.max(I.plane.n, pl); I.plane.t = t; } this.planes = I.plane.n; // drones and jets in the air
     for (const m of M.values()) { // what is no longer where it was
       const a = t - m.t; if (a < 60) continue; if (m.c === 'str' && w.byId.get(m.id)?.team === T) { M.delete(m.id); continue; } if (m.c === 'str') { if (a > 100 && w.visible(T, m.x, m.y)) { const e = w.byId.get(m.id); if (!e || e.gone) M.delete(m.id); } continue; } if (!m.gone && w.visible(T, m.x, m.y)) { m.gone = 1; const e = w.byId.get(m.id); if (e && e.dead) M.delete(m.id); } if (a > (m.c === 'inf' ? 3600 : 7200)) M.delete(m.id); }

@@ -12,13 +12,17 @@ import { able } from './keys.js';
 
 // ?meet=wss://...,wss://... names other boards than those of the game: for a club of its own, and for tests
 export function makeNet(o) {
-  if (address()) return new Net(o); if (typeof globalThis.claude?.use === 'function') return new RoomNet(o); const Q = new URLSearchParams(globalThis.location?.search || ''), codes = Q.get('way') === 'direct' || invited().length > 8, boards = (Q.get('meet') || '').split(',').filter(u => /^wss?:\/\//.test(u));
-  if (!codes && able() && globalThis.WebSocket) return new RoomNet({ ...o, way: 'free', use: trace => openFree(boards.length ? { points: boards, trace } : { trace }) }); return globalThis.RTCPeerConnection ? new DirectNet(o) : new Net(o);
+  if (address()) return new Net(o); if (typeof globalThis.claude?.use === 'function') return new RoomNet(o); const Q = new URLSearchParams(globalThis.location?.search || ''), codes = Q.get('way') === 'direct' || invited().length > 40, boards = (Q.get('meet') || '').split(',').filter(u => /^wss?:\/\//.test(u));
+  if (!codes && able() && globalThis.WebSocket) return new RoomNet({ ...o, way: 'free', use: o => openFree(boards.length ? { points: boards, ...o } : o) }); return globalThis.RTCPeerConnection ? new DirectNet(o) : new Net(o);
 }
 
-// An invitation leads straight into a lobby: ...#join-abcde, and on the direct way ...#join=(the long code of code.js). A published page passes nothing else on to the one who opens it; ?s=multi&a=ABCDE does the same where the address is all ours
-export const invited = () => { const m = /^#join(?:-([a-z0-9]{5}|[a-z0-9]{8})|=([a-z0-9]{60,400}))$/i.exec(globalThis.location?.hash || ''); return m ? m[1]?.toUpperCase() || m[2] : ''; };
+// An invitation leads straight into a lobby: ...#join-abcde, on the free web page with the word of the game behind it (...#join-abcde.k3f0Ab7-Xz_q, RoomNet.ref), because two games may have the same code. On the direct way it is ...#join=(the long code of code.js). A published page passes nothing else on to the one who opens it; ?s=multi&a=ABCDE does the same where the address is all ours
+const asked = s => { const m = /#join(?:-([a-z0-9]{5}|[a-z0-9]{8})(\.[\w-]{12})?|=([a-z0-9]{60,400}))$/i.exec(s); return m ? m[1] ? m[1].toUpperCase() + (m[2] || '') /* the word of the game: large and small letters differ */ : m[3] : ''; };
+export const invited = () => asked(globalThis.location?.hash || '');
+// What somebody has typed or pasted where a code is asked for: a code, with or without a dash in the middle, or the whole link that leads into a game
+export const typed = s => asked(String(s).trim()) || String(s).replace(/[^a-z0-9]/gi, '').slice(0, 12).toUpperCase();
 export const linkTo = c => { const L = globalThis.location; return /^https?:$/.test(L?.protocol) ? `${L.origin}${L.pathname}#join=${c}` : c; };
 // The link into a lobby where everybody meets at the same place: a friend who opens it has the game and is in
-export const linkIn = code => { const L = globalThis.location, Q = new URLSearchParams(L?.search || ''), m = ['world', 'meet'].filter(k => Q.get(k)).map(k => k + '=' + encodeURIComponent(Q.get(k))).join('&'); return /^https?:$/.test(L?.protocol) ? `${L.origin}${L.pathname}${m && '?' + m}#join-${code.toLowerCase()}` : ''; };
-export function invite(code) { const L = globalThis.location, h = code ? '#join-' + code.toLowerCase() : ''; if (!L || (code ? L.hash === h : !invited())) return; try { L.hash = h; } catch { /* a page without an address */ } }
+const small = s => { const [c, w] = s.split('.'); return c.toLowerCase() + (w ? '.' + w : ''); };
+export const linkIn = code => { const L = globalThis.location, Q = new URLSearchParams(L?.search || ''), m = ['world', 'meet'].filter(k => Q.get(k)).map(k => k + '=' + encodeURIComponent(Q.get(k))).join('&'); return /^https?:$/.test(L?.protocol) ? `${L.origin}${L.pathname}${m && '?' + m}#join-${small(code)}` : ''; };
+export function invite(code) { const L = globalThis.location, h = code ? '#join-' + small(code) : ''; if (!L || (code ? L.hash === h : !invited())) return; try { L.hash = h; } catch { /* a page without an address */ } }

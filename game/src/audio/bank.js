@@ -7,6 +7,7 @@
 // Two forms of files are understood: packed files listed in sfx.json { rate, sounds: { id: { file, takes: [[start, length], ...], loop, loopStart, loopEnd } } } (seconds; the number of recordings comes from there), and without that list one file per recording (sfx/rifle_west_1.mp3 ...). One or two channels, any rate.
 // A missing file is silent; all missing names are reported in one console warning.
 import { SOUNDS } from './map.js';
+import { bring } from '../depot.js';
 
 const PAR = 5, MB = 1e6; // files on their way at once
 const K1 = [1681.974450955533, 3.999843853973347, .7071752369554196], K2 = [38.13547087602444, .5003270373238773];
@@ -43,7 +44,7 @@ export class Bank {
   // Runs jobs with a limit; higher prio first, then in the order they came
   job(fn, prio = 0, id) { return new Promise((ok, no) => { const j = { fn, ok, no, prio, id }, Q = this.queue; let i = Q.length; while (i && Q[i - 1].prio < prio) i--; Q.splice(i, 0, j); this.pump(); }); }
   pump() { while (this.busy < PAR && this.queue.length) { const j = this.queue.shift(); this.busy++; (async () => { if (this.soft && !j.prio) await idle(); return j.fn(); })().then(j.ok, j.no).finally(() => { this.busy--; this.pump(); }); } }
-  async bytesOf(path) { const r = await fetch(this.base + path); if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }
+  async bytesOf(path) { const r = await bring(this.base + path); if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }
   miss(name, quiet) { if (this.missing.has(name)) return; this.missing.add(name); if (quiet) (this.told ||= new Set()).add(name); clearTimeout(this.wt); this.wt = setTimeout(() => { const L = [...this.missing].filter(k => !this.told?.has(k)); (this.told ||= new Set()); L.forEach(k => this.told.add(k)); if (L.length) console.warn('[audio] missing, stays silent: ' + L.join(' ')); }, 900); }
   // The table of packed files. Without it every recording has its own file.
   table() { return this.tab ||= fetch(this.base + 'sfx.json').then(r => r.ok ? r.json() : null).then(t => { const T = t?.sounds || t || {}; if (t && !t.sounds) for (const k in T) if (T[k].takes) T[k].takes = T[k].takes.map(([a, b]) => [a, b - a]); return this.pack = T; }).catch(() => this.pack = {}); } // a bare table gives start and end instead of start and length

@@ -15,13 +15,15 @@
 //   soldier.drones = drones he carries, soldier.act {k:'fpv', d: drone id} while flying;  squad.fpv {auto, on 1 = the order still lasts, id, x, y, r (last target or area)};  squad.fpvReady / fpvMax = drones the squad carries / could carry, squad.fpvId = its drone in the air or 0;  base.fpv = drones ready at the base 0..4, base.fpvT = seconds of work on the next one (of 15)
 // Events: drone {k: up|fly|dive|lost|falls|down|hit|dud|net|low|home|land, id, op, pl, x, y, z}  (fly = ready for the player's hands, lost = link gone, falls = shot, down = it lies on the ground after that, low = battery nearly empty, home = on its way back, land = the pilot has it again), say drone_launch, enemy_drone; notes nodrone, dronefar, dronebusy
 // Range and link (web facts): full signal to 350 m, nothing beyond 820 m; houses in between eat it fast; enemy jammers eat it (utility vehicle 60 m: nothing gets through; supply lorry 150 m and armoured hulls 55 m: it may break at any moment, more likely close by and in a group). A drone that loses its pilot veers off and comes down somewhere; only one that was nearly there still hits. Every fall ends in a bang in 84 of 100 cases.
-import { WEAPONS } from './data/weapons.js';
+import { TURN } from './fault.js'; import { WEAPONS } from './data/weapons.js';
 import { clamp, sin, cos, atan2, sqrt, len, wrap } from './gmath.js';
 import { SCOUTING } from './scout.js';
 import { REMOTE } from './remote.js';
 const DT = .05, VMAX = 23, VCRUISE = 16.5, VDIVE = 30, LUCKY = .05, LUCKY2 = .005 /* the scout drone hangs twice as high */, SHELL = .05 /* an autocannon shell that passes within half a metre */, BAT = 70, FULL = 350, NONE = 820, half = () => .5, num = v => Number.isFinite(v); // m/s by hand, by autopilot (measured 14 to 17), in the dive; chance that a bullet which passes within a hand's breadth really brings the drone down
 const TOP = { ...WEAPONS.fpv, guided: 'top' }; // the autopilot dives on the roof: a tank takes three. A player who flies flat into the rear plate needs one
 export const STOCK = 4, MAKE = 15, SERVE = 60; // drones ready at a base (and in a man's pack), seconds for one, how far from the base pilots get them
+// What a drone may be sent at: a man, a vehicle, a building, another drone; of a squad its first man
+const mark = (w, id) => { let e = id ? w.byId.get(id) : null; if (e?.isSquad) e = e.fit[0] || e.men[0]; return e && (e.legs || e.isVeh || e.isStr || w.drones.list.includes(e)) ? e.id : 0; };
 const WORTH = { tank: 74, ifv: 78, apc: 60, art: 94, aa: 92, car: 46, util: 44, heli: 90, drone: 10 };
 
 export class Drone {
@@ -46,7 +48,7 @@ export class Drones {
   // --- launching -----------------------------------------------------------------------------------------------------
   men(q) { return q.isSquad ? q.fit.filter(s => s.role === 'drone' || s.drones > 0) : []; }
   order(U, c, P) {
-    if (c.m === 'home') return this.callBack(U); const w = this.w, m = c.m || 'area'; let n = 0, why = 'nodrone'; for (const q of U) { if (!q.isSquad) continue; const f = q.fpv ||= { auto: 0, x: 0, y: 0, r: 0 }; let x = c.x, y = c.y, r = c.r || 0; if (m === 'last') { if (!f.r) continue; x = f.x; y = f.y; r = f.r; } if (m === 'area' && !Number.isFinite(x)) continue; if (m !== 'fly') { f.x = x; f.y = y; f.r = r || 55; f.id = c.id || (m === 'last' ? f.id || 0 : 0); f.on = 1; f.idle = 0; f.next = w.tick + 60; } else f.on = 0;
+    if (c.m === 'home') return this.callBack(U); const w = this.w, m = c.m || 'area'; let n = 0, why = 'nodrone'; for (const q of U) { if (!q.isSquad) continue; const f = q.fpv ||= { auto: 0, x: 0, y: 0, r: 0 }; let x = c.x, y = c.y, r = c.r || 0; if (m === 'last') { if (!f.r) continue; x = f.x; y = f.y; r = f.r; } if (m === 'area' && !Number.isFinite(x)) continue; if (m !== 'fly') { f.x = x; f.y = y; f.r = r || 55; f.id = mark(w, c.id) || (m === 'last' ? f.id || 0 : 0); f.on = 1; f.idle = 0; f.next = w.tick + 60; } else f.on = 0;
       for (const s of this.men(q)) { const up = s.act?.k === 'fpv' && !s.act.sc; if (!(s.drones > 0) && !up) continue; if (up) { why = 'dronebusy'; if (m !== 'fly') { const d = w.byId.get(s.act.d); if (d && !d.gone && (d.m === 'auto' || d.m === 'man')) { if (len(x - s.x, y - s.y) > NONE * .75) { why = 'dronefar'; continue; } this.aimAt(d, f.id, x, y, r || 55); n++; break; } } continue; } if (s.mode === 2 || s.mode === 3 || s.mode === 4) continue; if (m !== 'fly' && len(x - s.x, y - s.y) > NONE * .75) { why = 'dronefar'; continue; } this.launch(s, m === 'fly' ? 'man' : 'auto', { x, y, r: r || 55, id: m === 'fly' ? 0 : f.id }); n++; break; } f.t0 = q.t0; if (!n && why === 'dronefar') f.on = 0; } if (!n && P) w.note(P.i, why, U[0]); return n;
   }
   // Come back: the order is over, what is in the air returns to its pilot
@@ -86,7 +88,7 @@ export class Drones {
 
   // --- flight --------------------------------------------------------------------------------------------------------
   step() {
-    const w = this.w, t = w.tick, L = this.list; for (const d of L) this.fly(d); let n = 0; for (const d of L) if (d.gone) w.byId.delete(d.id); else L[n++] = d; L.length = n; if (t % 20 === 11) this.scouts(); if (t % 20 === 7) { this.supply(); for (const q of w.squads) if (q.fpv?.on) this.mission(q); else if (!q.gone && (q.fpv?.auto || q.fpv?.auto === undefined && w.players[q.pl]?.ai)) this.hunt(q); }
+    const w = this.w, t = w.tick, L = this.list; for (const d of L) { w[TURN] = d; this.fly(d); } w[TURN] = null; let n = 0; for (const d of L) if (d.gone) w.byId.delete(d.id); else L[n++] = d; L.length = n; if (t % 20 === 11) this.scouts(); if (t % 20 === 7) { this.supply(); for (const q of w.squads) if (w[TURN] = q, q.fpv?.on) this.mission(q); else if (!q.gone && (q.fpv?.auto || q.fpv?.auto === undefined && w.players[q.pl]?.ai)) this.hunt(q); }
   }
   fly(d) {
     if (d.kind === 'recon') { this.scoutFly(d); return; } const w = this.w, t = w.tick, S = w.map.size; d.px = d.x; d.py = d.y; d.ph = d.h; d.pdir = d.dir; d.ppitch = d.pitch; d.proll = d.roll; d.t += DT; const g = w.map.hAt(d.x, d.y); d.alt = d.h - g; if ((t + d.id) % 4 === 0 && d.m !== 'fall') { const q = this.link(d); d.lq += (q - d.lq) * .3; if (q < .1) d.mute += 4 * DT; else d.mute = Math.max(0, d.mute - 8 * DT); if ((d.mute > .7 || d.lq < .07 || d.jam > .05 && w.rng.f() < d.jam * d.jam * .35) && d.m !== 'lost') { d.m = 'lost'; d.dead = 1; d.warn = 0; d.ft = 0; d.ox = w.rng.gauss() * 15; d.oy = w.rng.gauss() * 15; /* from now on a pull to one side: nobody steers any more, it veers off and sails over what it was aimed at, unless it was nearly there */ w.ev.push({ t: 'drone', k: 'lost', id: d.id, op: d.op, pl: d.pl, x: d.x, y: d.y, z: d.h }); } if ((t + d.id) % 8 === 0) this.look(d); }

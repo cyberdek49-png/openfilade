@@ -5,11 +5,13 @@
 import { TEXT, tie } from './text.js';
 import de from './lang-de.js';
 import zh from './lang-zh.js';
+import deOn from './online/lang-de.js';
+import zhOn from './online/lang-zh.js';
 
 export const LANGS = { en: 'English', de: 'Deutsch', zh: '简体中文' };
 // A table is plain text with one line per key, see lang-de.js
 const read = text => { const T = {}; let g = ''; for (const l of text.split('\n')) { if (!l) continue; if (l[0] === '#') { g = l.slice(1); continue; } const i = l.indexOf('|'), k = l.slice(0, i); T[k ? g + '.' + k : g] = tie(l.slice(i + 1)); } return T; };
-const TAB = { de: read(de), zh: read(zh) }, TAG = { en: 'en', de: 'de', zh: 'zh-Hans' }, EN = {}; let cur = 'en';
+const TAB = { de: read(de + deOn), zh: read(zh + zhOn) }, TAG = { en: 'en', de: 'de', zh: 'zh-Hans' }, EN = {}; let cur = 'en';
 export const lang = () => cur;
 // Keys that were added while another language was on are English too: they are not in its table
 function keep() { const T = TAB[cur] || {}; for (const k in TEXT) if (!(k in EN) && !(k in T)) EN[k] = TEXT[k]; }
@@ -23,4 +25,6 @@ const own = k => /^(name|short|desc|role|weapon|num|say)\./.test(k);
 export const low = s => cur === 'en' ? s.toLowerCase() : s;
 // Several facts in one line; Chinese has a comma of its own (key num.list)
 export const series = a => a.filter(q => q || q === 0).join(TEXT['num.list'] || ', ');
+// Whole sentences behind each other: Chinese has no gap after its full stop
+export const sentences = L => L.filter(Boolean).join(cur === 'zh' ? '' : ' ');
 export const missing = id => { if (cur === 'en') Object.assign(EN, TEXT); return Object.keys(EN).filter(k => !(k in TAB[id])); }, extra = id => { if (cur === 'en') Object.assign(EN, TEXT); return Object.keys(TAB[id]).filter(k => !(k in EN) && !own(k)); };

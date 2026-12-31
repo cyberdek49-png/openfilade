@@ -105,6 +105,6 @@ export class DirectNet extends Net {
   // Out of the game this page is in. What was said last still arrives, then the lines close
   part() { const T = this.target; this.wanted = false; SYS.stop(this.timer); SYS.stop(this.pulse); const s = this.sock; this.sock = null; this.line = 'off'; this.target = null; for (const f of [...this.asks.values()]) f({ ok: false, why: 'gone' }); this.upOk?.(false); try { s?.close(); } catch { /* closed already */ } if (!T) return; const L = T.hub ? [...this.peers] : [T.peer]; if (T.hub) this.next = null; for (const P of L) this.peers.delete(P); SYS.later(() => { for (const P of L) P.close(); T.hub?.close(); }, 1500); if (T.hub === this.hub) this.hub = null; this.tell('line'); }
   leave() { super.leave(); if (this.target) this.part(); }
-  make(m, from) { const S = super.make(m, from); S.server = this.room?.guests.find(g => g.id === this.room.host)?.name || ''; return S; }
+  make(m, from) { const S = super.make(m, from); S.hosts = () => { const g = this.room?.guests.find(g => g.id === this.room.host); return g ? [g.id, g.name] : ['', '']; }; S.server = S.hosts()[1]; return S; }
   close() { this.bye(); this.part(); super.close(); for (const P of this.peers) P.close(); this.peers.clear(); }
 }

@@ -11,7 +11,7 @@
 //   soldiers: act { k:'tube', st: set|aim|load|dry|wait, t } gunner at the mortar, act { k:'feed', g: gunner id } loader beside him, act { k:'spot' } man who aims a rocket at a place, task { k:'shells' } loader on his way for bombs, crate = he carries them
 //   w.arty.heard[team] = last muzzle reports [{ x, y, r (error in metres), w, t (tick) }] of enemy guns, for counter-battery fire
 // Events: vfire {id, g, w, x, y, z, a, e, i (tube), back}, muzzle (mortar, rocket), report {team, x, y, r, w} (that team heard a gun there), scud {k: raise|up|cap|ignite|split, id, x, y, z}, fired {id, w} (last round of a mission is out), refill {id, n}, say mortar_fire | arty_fire | enemy_arty | no_ammo; notes near, far, noammo, nocrates
-import { WEAPONS } from './data/weapons.js';
+import { TURN } from './fault.js'; import { WEAPONS } from './data/weapons.js';
 import { clamp, sin, cos, atan2, sqrt, len, wrap, turn, smooth, PI, TAU } from './gmath.js';
 import { INF } from './nav.js';
 const DT = .05, GOLD = 2.39996;
@@ -85,7 +85,7 @@ export class Artillery {
   // --- the clock ------------------------------------------------------------------------------------------------------
   step() {
     const w = this.w, t = w.tick, A = this.air; let n = 0; for (const a of A) { if (a.p.gone) { if (a.fm.obs && a.fm.st !== 'go') { a.fm.ex *= .5; a.fm.ey *= .5; a.fm.hits++; } } else A[n++] = a; } A.length = n;
-    for (const v of w.veh) { if (v.dead) { v.fm = null; continue; } const i = this.gunOf(v); if (i >= 0) this.battery(v, i); } for (const q of w.squads) { if (q.fm && (q.gone || q.order?.t !== 'fire')) q.fm = null; if ((t + q.id) % 40 === 0 && !q.order && !q.hold && !q.moving && q.kind === 'mortar') this.support(q); } this.whistle();
+    for (const v of w.veh) { w[TURN] = v; if (v.dead) { v.fm = null; continue; } const i = this.gunOf(v); if (i >= 0) this.battery(v, i); } for (const q of w.squads) { w[TURN] = q; if (q.fm && (q.gone || q.order?.t !== 'fire')) q.fm = null; if ((t + q.id) % 40 === 0 && !q.order && !q.hold && !q.moving && q.kind === 'mortar') this.support(q); } w[TURN] = null; this.whistle();
   }
   // Shells announce themselves: whoever stands where one comes down throws himself flat. A Scud breaks into pieces just before it hits.
   whistle() {

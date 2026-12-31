@@ -7,8 +7,8 @@
 // Reach against men is W.rangeMen (if the weapon has it), against vehicles and structures W.range.
 import { clamp, sin, cos, atan2, sqrt, len, wrap, turn } from '../gmath.js';
 import { Combat } from '../combat.js';
-import { Infantry, NEXT } from '../soldier.js';
-import { NEAR, SLOT } from '../near.js';
+import { Infantry } from '../soldier.js';
+import { NEAR, SLOT, WIDE } from '../near.js';
 import { MUZZLE } from './unit.js';
 const DT = .05, G = 9.81, OUT = {}, S = {}, M = [1, 0, 2, 0, 1.8], LOW = -.17, HIGH = { shell: .36, cannon: 1.05, missile: .5, gun: 1.15 }; // how far down and up the barrels go
 const MG = 2.4; // spread of the machine guns on vehicles, same unit as TUNE.acc of the infantry
@@ -39,8 +39,8 @@ export const GUNS = {
     const w = this.w, t = w.tick, T = v.team, F = w.foes[T], L = v.tg, C = [], n0 = v.crew.length, R = v.def.sight * (w.map.time === 'dusk' ? .85 : 1) * (n0 < 2 && v.def.men > 1 ? .75 : 1), far = v.reach, z = v.h + v.box[2] - .12, ord = v.order?.id || v.order?.man || 0; L.length = 0; if (v.def.men && !n0) return;
     const put = (sc, e, d) => { let i = C.length; if (i === 9) { if (sc > C[8][0] || sc === C[8][0] && e.id > C[8][1].id) return; i = 8; } while (i > 0 && (C[i - 1][0] > sc || C[i - 1][0] === sc && C[i - 1][1].id > e.id)) { C[i] = C[i - 1]; i--; } C[i] = [sc, e, d]; }, I = w[NEAR]; // the nine that matter most
     for (let q = I.around(v.x, v.y, Math.min(368, Math.max(R, far))) - 1; q >= 0; q--) { const e = w.sol[I.out[q]]; if (!(e[SLOT] & 1) || e.team === T || e.mode === 2 || e.mode > 3) continue; const dx = e.x - v.x, dy = e.y - v.y; if (dx > 260 || dx < -260 || dy > 260 || dy < -260) continue; const d = sqrt(dx * dx + dy * dy), kn = e.seen[T] > t; if (d > (kn ? Math.max(R, far) : R)) continue; if (!kn && d > 9 && d > R * Infantry.show(w, e) * this.eyes(v, atan2(dy, dx))) continue; put(d * (hunter(e) ? .45 : 1) + (kn ? 0 : 3) - (e.id === ord ? 999 : 0), e, d); }
-    for (const e of F.veh) { if (e.empty && e.id !== ord) continue; const d = len(e.x - v.x, e.y - v.y); if (d > (e.seen[T] > t ? Math.max(R * 1.7, far * 1.2) * (e.leaf > 0 ? .5 + .5 * e.stealthK : 1) : R * 1.5 * (e.stealthK || 1) * (.45 + .55 * this.eyes(v, atan2(e.y - v.y, e.x - v.x))))) continue; put(d * .4 - 40 - (e.id === ord ? 999 : 0), e, d); } // a covered vehicle that keeps quiet is lost again sooner
-    if (far) { for (const e of F.air) if (e.isDrone) { const d = len(e.x - v.x, e.y - v.y); if (d < 125) put(d * .5, e, d); } for (const e of F.str) if (!e.gone && (e.id === ord || e.crewed)) { const d = len(e.x - v.x, e.y - v.y); if (d < far) put(d + 40 - (e.id === ord ? 999 : 0), e, d); } }
+    const V = I.cars, B = I.strs, lv = Math.max(R * 1.7, far * 1.2) + WIDE; for (let q = 0; q < V.n; q++) { const k = V.K[q]; if (k & 8 || k === T) continue; const dx = V.X[q] - v.x, dy = V.Y[q] - v.y; if (dx * dx + dy * dy > lv * lv) continue; const e = V.L[q]; if (e.empty && e.id !== ord) continue; const d = len(e.x - v.x, e.y - v.y); if (d > (e.seen[T] > t ? Math.max(R * 1.7, far * 1.2) * (e.leaf > 0 ? .5 + .5 * e.stealthK : 1) : R * 1.5 * (e.stealthK || 1) * (.45 + .55 * this.eyes(v, atan2(e.y - v.y, e.x - v.x))))) continue; put(d * .4 - 40 - (e.id === ord ? 999 : 0), e, d); } // a covered vehicle that keeps quiet is lost again sooner
+    if (far) { for (const e of F.air) if (e.isDrone) { const d = len(e.x - v.x, e.y - v.y); if (d < 125) put(d * .5, e, d); } for (let q = 0; q < B.n; q++) { const k = B.K[q]; if (k & 8 || k === T || Math.abs(B.X[q] - v.x) > far || Math.abs(B.Y[q] - v.y) > far) continue; const e = B.L[q]; if (e.gone || e.id !== ord && !e.crewed) continue; const d = len(e.x - v.x, e.y - v.y); if (d < far) put(d + 40 - (e.id === ord ? 999 : 0), e, d); } }
     let K = t - v.thT > 200 ? 0 : v.thK * .97;
     for (let i = 0; i < C.length; i++) {
       const [, e, d] = C[i], tz = e.isVeh ? e.h + e.box[2] * .8 : e.isStr ? e.z + 1.3 : e.isDrone ? e.h : e.h + Combat.top(e) * .92; let k = w.grid.sight(v.x, v.y, z, e.x + (e.lx || 0), e.y + (e.ly || 0), tz); if (k > .1 && w.combat.smoke.length) k *= w.combat.smokeBlock(v.x, v.y, e.x, e.y);
@@ -136,8 +136,8 @@ export const GUNS = {
   directCmds(w) {
     const get = c => { const v = w.byId.get(c.id ?? c.ids?.[0]), P = w.players[c.p]; return v?.isVeh && !v.dead && !v.empty && !v.auto && P && P.team === v.team && (v.pl === c.p || w.players[v.pl].share) ? v : null; }, num = (a, b) => Number.isFinite(a) ? a : b;
     w.cmds.direct = (w, c) => { const v = get(c), T = w.vehicles; if (!v) return; if (!c.on) { v.direct = null; return; } const m = v.mounts[0]; if (!m || !m.g.some(i => T.ours(v.guns[i]))) { w.ev.push({ t: 'nofire', id: v.id, why: 'nogun' }); return; } const a = v.dir + m.a, x = v.x + cos(a) * 40, y = v.y + sin(a) * 40; v.direct = { x: num(c.x, x), y: num(c.y, y), h: num(c.h, w.map.hAt(clamp(x, 0, w.map.size), clamp(y, 0, w.map.size))), why: null, loadT: 0, on: 0, g: m.g[0], req: null, sec: 0 }; v.fp = null; for (const i of m.g) { v.guns[i].tgt = 0; v.guns[i].burst = 0; } };
-    w.cmds.aim = (w, c) => { const v = get(c), D = v?.direct; if (!D) return; D.x = clamp(num(c.x, D.x), 0, w.map.size); D.y = clamp(num(c.y, D.y), 0, w.map.size); D.h = num(c.h, w.floorAt(D.x, D.y)); if (c.sec !== undefined) D.sec = c.sec | 0; };
-    w.cmds.fire = (w, c) => { const v = get(c), D = v?.direct; if (!D) return; w.cmds.aim(w, c); D.req = { sec: c.sec | 0, t: w.tick }; };
+    w.cmds.aim = (w, c) => { const v = get(c), D = v?.direct; if (!D) return; D.x = clamp(num(c.x, D.x), 0, w.map.size); D.y = clamp(num(c.y, D.y), 0, w.map.size); D.h = num(c.h, w.floorAt(D.x, D.y)); if (c.sec !== undefined) D.sec = Math.max(0, c.sec | 0); };
+    w.cmds.fire = (w, c) => { const v = get(c), D = v?.direct; if (!D) return; w.cmds.aim(w, c); D.req = { sec: Math.max(0, c.sec | 0), t: w.tick }; };
   },
   // A place close by from where the target can be hit: [x, y] or null
   vantage(v, x, y, z, g) {

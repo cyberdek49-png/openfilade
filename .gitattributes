@@ -1,0 +1,9 @@
+# The same line ends on every computer. Git on Windows would change them, and then a build there would differ from ours
+* text=auto eol=lf
+*.webp binary
+*.mp3 binary
+*.png binary
+*.jpg binary
+*.bin binary
+*.gz binary
+*.woff2 binary

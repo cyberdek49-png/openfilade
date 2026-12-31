@@ -2,6 +2,7 @@
 //   drawRegion(war, w) -> canvas w pixels wide with contour lines, woods, fields, rivers, railway, roads, towns, grid and frame
 //   drawSides(war, w, [own, foe]) -> canvas of the same size with the two coloured zones and the front between them
 //   arrowPath(from, to, {...}) -> path of a thick marker arrow in map units, borderOf(war, s) -> outline of a sector
+//   bordersOf, distTo, wayOf, town: parts that the map of the online front uses too (online/frontdraw.js)
 import { RW, RH, noiseOf } from './campaign.js';
 import { trace, thin } from './papermodel.js';
 import { rng32, oneName } from './places.js';
@@ -21,10 +22,10 @@ const soft = (g, L) => { g.moveTo(L[0][0], L[0][1]); for (let i = 1; i < L.lengt
 export const ringOf = p => { let d = 'M'; for (let i = 0; i < p.length; i += 2) d += (i ? 'L' : '') + p[i] + ' ' + p[i + 1]; return d + 'Z'; };
 export const borderOf = (war, s) => ringOf(war.sectors[s].poly);
 // Pieces of border that sector i shares with others: [{ to: neighbour, p: [x, y, ...] }]
-function borders(war) { const own = new Map(), S = war.sectors, key = (p, k) => { const n = p.length, a = p[k] * 4096 + p[k + 1], b = p[(k + 2) % n] * 4096 + p[(k + 3) % n]; return a < b ? a + '_' + b : b + '_' + a; }; for (const s of S) for (let k = 0; k < s.poly.length; k += 2) { const q = key(s.poly, k), L = own.get(q); if (L) L.push(s.id); else own.set(q, [s.id]); } const out = []; for (const s of S) { const p = s.poly, n = p.length; let cur = null; for (let k = 0; k < n; k += 2) { const L = own.get(key(p, k)), j = L.length > 1 ? L.find(q => q !== s.id) : -1; if (j < s.id) { cur = null; continue; } if (!cur || cur.to !== j) out.push(cur = { from: s.id, to: j, p: [p[k], p[k + 1]] }); cur.p.push(p[(k + 2) % n], p[(k + 3) % n]); } } return out; }
-const distTo = (p, x, y) => { let d = 1e9; for (let i = 2; i < p.length; i += 2) { const ax = p[i - 2], ay = p[i - 1], bx = p[i] - ax, by = p[i + 1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by || 1))); d = Math.min(d, Math.hypot(x - ax - bx * t, y - ay - by * t)); } return d; };
+export function bordersOf(war) { const own = new Map(), S = war.sectors, key = (p, k) => { const n = p.length, a = p[k] * 4096 + p[k + 1], b = p[(k + 2) % n] * 4096 + p[(k + 3) % n]; return a < b ? a + '_' + b : b + '_' + a; }; for (const s of S) for (let k = 0; k < s.poly.length; k += 2) { const q = key(s.poly, k), L = own.get(q); if (L) L.push(s.id); else own.set(q, [s.id]); } const out = []; for (const s of S) { const p = s.poly, n = p.length; let cur = null; for (let k = 0; k < n; k += 2) { const L = own.get(key(p, k)), j = L.length > 1 ? L.find(q => q !== s.id) : -1; if (j < s.id) { cur = null; continue; } if (!cur || cur.to !== j) out.push(cur = { from: s.id, to: j, p: [p[k], p[k + 1]] }); cur.p.push(p[(k + 2) % n], p[(k + 3) % n]); } } return out; }
+export const distTo = (p, x, y) => { let d = 1e9; for (let i = 2; i < p.length; i += 2) { const ax = p[i - 2], ay = p[i - 1], bx = p[i] - ax, by = p[i + 1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by || 1))); d = Math.min(d, Math.hypot(x - ax - bx * t, y - ay - by * t)); } return d; };
 // The way of a road: from town to town through the middle of the border, with a few bends of its own
-function wayOf(war, R, N) { const a = war.sectors[R.a], b = war.sectors[R.b], P = [[a.x, a.y], R.m, [b.x, b.y]], out = []; for (let i = 0; i < 2; i++) { const [x0, y0] = P[i], [x1, y1] = P[i + 1], l = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(l / 34)); for (let k = i ? 1 : 0; k <= n; k++) { const t = k / n, e = Math.sin(t * Math.PI), o = (N(x0 / 90 + t * 3.1, y0 / 90 + R.b) - .5) * Math.min(70, l * .3) * e; out.push([x0 + (x1 - x0) * t - (y1 - y0) / l * o, y0 + (y1 - y0) * t + (x1 - x0) / l * o]); } } return out; }
+export function wayOf(war, R, N) { const a = war.sectors[R.a], b = war.sectors[R.b], P = [[a.x, a.y], R.m, [b.x, b.y]], out = []; for (let i = 0; i < 2; i++) { const [x0, y0] = P[i], [x1, y1] = P[i + 1], l = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(l / 34)); for (let k = i ? 1 : 0; k <= n; k++) { const t = k / n, e = Math.sin(t * Math.PI), o = (N(x0 / 90 + t * 3.1, y0 / 90 + R.b) - .5) * Math.min(70, l * .3) * e; out.push([x0 + (x1 - x0) * t - (y1 - y0) / l * o, y0 + (y1 - y0) * t + (x1 - x0) / l * o]); } } return out; }
 
 export function drawRegion(war, W) {
   const k = W / SHEET_W, H = Math.round(SHEET_H * k), c = canvas(W, H), g = c.getContext('2d'), C = INK[war.theme] || INK.autumn, N = noiseOf(war.seed + 3), N2 = noiseOf(war.seed + 4), r = rng32(war.seed * 7 + 1), S = war.sectors; g.setTransform(k, 0, 0, k, EDGE * k, EDGE * k); g.lineJoin = g.lineCap = 'round'; g.save(); g.beginPath(); g.rect(0, 0, RW, RH); g.clip();
@@ -56,7 +57,7 @@ export function drawRegion(war, W) {
   return c;
 }
 // Houses of one place: a city has blocks and streets, a village lines up along its roads, farms lie apart, ruins are only outlines
-function town(g, s, dirs, r, C) {
+export function town(g, s, dirs, r, C) {
   const a0 = dirs[0] ?? r() * 6.28; if (!dirs.length) dirs = [a0]; const house = (x, y, a, w, h, hollow) => { g.save(); g.translate(x, y); g.rotate(a); if (hollow) { g.lineWidth = 1.5; g.strokeStyle = C.ink; g.strokeRect(-w / 2, -h / 2, w, h); } else { g.fillStyle = C.ink; g.fillRect(-w / 2, -h / 2, w, h); } g.restore(); }, pad = (R, sq = 1) => { g.fillStyle = C.town; g.globalAlpha = .9; g.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * 6.283, q = R * (.86 + .22 * Math.sin(a * 3 + s.id) + .1 * Math.sin(a * 5 + 2)); g.lineTo(s.x + Math.cos(a) * q, s.y + Math.sin(a) * q * sq); } g.closePath(); g.fill(); g.globalAlpha = 1; };
   const line = (x0, y0, a, len, gap, chance = .8) => { for (let d = 9; d < len; d += gap) for (const z of [-1, 1]) if (r() < chance * (1 - d / len * .45)) house(x0 + Math.cos(a) * d - Math.sin(a) * z * 10, y0 + Math.sin(a) * d + Math.cos(a) * z * 10, a + (r() - .5) * .2, 5.5 + r() * 4, 4.5 + r() * 2.5); };
   if (s.k === 'city') { pad(74); for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const x = i * 15.5, y = j * 13; if (Math.hypot(x, y) > 64 || r() < .12 || !i && r() < .7) continue; const c = Math.cos(a0), q = Math.sin(a0); house(s.x + x * c - y * q, s.y + x * q + y * c, a0, 11.5 - (r() < .3 ? 4 : 0), 9 - (r() < .3 ? 3 : 0)); } for (const a of dirs) line(s.x + Math.cos(a) * 62, s.y + Math.sin(a) * 62, a, 38, 10, .7); return; }
@@ -70,7 +71,7 @@ function town(g, s, dirs, r, C) {
 // The zones: a thin wash with crayon strokes, and along the front each side pressed hard
 let grain = null;
 export function drawSides(war, W, col) {
-  const k = W / SHEET_W, H = Math.round(SHEET_H * k), c = canvas(W, H), g = c.getContext('2d'), B = borders(war), S = war.sectors; g.setTransform(k, 0, 0, k, EDGE * k, EDGE * k); g.lineJoin = g.lineCap = 'round'; g.beginPath(); g.rect(0, 0, RW, RH); g.clip();
+  const k = W / SHEET_W, H = Math.round(SHEET_H * k), c = canvas(W, H), g = c.getContext('2d'), B = bordersOf(war), S = war.sectors; g.setTransform(k, 0, 0, k, EDGE * k, EDGE * k); g.lineJoin = g.lineCap = 'round'; g.beginPath(); g.rect(0, 0, RW, RH); g.clip();
   for (const i of [0, 1]) {
     const P = new Path2D(S.filter(s => s.own === i).map(s => ringOf(s.poly)).join('')); g.save(); g.clip(P); g.fillStyle = col[i]; g.globalAlpha = .17; g.fillRect(0, 0, RW, RH);
     g.strokeStyle = col[i]; g.lineWidth = 4.6; g.globalAlpha = .15; const r = rng32(i + 5); g.beginPath(); for (let q = -RH; q < RW; q += 13) { const j = (r() - .5) * 7; if (i) { g.moveTo(q + j, 0); g.quadraticCurveTo(q + RH / 2 + 14, RH / 2, q + RH + j, RH); } else { g.moveTo(q + RH + j, 0); g.quadraticCurveTo(q + RH / 2 - 14, RH / 2, q + j, RH); } } g.stroke();

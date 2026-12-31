@@ -1,0 +1,179 @@
+# The game in real browsers on other systems than Linux. Safari, Chrome and Firefox on a Mac with a real graphics chip: all other tests have to do without one. Edge, Chrome and Firefox on Windows, where the processor draws: slow, but it shows that the game can be built there and that a battle runs.
+# How fast it runs there, what breaks and how it looks lies in the branch "browsers". To try something before it is out, push it to a branch "mac": the answer lies in "browsers-mac".
+# GitHub does not always have a Mac to spare and gives up after a quarter of an hour. Whatever got none then tries once more with the older system, whose Macs wait in a queue of their own. Those with a processor by Intel are no help: they have no graphics chip, and Firefox draws nothing there at all.
+name: Real browsers
+
+on:
+  push:
+    branches: [main, mac]
+    paths: ['game/src/**', 'game/index.html', 'game/site/**', 'game/tools/build.mjs', 'game/tools/lib/dress.mjs', 'game/tools/test/realpage.mjs', '.github/workflows/real-browsers.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  play:
+    name: ${{ matrix.browser }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      safari: ${{ steps.here.outputs.safari }}
+      chrome: ${{ steps.here.outputs.chrome }}
+      firefox: ${{ steps.here.outputs.firefox }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [safari, chrome, firefox]
+    steps: &steps
+      - name: A Mac is here
+        id: here
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: echo "$BROWSER=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Build
+        working-directory: game
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/said"
+          (npm ci --no-audit --no-fund && node tools/build.mjs) 2>&1 | tee "$RUNNER_TEMP/said/$BROWSER.txt"
+      - name: Play
+        working-directory: game
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          if [ "$BROWSER" = safari ]; then sudo safaridriver --enable; fi
+          system_profiler SPDisplaysDataType | tee "$RUNNER_TEMP/said/$BROWSER-screen.txt" || true
+          SITE="https://$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]').github.io/${GITHUB_REPOSITORY#*/}/"
+          node tools/test/realpage.mjs "$BROWSER" --out "$RUNNER_TEMP/said" --site "$SITE" 2>&1 | tee -a "$RUNNER_TEMP/said/$BROWSER.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: said-${{ matrix.browser }}
+          path: ${{ runner.temp }}/said
+          retention-days: 14
+          if-no-files-found: ignore
+
+  who:
+    name: who got no Mac
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - id: list
+        env:
+          HAD: ${{ toJSON(needs.play.outputs) }}
+        run: echo "list=$(jq -c '. as $had | ["safari", "chrome", "firefox"] | map(select($had[.] != "yes"))' <<< "$HAD")" | tee -a "$GITHUB_OUTPUT"
+
+  again:
+    name: ${{ matrix.browser }}, second try
+    needs: who
+    if: ${{ !cancelled() && needs.who.outputs.list != '[]' }}
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(needs.who.outputs.list) }}
+    steps: *steps
+
+  windows:
+    name: ${{ matrix.browser }} on Windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [edge, chrome, firefox]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Build and play
+        working-directory: game
+        env:
+          BROWSER: ${{ matrix.browser }}
+          SOFTWARE: 1
+        run: |
+          SAID="$(cygpath -u "$RUNNER_TEMP")/said"; mkdir -p "$SAID"; NAME="windows-$BROWSER"
+          (npm ci --no-audit --no-fund && node tools/build.mjs) 2>&1 | tee "$SAID/$NAME.txt"
+          SITE="https://$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]').github.io/${GITHUB_REPOSITORY#*/}/"
+          node tools/test/realpage.mjs "$BROWSER" --name "$NAME" --size 1280x720 --levels '' --out "$(cygpath -m "$SAID")" --site "$SITE" 2>&1 | tee -a "$SAID/$NAME.txt"
+      # What the README tells everybody who wants to change the game: does that work on Windows too?
+      - name: From the source, as in the README
+        if: ${{ !cancelled() && matrix.browser == 'edge' }}
+        working-directory: game
+        env:
+          SOFTWARE: 1
+        run: |
+          SAID="$(cygpath -u "$RUNNER_TEMP")/said"; NAME=windows-source
+          npm run dev > "$SAID/$NAME-server.txt" 2>&1 &
+          for i in $(seq 40); do curl -s -o /dev/null http://localhost:8080/ && break; sleep 1; done
+          node tools/test/realpage.mjs edge --name "$NAME" --size 1280x720 --levels '' --out "$(cygpath -m "$SAID")" --from http://localhost:8080/ 2>&1 | tee "$SAID/$NAME.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: said-windows-${{ matrix.browser }}
+          path: ${{ runner.temp }}/said
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Only this part may write to the repository, and it runs nothing that comes from outside
+  note:
+    needs: [play, who, again, windows]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: said-*
+          path: said
+          merge-multiple: true
+      - name: Put the result into the branch "browsers"
+        env:
+          TO: ${{ github.ref_name == 'main' && 'browsers' || format('browsers-{0}', github.ref_name) }}
+          TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p said && cd said && git init -q -b browsers
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          {
+            echo '# The game in real browsers on a Mac and on Windows'; echo
+            echo "Checked $(date -u '+%d %B %Y, %H:%M') UTC, [this state of the source](https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_SHA}), [the run]($RUN). The same on your computer: \`node tools/build.mjs && node tools/test/realpage.mjs safari\` in the folder \`game\`."; echo
+            for b in safari chrome firefox windows-edge windows-chrome windows-firefox windows-source; do
+              if [ -s "$b.md" ]; then cat "$b.md"
+              elif [ -s "$b.txt" ]; then echo "## $b"; echo; echo '**It never came to an end.** The last it said:'; echo; echo '```'; tail -c 3000 "$b.txt"; echo '```'
+              else echo "## $b"; echo; echo 'GitHub had no free computer for it. The next change tries again.'; fi; echo
+            done
+          } > README.md
+          git add . && git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Real browsers with ${GITHUB_SHA:0:7}"
+          git push -q -f origin "HEAD:refs/heads/$TO"

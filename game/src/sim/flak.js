@@ -22,7 +22,7 @@ export function stepFlak(A) {
   if (w.tick % 4 === 0) shoulder(A); if (w.tick % 200 === 0) for (const k of Object.keys(A.busy)) if (A.busy[k] < w.tick) delete A.busy[k]; incoming.length = 0; // the list outlives the battle, what is in it must not
 }
 // structure.js gives headquarters and point-defence guns their gun object; this is for structures made without it (tests)
-function fresh(A, s) { const W = WEAPONS.cram, k = s.def.cram ? s.def.size[0] * .33 : 0, c = cos(s.dir), n = sin(s.dir); return { W, x: s.x + c * k - n * k, y: s.y + n * k + c * k, z: (s.z || 0) + 1.9, a: s.dir, pa: s.dir, e: .3, pe: .3, mag: W.mag, ammo: W.ammo, cd: 0, rl: 0, rec: 0, tgt: 0 }; }
+function fresh(A, s) { const W = WEAPONS.cram, k = s.def.cram ? s.def.size[0] * .33 : 0, c = cos(s.dir), n = sin(s.dir); return { W, x: s.x + c * k - n * k, y: s.y + n * k + c * k, z: (s.z || 0) + 1.9, a: s.dir, pa: s.dir, e: .3, pe: .3, mag: W.mag, ammo: W.ammo, cd: 0, rl: 0, rec: 0, tgt: 0, on: undefined, idle: undefined, tk: undefined, bl: undefined, wait: undefined, los: undefined, losT: undefined, expo: undefined, pz: undefined, sh: undefined, lk: undefined, gap: undefined, more: undefined }; }
 // Magazine: empty = reload; half empty and nothing to shoot at for six seconds = the crew tops it up. Returns true when a reload begins
 function load(w, o, g) {
   const W = g.W; if (g.tgt || g.on) g.idle = 0; else g.idle = (g.idle || 0) + DT; if (g.rl > 0) { g.rl -= DT; if (g.rl <= 0) { g.rl = 0; const n = Math.min(W.mag - g.mag, g.ammo); g.mag += n; g.ammo -= n; } return false; }

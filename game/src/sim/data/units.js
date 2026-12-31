@@ -1,4 +1,5 @@
 // Factions, squads, vehicles, structures. cost = supply, men = manpower, t = seconds to train or assemble.
+import { even } from './weapons.js';
 export const SIDES = ['west', 'east', 'rebel'];
 export const FACTIONS = {
   west: { id: 'west', name: 'West', adj: 'Western', paint: 'camo_west', voice: 'west', men: 34, disc: 1, spread: 1, jam: 1200 },
@@ -139,3 +140,4 @@ export const CARDS = {
   veh: ['digger', 'lorry', 'ammo', 'ambulance', 'utility', 'bridgelayer', 'mrap_west', 'stryker', 'bradley', 'leopard2', 'gepard', 'howitzer', 'uh60', 'ah64', 'mrap_east', 'btr80', 'bmp3', 't90', 'kub', 'grad', 'tos', 'hind', 'ka52', 'technical', 'rebel4x4', 'radar_truck', 'katyusha', 'landdrone', 't72', 'scud', 's:jdam', 's:a10', 's:su35', 's:airstrike', 's:napalm', 's:mines', 's:shahed', 's:barrage'],
 };
 export function cardsFor(side, tab) { return CARDS[tab].filter(c => c[1] === ':' ? c[0] === 't' || STRIKES[c.slice(2)].side.includes(side) : tab === 'inf' ? true : tab === 'veh' ? VEHICLES[c].side.includes(side) : STRUCTURES[c].side.includes(side)); }
+for (const T of [ROLES, SQUADS, VEHICLES, STRIKES, STRUCTURES]) even(T); // see weapons.js

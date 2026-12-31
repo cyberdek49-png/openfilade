@@ -25,6 +25,9 @@ export class Cliffs {
     for (let J = 0; J < n; J += 48) for (let L = 0; L < n; L += 48) for (let j = J; j < min(n, J + 48); j++) for (let i = L; i < min(n, L + 48); i++) { const s = k[j * n + i], q = j * c1 + i; if (!s) continue; for (const p of [q, q + 1, q + c1, q + c1 + 1]) if (V[p] < 0) V[p] = m++; if (s === 1) { I[j * n + i] = m++; continue; } for (const [E, p] of [[X, q], [X, q + c1], [Y, q], [Y, q + 1]]) if (E[p] < 0) { E[p] = m; m += P - 1; } I[j * n + i] = m; m += (P - 1) * (P - 1); }
     this.any = m > 0; if (!m) return; this.m = m; this.off = new Float32Array(m * 3); this.geo = new Uint8Array(m).fill(1); this.acc = new Float32Array(m * 3); this.at = new Int32Array(m); this.now = 0; this.pos = new THREE.BufferAttribute(new Float32Array(m * 3), 3); this.nor = new THREE.BufferAttribute(new Int8Array(m * 4), 4, true); this.tear(); this.place(0, 0, n - 1, n - 1); if (!map.halls?.length) this.off = this.acc = this.at = this.geo = null; // only a mountain that opens moves them again
   }
+  // without anything that belongs to the page (a worker hands it over), and back again
+  bare() { const o = { ...this, pos: this.pos.array, nor: this.nor.array }; delete o.map; return o; }
+  static wake(o, map) { return Object.assign(Object.create(Cliffs.prototype), o, { map, pos: new THREE.BufferAttribute(o.pos, 3), nor: new THREE.BufferAttribute(o.nor, 4, true) }); }
   kind(i, j) { i += this.B; j += this.B; return i < 0 || j < 0 || i >= this.n || j >= this.n ? 0 : this.k[j * this.n + i]; }
   on(i, j) { i += this.B; j += this.B; if (i < 0 || j < 0 || i >= this.n || j >= this.n) return false; const q = j * this.n + i; return this.k[q] > 0 && !this.held[q] && !this.lid[q]; }
   // a corner of the grid as it is drawn now, or null when it lies where it always was

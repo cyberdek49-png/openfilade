@@ -8,7 +8,7 @@
 // EVENTS         surrender { id, sq, pl, team, by, w: weapon he drops, x, y, z, i, n }      prisoner_in { id, pl, team, by, str, x, y, i, n }      prisoner_talks { id, pl, team, by, T seconds, x, y, L: ids of the bases that are known now }      prisoner_freed { id, pl, team, by, x, y, why: 'guard' | 'friend' | 'base' }      turned { id, sq: his new squad, pl, team: the new ones, from: his old side, x, y, i, n }
 // NOTES          prisoner (to who took them), captured_men (to who lost them), talks (to the whole side that asked), freed, turned (to who gets them), defected (to who had them)
 // RULE           rules.prisoners = false switches it off; it is off in the lessons and in search & destroy, where every man alive counts
-import { Squad } from './squad.js';
+import { TURN } from './fault.js'; import { Squad } from './squad.js';
 import { ROLES } from './data/units.js';
 import { WEAPONS } from './data/weapons.js';
 import { INF } from './nav.js';
@@ -18,8 +18,8 @@ const DT = .05, REACH = 55, HOLD = 22, TALK = 700, SHOWN = 90, PACE = 1.7, CARE 
 export class Captives {
   constructor(w) { this.w = w; w.captives = this; this.L = []; const m = w.rules.mode; this.on = w.rules.prisoners !== false && m !== 'sd' && m !== 'tutorial'; }
   step() {
-    const w = this.w, t = w.tick; if (this.on) for (const q of w.squads) if ((t + q.id) % 30 === 0) this.weigh(q); if (!this.L.length) return;
-    let n = 0; for (const H of this.L) { if ((t + H.id) % 4 === 0) this.lead(H); if (H.men.length) this.L[n++] = H; else this.release(H); } this.L.length = n;
+    const w = this.w, t = w.tick; if (this.on) for (const q of w.squads) if ((t + q.id) % 30 === 0) { w[TURN] = q; this.weigh(q); } if (!this.L.length) return;
+    let n = 0; for (const H of this.L) { w[TURN] = H; if ((t + H.id) % 4 === 0) this.lead(H); if (H.men.length) this.L[n++] = H; else this.release(H); } this.L.length = n;
   }
 
   // --- giving up ---------------------------------------------------------------------------------------------------

@@ -5,9 +5,10 @@ import { S, SURF } from '../sim/surf.js';
 import { TINT, ROAD } from './palette.js';
 import { albedoFor } from './colour.js';
 import { rects } from './halls.js';
-import { roadPicture } from './roads.js';
-import { Cliffs, scree } from './cliffs.js';
-import { SWARD, LUMPS, STRAW, moisture } from '../art/nature/moist.js';
+import { wideOf, landWorks, halves, fits, cliffsOf } from './landworks.js';
+import { Cliffs } from './cliffs.js';
+import { Patches, part } from './patches.js';
+import { SWARD, LUMPS, STRAW } from '../art/nature/moist.js';
 
 // Per theme: surface id -> [layer A, layer B, share of B (0..1), repeat of A in m, tint rgb]
 const L = (a, b, k, m = 9, t = [1, 1, 1]) => [G[a], G[b], k, m, ...t];
@@ -24,13 +25,13 @@ THEME.summer = { ...THEME.autumn, meadow: L('grass_green', 'grass_autumn', .34),
 const VERT = /* glsl */`
 out vec3 vW, vN;
 #ifdef HOLE
-in float aDeep; out float vDeep;
+in vec4 aDeep; out float vDeep, vOwn; // a shell hole: how deep in the bowl, and how far out (1 = the edge of its own hole)
 #else
 in vec4 aN; out float vCut; // where a mountain is cut open over its halls: 1 = cut face, -1 = floor of a hall
 #endif
 void main(){ vW = position; vN = normal;
 #ifdef HOLE
-  vDeep = aDeep;
+  vDeep = aDeep.x; vOwn = aDeep.y * 2.0;
 #else
   vCut = aN.w;
 #endif
@@ -53,7 +54,7 @@ vec4 laid(vec2 uv, float l, float m){ if (soft < 0.01) return lay(uv, l, m); vec
 vec4 tl(vec2 uv, float l, float m, int t){ vec4 a = lay(uv, l, m); a.rgb *= uRt[t]; return a; } // tinted road and earth layers: track, rut, gravel, asphalt, spoil, deep, shoulder, scorch
 vec4 nz(vec2 uv, float k){ return textureGrad(uNoise, uv * k, gx * k, gy * k); }
 #ifdef HOLE
-in float vDeep;
+in float vDeep, vOwn;
 #else
 in float vCut;
 #endif
@@ -104,7 +105,9 @@ void main(){
   vec2 p = vW.xz; vec4 dyn = texture(tDyn, mapUv(p)); if (beyond(p)) dyn = vec4(1.0, 0.0, 0.0, 0.0);
 #ifdef SHELL
   dyn.r = 1.0; if (uFade < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= uFade) discard;
-#elif !defined(HOLE)
+#elif defined(HOLE)
+  if (vOwn > 1.1 && dyn.r < 0.5) discard; // its rim ends where the next hole or a trench begins, or it lies across it like a board
+#else
   if (dyn.r < 0.5) discard;
 #endif
   vec4 n1 = texture(uNoise, p * 0.0117), n2 = texture(uNoise, p * 0.041 + 0.2); n3 = texture(uNoise, p * 0.21);
@@ -277,8 +280,14 @@ void main(){
   float sun = max(shadowAt(vW, N0), 0.20 * inside) * micro; c.rgb *= mix(vec3(1.0), mix(GLOW, vec3(1.0), sun), ms);
   outColor = vec4(shade(c.rgb, N, V, vW, rough, 0.0, ao, sun, 0.0), 1.0); // the floor of an open hall gets a little daylight, else nobody would see who walks there
 }`;
-const DEPTH = MAPS + `out vec4 o; void main(){
-#if !defined(HOLE) && !defined(SHELL)
+const DEPTH = MAPS + `out vec4 o;
+#ifdef HOLE
+in float vOwn;
+#endif
+void main(){
+#if defined(HOLE)
+  if (vOwn > 1.1 && texture(tDyn, mapUv(vW.xz)).r < 0.5) discard;
+#elif !defined(SHELL)
   if (!beyond(vW.xz) && texture(tDyn, mapUv(vW.xz)).r < 0.5) discard;
 #endif
   o = vec4(1.0); }`;
@@ -314,44 +323,17 @@ void main(){
 
 // Fine grain close up: rows, joints and boot prints must not appear again in small, so these layers borrow the grain of another one. [layer, strength]
 const FINE = { grass_autumn: ['grass_blades', .9], grass_green: ['grass_blades', .9], grass_dry: ['grass_blades', .9], concrete_slab: ['asphalt', .5], flagstone: ['asphalt', .5], old_floor: ['asphalt', .5], asphalt: ['asphalt', .7], field_furrow: ['soil', .7], field_crop: ['soil', .6], snow_furrow: ['snow', .8], snow_trampled: ['snow', .8], snow_patchy: ['snow', .8], sand_ripple: ['sand', .8], scorch: ['soil', .6], gravel_wash: ['gravel', .7], mud: ['soil', .5], rock_slab: ['rock', .7], rock_desert: ['rock', .7] };
-// Ground beyond the edge: the generators give 120 m more on every side (docs/design/maps-contract.md 3); a map without it goes on flat for one cell
-const wideOf = map => { const M = map.margin; if (M) return { m: M.m, B: Math.round(M.m / 2.4), C: M.C, N2: M.N2, H: M.H, surf: M.surf, ang: M.fang || M.fdir.map(v => Math.round(v * 31.875)), roadD: M.roadD, roadK: M.roadK }; return { m: 0, B: 0, C: map.C, N2: map.N2, H: map.H, surf: map.surf, ang: map.fang || map.fdir.map(v => Math.round(v * 31.875)), roadD: map.roadD, roadK: map.roadK }; };
-// Fields are a layer of their own over the ground around them; the cells of 1.2 m alone would show as steps. pic: angle of the rows / PI, distance to the edge (128 = edge, 16 per metre, more = inside), kind of field + 1, tone (128 = plain). ground: the surfaces with every field filled up from its surroundings
-function fieldsOf(W, plain) {
-  const n = W.N2, Q = n * n, C = W.C, F = W.surf, is = new Uint8Array(256); is[S.FURROW] = is[S.CROP] = is[S.WHEAT] = 1; const pic = new Uint8Array(Q * 4), ground = Uint8Array.from(F), key = new Uint16Array(Q), list = new Int32Array(Q); let m = 0;
-  for (let j = 0, q = 0; j < n; j++) for (let i = 0; i < n; i++, q++) if (is[F[q]]) { key[q] = 1 + W.ang[(j >> 1) * C + (i >> 1)] + 256 * F[q]; m++; } if (!m) return { pic, ground };
-  for (let q = 2; q < Q - 2; q++) if (key[q] && key[q - 2] === key[q + 2] && key[q] !== key[q + 2] && key[q + 2] >> 8 === key[q] >> 8) list[q] = key[q + 2]; for (let q = 2; q < Q - 2; q++) if (list[q]) { key[q] = list[q]; list[q] = 0; } // single cells with another angle
-  for (let j = 0, q = 0; j < n; j++) for (let i = 0; i < n; i++, q++) if (key[q] && (i < n - 1 && key[q + 1] && key[q + 1] !== key[q] || j < n - 1 && key[q + n] && key[q + n] !== key[q])) list[q] = 1; for (let q = 0; q < Q; q++) if (list[q]) { key[q] = 0; list[q] = 0; } // a balk between fields that touch
-  for (let q0 = 0; q0 < Q; q0++) { if (!key[q0] || pic[q0 * 4 + 2]) continue; const k = key[q0]; let a = 0, e = 1, X = 0, Y = 0, XX = 0, XY = 0, YY = 0; list[0] = q0; pic[q0 * 4 + 2] = F[q0] + 1; const add = q => { if (key[q] === k && !pic[q * 4 + 2]) { pic[q * 4 + 2] = F[q] + 1; list[e++] = q; } };
-    while (a < e) { const q = list[a++], i = q % n, j = (q / n) | 0; X += i; Y += j; XX += i * i; XY += i * j; YY += j * j; if (i) add(q - 1); if (i < n - 1) add(q + 1); if (j) add(q - n); if (j < n - 1) add(q + n); }
-    let an = (k - 1) & 255; if (e < 330 && !plain) { const xx = XX / e - (X / e) ** 2, yy = YY / e - (Y / e) ** 2, xy = XY / e - X * Y / e / e, r = Math.hypot(xx - yy, 2 * xy); if (xx + yy + r > 1.6 * (xx + yy - r)) an = Math.round((Math.atan2(2 * xy, xx - yy) / 2 / Math.PI + 1) * 255) % 255; } // small plots: rows along the longer side
-    const tone = plain ? 128 : 1 + (Math.imul(q0 + 77, 0x9E3779B1) >>> 24) % 126 * 2; for (a = 0; a < e; a++) { pic[list[a] * 4] = an; pic[list[a] * 4 + 3] = tone; } }
-  const D = new Float32Array(Q).fill(99), E = new Float32Array(Q), near = (q, r, d) => { if (key[q] === key[r] && D[r] + d < D[q]) D[q] = D[r] + d; };
-  for (let j = 1; j < n - 1; j++) for (let i = 1, q = j * n + 1; i < n - 1; i++, q++) { const k = key[q]; if (key[q - 1] !== k || key[q + 1] !== k || key[q - n] !== k || key[q + n] !== k) D[q] = .5; else if (key[q - n - 1] !== k || key[q - n + 1] !== k || key[q + n - 1] !== k || key[q + n + 1] !== k) D[q] = .71; }
-  for (let j = 1; j < n - 1; j++) for (let i = 1, q = j * n + 1; i < n - 1; i++, q++) { near(q, q - 1, 1); near(q, q - n, 1); near(q, q - n - 1, 1.414); near(q, q - n + 1, 1.414); } for (let j = n - 2; j > 0; j--) for (let i = n - 2, q = j * n + i; i > 0; i--, q--) { near(q, q + 1, 1); near(q, q + n, 1); near(q, q + n + 1, 1.414); near(q, q + n - 1, 1.414); }
-  for (let q = 0; q < Q; q++) D[q] = Math.min(6.6, D[q]) * (key[q] ? 1 : -1); for (let k = 0; k < 2; k++) for (const [s, A, B] of [[1, D, E], [n, E, D]]) for (let q = 0; q < Q; q++) B[q] = (A[Math.max(0, q - s)] + 2 * A[q] + A[Math.min(Q - 1, q + s)]) / 4;
-  let e = 0; for (let q = 0; q < Q; q++) { pic[q * 4 + 1] = Math.max(0, Math.min(255, Math.round(128 + D[q] * 19.2))); if (key[q]) list[e++] = q; }
-  const flood = (deep, free, copy) => { let a = 0; for (let k = 0; k < deep && a < e; k++) for (const end = e; a < end; a++) { const q = list[a], i = q % n; for (const r of [i ? q - 1 : -1, i < n - 1 ? q + 1 : -1, q - n, q + n]) if (r >= 0 && r < Q && free(r)) { copy(q, r); list[e++] = r; } } };
-  flood(4, r => !pic[r * 4 + 2], (q, r) => { pic[r * 4] = pic[q * 4]; pic[r * 4 + 2] = pic[q * 4 + 2]; pic[r * 4 + 3] = pic[q * 4 + 3]; }); // the ground beside a field knows it too, for the ragged edge
-  e = 0; for (let q = 0; q < Q; q++) if (is[F[q]]) ground[q] = 255; else list[e++] = q; flood(1e9, r => ground[r] === 255, (q, r) => { ground[r] = ground[q]; }); for (let q = 0; q < Q; q++) if (ground[q] === 255) ground[q] = S.MEADOW;
-  return { pic, ground };
-}
-// The middle line of the nearest road as every cell beside it sees it: distance to it with its side (16 per metre around 128, 0 = no road near), its direction (/ PI), half the width of the road (32 per metre), its kind
-function middleLines(W, roads) {
-  const n = W.N2, D = new Float32Array(n * n).fill(1e9), O = new Uint8Array(n * n * 4); for (const r of roads) { const P = r.pts, h = r.w / 2, hb = Math.min(255, Math.round(h * 32)), m = h + 3.4; for (let k = 0; k < P.length - 1; k++) { const ax = P[k][0] + W.m, ay = P[k][1] + W.m, dx = P[k + 1][0] - P[k][0], dy = P[k + 1][1] - P[k][1], l = dx * dx + dy * dy; if (l < 1e-6) continue; const e = Math.sqrt(l), an = ((Math.atan2(dy, dx) / Math.PI) % 1 + 1) % 1, back = Math.sin(an * Math.PI) * dy + Math.cos(an * Math.PI) * dx < 0 ? -1 : 1, i0 = Math.max(0, Math.floor((Math.min(ax, ax + dx) - m) / 1.2)), i1 = Math.min(n - 1, Math.floor((Math.max(ax, ax + dx) + m) / 1.2)), j0 = Math.max(0, Math.floor((Math.min(ay, ay + dy) - m) / 1.2)), j1 = Math.min(n - 1, Math.floor((Math.max(ay, ay + dy) + m) / 1.2));
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = (i + .5) * 1.2 - ax, y = (j + .5) * 1.2 - ay, t = Math.max(0, Math.min(1, (x * dx + y * dy) / l)), d = Math.hypot(x - dx * t, y - dy * t) - h, q = j * n + i; const v = d < .3 ? d - 100 * r.kind : d; if (v < D[q] && d < 3.3) { D[q] = v; /* on the road itself the one on top counts */ O[q * 4] = Math.max(1, Math.min(255, Math.round(128 + (dx * y - dy * x) / e * back * 16))); O[q * 4 + 1] = Math.round(an * 255); O[q * 4 + 2] = hb; O[q * 4 + 3] = r.kind; } } } }
-  return O;
-}
 export class Terrain {
-  constructor(gfx, map) {
+  // works: the numbers of the ground, when a worker has made them in the meantime (landworks.js)
+  constructor(gfx, map, works = null) {
     this.g = gfx; this.map = map; const W = this.wide = wideOf(map); const { C, N, N2, size } = map, th = THEME[map.theme]; this.th = th; this.group = new THREE.Group(); gfx.scene.add(this.group);
     gfx.U.uMap.value.set(size, size, 1 / size, 1 / size); gfx.landAt = map.hAt ? (x, z) => map.hAt(x, z) : null; // for the box of the shadows
     const tex = (d, w, h, fmt, type, lin) => { const t = new THREE.DataTexture(d, w, h, fmt, type); t.minFilter = t.magFilter = lin ? THREE.LinearFilter : THREE.NearestFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.generateMipmaps = false; t.needsUpdate = true; return t; };
-    const FL = fieldsOf(W, !map.opt); this.tSurf = tex(FL.ground, W.N2, W.N2, THREE.RedFormat, THREE.UnsignedByteType, false); this.tField = tex(FL.pic, W.N2, W.N2, THREE.RGBAFormat, THREE.UnsignedByteType, true); this.tFdir = tex(W.ang, W.C, W.C, THREE.RedFormat, THREE.UnsignedByteType, false);
-    const RP = roadPicture(map); this.tRoad = tex(RP, W.N2, W.N2, THREE.RGBAFormat, THREE.UnsignedByteType, true); this.roadD = new Uint8Array(W.N2 * W.N2); for (let i = 0, k = 0; i < this.roadD.length; i++, k += 4) this.roadD[i] = Math.min(RP[k], RP[k + 1], RP[k + 2]); /* for the plants: nothing grows on the rounded corners */ this.tMoist = SWARD[map.theme] || map.theme === 'desert' ? tex(moisture(map, W), W.N2, W.N2, THREE.RedFormat, THREE.UnsignedByteType, true) : tex(new Uint8Array(4), 1, 1, THREE.RedFormat, THREE.UnsignedByteType, true); this.tLine = tex(middleLines(W, (map.margin?.roads?.length ? map.margin.roads : map.roads) || []), W.N2, W.N2, THREE.RGBAFormat, THREE.UnsignedByteType, false); void N2;
-    this.hf = new Uint16Array((C + 1) * (C + 1)); for (let i = 0; i < this.hf.length; i++) this.hf[i] = THREE.DataUtils.toHalfFloat(map.H[i]); this.tHeight = tex(this.hf, C + 1, C + 1, THREE.RedFormat, THREE.HalfFloatType, true); this.wet = !!(map.rivers?.length || map.lakes?.length); this.tBed = tex(Uint16Array.from(W.H, v => THREE.DataUtils.toHalfFloat(v)), W.C + 1, W.C + 1, THREE.RedFormat, THREE.HalfFloatType, true); // the ground as it was at the start, beyond the edge too: beds of rivers, grass outside
+    const L = works || {}; if (!L.fields) for (const k of landWorks(map, L, true)) void k; else if (L.cliff && !fits(map, L.cliff)) cliffsOf(map, W, L); const once = t => { t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; }; /* never changes: the card has it, here nobody asks for it again */ const byte = THREE.UnsignedByteType, one = THREE.RedFormat, four = THREE.RGBAFormat;
+    this.tSurf = tex(L.fields.ground, W.N2, W.N2, one, byte, false); /* mountain.js reads it */ this.tField = once(tex(L.fields.pic, W.N2, W.N2, four, byte, true)); this.tFdir = tex(W.ang, W.C, W.C, one, byte, false); this.road = Patches.wake(L.road); this.tRoad = this.road.picture(THREE); this.roadD = L.roadD; this.tMoist = L.moist ? once(tex(L.moist, W.N2, W.N2, one, byte, true)) : tex(new Uint8Array(4), 1, 1, one, byte, true); this.line = Patches.wake(L.line); this.tLine = this.line.picture(THREE, false); void N2;
+    this.hf = halves(map.H); this.tHeight = tex(this.hf, C + 1, C + 1, one, THREE.HalfFloatType, true); this.wet = !!(map.rivers?.length || map.lakes?.length); this.tBed = once(tex(L.bed, W.C + 1, W.C + 1, one, THREE.HalfFloatType, true)); this.scree = L.scree;
     if (gfx.post) gfx.post.params.edge = this.rim();
-    this.dyn = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) this.dyn[i * 4] = 255; this.tDyn = tex(this.dyn, N, N, THREE.RGBAFormat, THREE.UnsignedByteType, true);
+    this.dyn = new Patches(N, [255, 0, 0, 0]); this.tDyn = this.dyn.picture(THREE); for (const P of [this.road, this.line, this.dyn]) P.send(gfx.renderer); // the changing ground: distance to a wall of earth, soil, burnt, worn
     const T = TINT[map.theme] || {}, tn = id => T[id] || [1, 1, 1], sf = []; for (let i = 0; i < 16; i++) { const id = SURF[i]?.id || 'meadow', s = th[id], c = tn(id); sf.push(new THREE.Vector4(s[0], s[1], s[2], SWARD[map.theme]?.[id] || 0), new THREE.Vector4(c[0], c[1], c[2], s[3])); } const rt = ['track', 'rut', 'road', 'tar', 'spoil', 'deep', 'shoulder', 'scorch'].map(id => new THREE.Vector3(...(T.road?.[id] || [1, 1, 1]))), lt = Array.from({ length: GROUND.length }, (_, i) => new THREE.Vector3(...(T.layer?.[i] || [1, 1, 1])));
     const HR = rects(map);
     const defines = { NL: GROUND.length, S_FURROW: S.FURROW, S_CROP: S.CROP, S_WHEAT: S.WHEAT, S_ASPHALT: S.ASPHALT, S_CONCRETE: S.CONCRETE, SCORCH: G.scorch.toFixed(1), CLIFF: (map.theme === 'desert' ? G.rock_desert : G.rock_slab).toFixed(1), HALLF: G.old_floor.toFixed(1), ...(HR.length ? { HALLS: HR.length } : {}), BLADES: G.grass_blades.toFixed(1), STRAWL: G.grass_dry.toFixed(1), STRAWC: `vec3(${albedoFor(STRAW, map.theme).map(v => v.toFixed(4)).join()})`, DETAIL: GROUND.map((g, i) => (G[FINE[g[0]]?.[0]] ?? i).toFixed(1)).join(), DETAILK: GROUND.map(g => (FINE[g[0]]?.[1] ?? .8).toFixed(2)).join() };
@@ -359,27 +341,28 @@ export class Terrain {
     this.uniforms = { uWide: { value: new THREE.Vector4(W.m, 1 / (size + 2 * W.m), W.C, W.N2) }, tDyn: { value: this.tDyn }, tRoad: { value: this.tRoad }, tLine: { value: this.tLine }, tMoist: { value: this.tMoist }, tSurf: { value: this.tSurf }, tFdir: { value: this.tFdir }, tField: { value: this.tField }, tHeight: { value: this.tHeight }, uSf: { value: sf }, uRt: { value: rt }, uLt: { value: lt }, uRd: { value: new THREE.Vector4(th.track, th.rut, th.road, th.tar) }, uRd2: { value: new THREE.Vector4(th.earth, th.earthDark, th.shoulder, 0) }, uGrid: { value: new THREE.Vector2(N, N) }, uWinter: { value: map.theme === 'winter' ? 1 : 0 }, uDesert: { value: map.theme === 'desert' ? 1 : 0 }, uBank: { value: this.wet ? map.waterLevel : -99 } };
     if (HR.length) this.uniforms.uHall = { value: HR.flatMap(([x, y, c, s, a, b]) => [new THREE.Vector4(x, y, c, s), new THREE.Vector4(a, b, 0, 0)]) };
     this.defines = defines; this.mat = gfx.custom({ vertex: VERT, fragment: 'uniform float uBank;\n' + FRAG, depthFragment: DEPTH, defines, uniforms: this.uniforms }); this.holeMat = gfx.custom({ vertex: VERT, fragment: 'uniform float uBank;\n' + FRAG, depthFragment: DEPTH, defines: { ...defines, HOLE: 1 }, uniforms: this.uniforms }); // the same ground, but it also covers what is cut out of the map
-    this.build(); if (this.wet) this.buildWater();
+    this.build(L.cliff); if (this.wet) this.buildWater();
   }
   dispose() { for (const t of [this.tSurf, this.tField, this.tFdir, this.tRoad, this.tMoist, this.tLine, this.tHeight, this.tBed, this.tDyn]) t.dispose(); }
   // A field track that comes into being during the battle (sim/economy.js: the way to a new base). It goes into the two pictures the ground knows its roads from and looks like those that were always there. P = middle line, w = width
   track(P, w) {
-    const W = this.wide, n = W.N2, R = this.tRoad.image.data, O = this.tLine.image.data, h = w / 2, hb = Math.min(255, Math.round(h * 32)), m = h + 6.3, f = v => Math.max(0, Math.min(n - 1, Math.floor(v / 1.2))); for (let k = 0; k < P.length - 1; k++) { const ax = P[k][0] + W.m, ay = P[k][1] + W.m, dx = P[k + 1][0] - P[k][0], dy = P[k + 1][1] - P[k][1], l = dx * dx + dy * dy; if (l < 1e-6) continue; const e = Math.sqrt(l), an = ((Math.atan2(dy, dx) / Math.PI) % 1 + 1) % 1, back = Math.sin(an * Math.PI) * dy + Math.cos(an * Math.PI) * dx < 0 ? -1 : 1;
-      for (let j = f(Math.min(ay, ay + dy) - m); j <= f(Math.max(ay, ay + dy) + m); j++) for (let i = f(Math.min(ax, ax + dx) - m); i <= f(Math.max(ax, ax + dx) + m); i++) { const x = (i + .5) * 1.2 - ax, y = (j + .5) * 1.2 - ay, t = Math.max(0, Math.min(1, (x * dx + y * dy) / l)), d = Math.hypot(x - dx * t, y - dy * t) - h, q = j * n + i, c = q * 4, v = Math.max(0, Math.min(255, Math.round(128 + 20 * d))); if (v < R[c]) R[c] = v; if (v < this.roadD[q]) this.roadD[q] = v; if (d >= 3.3) continue;
-        const o = O[c] ? Math.abs(O[c] - 128) / 16 - O[c + 2] / 32 : 99, was = o < .3 ? o - 100 * O[c + 3] : o; if ((d < .3 ? d - 100 : d) < was) { O[c] = Math.max(1, Math.min(255, Math.round(128 + (dx * y - dy * x) / e * back * 16))); O[c + 1] = Math.round(an * 255); O[c + 2] = hb; O[c + 3] = 1; } } }
-    this.tRoad.needsUpdate = this.tLine.needsUpdate = true;
+    const W = this.wide, n = W.N2, R = this.road, L = this.line, h = w / 2, hb = Math.min(255, Math.round(h * 32)), m = h + 6.3, f = v => Math.max(0, Math.min(n - 1, Math.floor(v / 1.2))); for (let k = 0; k < P.length - 1; k++) { const ax = P[k][0] + W.m, ay = P[k][1] + W.m, dx = P[k + 1][0] - P[k][0], dy = P[k + 1][1] - P[k][1], l = dx * dx + dy * dy; if (l < 1e-6) continue; const e = Math.sqrt(l), an = ((Math.atan2(dy, dx) / Math.PI) % 1 + 1) % 1, back = Math.sin(an * Math.PI) * dy + Math.cos(an * Math.PI) * dx < 0 ? -1 : 1;
+      const j0 = f(Math.min(ay, ay + dy) - m), j1 = f(Math.max(ay, ay + dy) + m), i0 = f(Math.min(ax, ax + dx) - m), i1 = f(Math.max(ax, ax + dx) + m); for (const P of [R, L]) P.touch(i0, j0, i1, j1);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = (i + .5) * 1.2 - ax, y = (j + .5) * 1.2 - ay, t = Math.max(0, Math.min(1, (x * dx + y * dy) / l)), d = Math.hypot(x - dx * t, y - dy * t) - h, q = j * n + i, v = Math.max(0, Math.min(255, Math.round(128 + 20 * d))); if (v < R.see(i, j)[R.o]) R.at(i, j)[R.o] = v; if (v < this.roadD[q]) this.roadD[q] = v; if (d >= 3.3) continue;
+        let O = L.see(i, j), c = L.o; const o = O[c] ? Math.abs(O[c] - 128) / 16 - O[c + 2] / 32 : 99, was = o < .3 ? o - 100 * O[c + 3] : o; if ((d < .3 ? d - 100 : d) < was) { O = L.at(i, j); c = L.o; O[c] = Math.max(1, Math.min(255, Math.round(128 + (dx * y - dy * x) / e * back * 16))); O[c + 1] = Math.round(an * 255); O[c + 2] = hb; O[c + 3] = 1; } } }
+    for (const P of [R, L]) P.send(this.g.renderer);
   }
   // fog beyond the edge (post.js): where it begins, where nothing is seen any more (metres past the edge), height of the plane it lies on, thickness
   rim() { const W = this.wide, n = W.C + 1, b = W.B; if (!W.m) return [2, 32, 0, 12]; const h = []; for (let i = b; i <= W.C - b; i += 4) for (const q of [b * n + i, (W.C - b) * n + i, i * n + b, i * n + W.C - b]) h.push(W.H[q]); return [30, 106, h.sort((a, b) => a - b)[h.length >> 1], 24]; }
   h(x, y) { return this.map.hAt(x, y); }
   // height of a grid point, i and j count cells of 2.4 m from the corner of the map and go on beyond its edge
   at = (i, j) => { const { C, H } = this.map, W = this.wide; if (i >= 0 && j >= 0 && i <= C && j <= C) { const q = j * (C + 1) + i, L = this.hall; return L && L.low[q] < H[q] ? L.low[q] : H[q]; } const k = W.C, a = Math.max(0, Math.min(k, i + W.B)), b = Math.max(0, Math.min(k, j + W.B)); return W.H[b * (k + 1) + a]; };
-  build() {
-    const { C } = this.map, B = this.wide.B || 16, Q = 48, at = this.at; this.chunks = []; const K = this.map.block ? new Cliffs(this.map, { ...this.wide, water: this.map.margin ? this.map.margin.water : this.map.water }) : null; this.cliff = K?.any ? K : null; if (K?.any) this.mat.side = this.mat.depth.side = THREE.DoubleSide; /* a fold of rock may show its back */ this.scree = K?.any ? scree(this.map, K) : [];
+  build(cliff) {
+    const { C } = this.map, B = this.wide.B || 16, Q = 48, at = this.at, same = new Map(); this.chunks = []; this.cliff = cliff ? Cliffs.wake(cliff, this.map) : null; if (cliff) this.mat.side = this.mat.depth.side = THREE.DoubleSide; /* a fold of rock may show its back */
     for (let cj = -B; cj < C + B; cj += Q) for (let ci = -B; ci < C + B; ci += Q) {
-      const w = Math.min(Q, C + B - ci), h = Math.min(Q, C + B - cj), n = (w + 1) * (h + 1), pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), idx = new Uint16Array(w * h * 6);
-      let k = 0; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = j * (w + 1) + i, b = a + 1, c = a + w + 1, d = c + 1; if ((i + j) & 1) { idx[k++] = a; idx[k++] = c; idx[k++] = b; idx[k++] = b; idx[k++] = c; idx[k++] = d; } else { idx[k++] = a; idx[k++] = c; idx[k++] = d; idx[k++] = a; idx[k++] = d; idx[k++] = b; } }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aN', g.attributes.normal); g.setIndex(new THREE.BufferAttribute(idx, 1)); const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2; /* after everything that stands on it: what hides the ground need not be coloured twice */ m.matrixAutoUpdate = false; const ch = { ci, cj, w, h, mesh: m, at }; this.fill(ch); this.chunks.push(ch); this.group.add(m); this.g.cast(m); if (this.cliff) this.rock(ch);
+      const w = Math.min(Q, C + B - ci), h = Math.min(Q, C + B - cj), n = (w + 1) * (h + 1), pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), key = w * 100 + h; let I = same.get(key); if (!I) { const idx = new Uint16Array(w * h * 6);
+      let k = 0; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = j * (w + 1) + i, b = a + 1, c = a + w + 1, d = c + 1; if ((i + j) & 1) { idx[k++] = a; idx[k++] = c; idx[k++] = b; idx[k++] = b; idx[k++] = c; idx[k++] = d; } else { idx[k++] = a; idx[k++] = c; idx[k++] = d; idx[k++] = a; idx[k++] = d; idx[k++] = b; } } same.set(key, I = new THREE.BufferAttribute(idx, 1)); I.common = true; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aN', g.attributes.normal); g.setIndex(I); const m = new THREE.Mesh(g, this.mat); m.renderOrder = 2; /* after everything that stands on it: what hides the ground need not be coloured twice */ m.matrixAutoUpdate = false; const ch = { ci, cj, w, h, mesh: m, at }; this.fill(ch); const gone = function () { this.array = null; }; for (const k of ['position', 'normal']) g.attributes[k].onUpload(gone); /* fill() makes them anew when the ground changes */ this.chunks.push(ch); this.group.add(m); this.g.cast(m); if (this.cliff) this.rock(ch);
     }
   }
   // the cliffs of a chunk (cliffs.js): a mesh of their own over buffers that all chunks share
@@ -390,13 +373,13 @@ export class Terrain {
   // cells of a mountain that is cut open go back to the grid and return (render/mountain.js)
   recliff([i0, j0, i1, j1]) { for (const c of this.chunks) if (i1 >= c.ci && i0 <= c.ci + c.w && j1 >= c.cj && j0 <= c.cj + c.h && c.rock) { const g = c.rock.geometry, I = this.cliff.index(c.ci, c.cj, c.w, c.h); g.index.array.set(I); g.index.needsUpdate = true; g.setDrawRange(0, I.length); } this.refill(i0, j0, i1, j1); }
   // hall (render/mountain.js): { low, dug, lid, top } over the grid of the map: height the rock is cut down to while a hall is open; 1 = floor of a hall, 2 = lowered to the floor while it is open; cells under the closed skin; surface of the closed mountain
-  fill({ ci, cj, w, h, mesh, at }, R = null) { const p = mesh.geometry.attributes.position, n = mesh.geometry.attributes.normal, L = this.hall, { C, H } = this.map, i0 = R ? Math.max(0, R[0] - ci) : 0, j0 = R ? Math.max(0, R[1] - cj) : 0, i1 = R ? Math.min(w, R[2] - ci) : w, j1 = R ? Math.min(h, R[3] - cj) : h; for (let j = j0; j <= j1; j++) for (let i = i0, k = j * (w + 1) + i0; i <= i1; i++, k++) { const x = ci + i, y = cj + j; p.array[k * 3] = x * 2.4; p.array[k * 3 + 1] = at(x, y); p.array[k * 3 + 2] = y * 2.4; let at_ = at, c = 0; if (L && x >= 0 && y >= 0 && x <= C && y <= C) { const q = y * (C + 1) + x, d = H[q] - L.low[q]; if (L.dug[q] === 1) c = -127; else if (d > 0) c = L.dug[q] ? -127 : Math.min(127, d * 90); else at_ = L.top; } n.array[k * 4 + 3] = c; const dx = (at_(x - 1, y) - at_(x + 1, y)) / 4.8, dz = (at_(x, y - 1) - at_(x, y + 1)) / 4.8, l = 1 / Math.sqrt(dx * dx + 1 + dz * dz); n.array[k * 4] = dx * l * 127; n.array[k * 4 + 1] = l * 127; n.array[k * 4 + 2] = dz * l * 127; } const K = this.cliff; p.needsUpdate = n.needsUpdate = true; if (L || K) { // diagonals of the cells: chequered, but along the edge of cut rock, else that edge would be a saw
-      const X = mesh.geometry.index, I = X.array, P = p.array, A = n.array; for (let j = j0; j < j1; j++) for (let i = i0, k = (j * w + i0) * 6; i < i1; i++, k += 6) { const a = j * (w + 1) + i, b = a + 1, c = a + w + 1, d = c + 1, e = Math.abs(P[a * 3 + 1] - P[d * 3 + 1]) - Math.abs(P[b * 3 + 1] - P[c * 3 + 1]), s = Math.abs(e) > .6 && (A[a * 4 + 3] | A[b * 4 + 3] | A[c * 4 + 3] | A[d * 4 + 3]) ? e > 0 : (i + j) & 1; I[k] = a; I[k + 1] = c; I[k + 2] = s ? b : d; I[k + 3] = s ? b : a; I[k + 4] = s ? c : d; I[k + 5] = s ? d : b; const x = ci + i, y = cj + j, q = y * (C + 1) + x; if (K && K.on(x, y)) I[k] = I[k + 1] = I[k + 2] = I[k + 3] = I[k + 4] = I[k + 5] = a; else if (L && x >= 0 && y >= 0 && x < C && y < C && L.lid[q]) { /* under the closed skin of a mountain: only the floor of the hall; the rock around it is a mesh of its own (Mountain.sides), here it would stick out of a torn cliff */ const f = v => L.dug[q + (v === b || v === d ? 1 : 0) + (v === c || v === d ? C + 1 : 0)] === 1; for (const e of [k, k + 3]) if (f(I[e]) + f(I[e + 1]) + f(I[e + 2]) < 3) I[e] = I[e + 1] = I[e + 2] = a; } } X.needsUpdate = true; } if (!R) mesh.geometry.computeBoundingSphere(); }
+  fill({ ci, cj, w, h, mesh, at }, R = null) { const p = mesh.geometry.attributes.position, n = mesh.geometry.attributes.normal, L = this.hall, { C, H } = this.map; if (!p.array || !n.array) { p.array = new Float32Array(p.count * 3); n.array = new Int8Array(n.count * 4); R = null; } const i0 = R ? Math.max(0, R[0] - ci) : 0, j0 = R ? Math.max(0, R[1] - cj) : 0, i1 = R ? Math.min(w, R[2] - ci) : w, j1 = R ? Math.min(h, R[3] - cj) : h; for (let j = j0; j <= j1; j++) for (let i = i0, k = j * (w + 1) + i0; i <= i1; i++, k++) { const x = ci + i, y = cj + j; p.array[k * 3] = x * 2.4; p.array[k * 3 + 1] = at(x, y); p.array[k * 3 + 2] = y * 2.4; let at_ = at, c = 0; if (L && x >= 0 && y >= 0 && x <= C && y <= C) { const q = y * (C + 1) + x, d = H[q] - L.low[q]; if (L.dug[q] === 1) c = -127; else if (d > 0) c = L.dug[q] ? -127 : Math.min(127, d * 90); else at_ = L.top; } n.array[k * 4 + 3] = c; const dx = (at_(x - 1, y) - at_(x + 1, y)) / 4.8, dz = (at_(x, y - 1) - at_(x, y + 1)) / 4.8, l = 1 / Math.sqrt(dx * dx + 1 + dz * dz); n.array[k * 4] = dx * l * 127; n.array[k * 4 + 1] = l * 127; n.array[k * 4 + 2] = dz * l * 127; } const K = this.cliff; p.needsUpdate = n.needsUpdate = true; if (L || K) { // diagonals of the cells: chequered, but along the edge of cut rock, else that edge would be a saw
+      let X = mesh.geometry.index; if (X.common) mesh.geometry.setIndex(X = new THREE.BufferAttribute(X.array.slice(), 1)); const I = X.array, P = p.array, A = n.array; for (let j = j0; j < j1; j++) for (let i = i0, k = (j * w + i0) * 6; i < i1; i++, k += 6) { const a = j * (w + 1) + i, b = a + 1, c = a + w + 1, d = c + 1, e = Math.abs(P[a * 3 + 1] - P[d * 3 + 1]) - Math.abs(P[b * 3 + 1] - P[c * 3 + 1]), s = Math.abs(e) > .6 && (A[a * 4 + 3] | A[b * 4 + 3] | A[c * 4 + 3] | A[d * 4 + 3]) ? e > 0 : (i + j) & 1; I[k] = a; I[k + 1] = c; I[k + 2] = s ? b : d; I[k + 3] = s ? b : a; I[k + 4] = s ? c : d; I[k + 5] = s ? d : b; const x = ci + i, y = cj + j, q = y * (C + 1) + x; if (K && K.on(x, y)) I[k] = I[k + 1] = I[k + 2] = I[k + 3] = I[k + 4] = I[k + 5] = a; else if (L && x >= 0 && y >= 0 && x < C && y < C && L.lid[q]) { /* under the closed skin of a mountain: only the floor of the hall; the rock around it is a mesh of its own (Mountain.sides), here it would stick out of a torn cliff */ const f = v => L.dug[q + (v === b || v === d ? 1 : 0) + (v === c || v === d ? C + 1 : 0)] === 1; for (const e of [k, k + 3]) if (f(I[e]) + f(I[e + 1]) + f(I[e + 2]) < 3) I[e] = I[e + 1] = I[e + 2] = a; } } X.needsUpdate = true; } if (!R) mesh.geometry.computeBoundingSphere(); }
   refill(i0, j0, i1, j1) { for (const c of this.chunks) if (i1 >= c.ci && i0 <= c.ci + c.w && j1 >= c.cj && j0 <= c.cj + c.h) this.fill(c, [i0, j0, i1, j1]); } // grid points i0..i1, j0..j1 only
   // the same ground as a skin of its own (closed mountains), with another picture of surfaces
   skin(uniforms, side = THREE.FrontSide) { return this.g.custom({ vertex: VERT, fragment: 'uniform float uBank;\n' + FRAG, depthFragment: DEPTH, defines: { ...this.defines, SHELL: 1 }, uniforms: { ...this.uniforms, ...uniforms }, side }); }
   // Terrain heights changed inside this rectangle (metres): rebuild the touched chunks.
-  heightsChanged(x0, y0, x1, y1) { const { C } = this.map; for (const c of this.chunks) if (x1 / 2.4 + 2 >= c.ci && x0 / 2.4 - 2 <= c.ci + c.w && y1 / 2.4 + 2 >= c.cj && y0 / 2.4 - 2 <= c.cj + c.h) this.fill(c); for (let i = 0; i < this.hf.length; i++) this.hf[i] = THREE.DataUtils.toHalfFloat(this.map.H[i]); this.tHeight.needsUpdate = true; }
+  heightsChanged(x0, y0, x1, y1) { const { C } = this.map; for (const c of this.chunks) if (x1 / 2.4 + 2 >= c.ci && x0 / 2.4 - 2 <= c.ci + c.w && y1 / 2.4 + 2 >= c.cj && y0 / 2.4 - 2 <= c.cj + c.h) this.fill(c); const n = C + 1, k = v => Math.max(0, Math.min(C, v)), i0 = k(Math.floor(x0 / 2.4) - 1), i1 = k(Math.ceil(x1 / 2.4) + 1), j0 = k(Math.floor(y0 / 2.4) - 1), j1 = k(Math.ceil(y1 / 2.4) + 1); for (let j = j0; j <= j1; j++) halves(this.map.H.subarray(j * n + i0, j * n + i1 + 1), this.hf.subarray(j * n + i0, j * n + i1 + 1)); part(this.g.renderer, this.tHeight, i0, j0, i1 - i0 + 1, j1 - j0 + 1, this.hf, n, j0 * n + i0); }
   // Where a point lies in the river: metres downstream, metres across, 1 in the river and 0 in a lake
   course() {
     const L = (this.map.rivers || []).map(r => { const P = r.pts || [], S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return { P, S, w: r.w || 24 }; }).filter(r => r.P.length > 1);
@@ -410,6 +393,6 @@ export class Terrain {
     m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; this.water = new THREE.Mesh(g, m); this.water.renderOrder = 5; this.group.add(this.water);
   }
   // Dynamic map (0.6 m): r = trench distance (128 = wall, 2 cm per step, < 128 inside), g = bare earth, b = burnt, a = trampled
-  dirty(x0, y0, x1, y1) { const r = this.rect; if (!r) this.rect = [x0, y0, x1, y1]; else { r[0] = Math.min(r[0], x0); r[1] = Math.min(r[1], y0); r[2] = Math.max(r[2], x1); r[3] = Math.max(r[3], y1); } }
-  flush() { if (this.rect) { this.tDyn.needsUpdate = true; this.rect = null; } }
+  dirty(x0, y0, x1, y1) { this.dyn.touch(x0, y0, x1, y1); }
+  flush() { this.dyn.send(this.g.renderer); }
 }

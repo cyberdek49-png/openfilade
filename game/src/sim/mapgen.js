@@ -3,14 +3,18 @@ import { Rng, noise, fbm, clamp, lerp, len, smooth, sin, cos, atan2, PI } from '
 import { S } from './surf.js';
 import { K, STATICS } from './statics.js';
 import { CELL } from './bconst.js';
-import { TILE, NAV, SIZES, segDist, resample, chaikin, simplify, surround } from './mapgen_kit.js';
+import { TILE, NAV, SIZES, segDist, resample, chaikin, simplify, surround, readers } from './mapgen_kit.js';
 import { farmland } from './mapgen_farm.js';
 import { desertland } from './mapgen_ruins.js';
+import { bigland } from './mapgen_big.js';
+import { bigsand } from './mapgen_bigsand.js';
+import { BIG, flagsFor, seatsOf, seatsFor } from './mapgen_lanes.js';
 import { editLand } from './mapedit.js';
 import { snowmen } from './mapgen_snow.js';
 
-export { TILE, NAV, SIZES, segDist, resample };   // fine tile and navigation cell (m), sizes, line tools used by other modules
-export const THEMES = ['autumn', 'summer', 'winter', 'desert'], MAP_V = 2;
+export { TILE, NAV, SIZES, segDist, resample, readers };   // fine tile and navigation cell (m), sizes, line tools used by other modules
+export { flagsFor, seatsOf, seatsFor }; // large maps: flags by size, sides and players; plots of a side; which of them its players take (mapgen_lanes.js)
+export const THEMES = ['autumn', 'summer', 'winter', 'desert'], MAP_V = 3;
 export const DEFAULT_MAP = { seed: 1, size: 'medium', theme: 'autumn', time: 'day', towns: 3, rivers: 0, woods: 2, hills: 1, city: 'none', starts: 'facing', sides: 2, flags: 3 };
 // Ready-made maps: chosen seeds and settings.
 export const FIXED_MAPS = {
@@ -26,13 +30,27 @@ export const FIXED_MAPS = {
   broken_gate: { name: 'Broken Gate', seed: 61, type: 'ruins', size: 'large', theme: 'desert', towns: 3, rivers: 1, woods: 1, hills: 3, city: 'none', storm: true },
 };
 
+// Ready-made battlefields for up to forty, out of the table of measured ones (mapgen_picks.js), with the number of flags they were measured with
+export const VAST_MAPS = {
+  iron_winter: { name: 'Iron Winter', seed: 132, type: 'xlarge', size: 'huge', theme: 'winter', towns: 10, rivers: 1, woods: 2, hills: 1, city: 'none', flags: 9 },
+  amber_country: { name: 'Amber Country', seed: 110, type: 'xlarge', size: 'huge', theme: 'autumn', towns: 10, rivers: 1, woods: 2, hills: 2, city: 'none', flags: 9 },
+  wide_harvest: { name: 'Wide Harvest', seed: 112, type: 'xlarge', size: 'huge', theme: 'summer', towns: 10, rivers: 1, woods: 2, hills: 2, city: 'none', flags: 9 },
+  palm_river: { name: 'Palm River', seed: 209, type: 'xlarge', size: 'huge', theme: 'desert', towns: 10, rivers: 1, woods: 0, hills: 1, city: 'none', flags: 9 },
+  thirteen_bells: { name: 'Thirteen Bells', seed: 110, type: 'xlarge', size: 'giant', theme: 'autumn', towns: 10, rivers: 1, woods: 2, hills: 2, city: 'none', flags: 13 },
+  long_winter: { name: 'Long Winter', seed: 114, type: 'xlarge', size: 'giant', theme: 'winter', towns: 10, rivers: 1, woods: 2, hills: 2, city: 'none', flags: 13 },
+  high_summer: { name: 'High Summer', seed: 112, type: 'xlarge', size: 'giant', theme: 'summer', towns: 10, rivers: 1, woods: 2, hills: 2, city: 'none', flags: 13 },
+  kingdom_of_sand: { name: 'Kingdom of Sand', seed: 116, type: 'xlarge', size: 'giant', theme: 'desert', towns: 10, rivers: 1, woods: 1, hills: 2, city: 'none', flags: 13 },
+};
+
 // Green River stays the map it always was, also when the menus or a map code name a type with it
 const isOld = o => { const { name, ...m } = FIXED_MAPS.green_river; return Object.keys(m).every(k => o[k] === m[k]); };
+export const newer = o => !!(o.edits || o.type && !isOld(o)); // false: the oldest generator makes it, see below
 // Without opt.type (title screen, tests, old saves) the older, plainer generator below is used; with one of the types village large xlarge farms rivers city oldtown (green themes) or any type with theme desert (ruins: mountains with halls) the newer ones
-// opt.v: version of the generator. Saves, recordings and map lists keep only the options, so what a version made it has to make for ever: whatever changes a map gets a new number, and maps without one stay version 1 (checksums in tools/test/maps.test.mjs). New battles take MAP_V. 2 = asphalt on main streets and through roads
+// opt.v: version of the generator. Saves, recordings and map lists keep only the options, so what a version made it has to make for ever: whatever changes a map gets a new number, and maps without one stay version 1 (checksums in tools/test/maps.test.mjs). New battles take MAP_V. 2 = asphalt on main streets and through roads. 3 = from 1440 m on (BIG) another generator: flags in lanes, plots for up to 20 players a side (starts[side].seats), sizes huge and giant (mapgen_big.js, mapgen_bigsand.js)
 // opt.edits: changes by hand (mapedit.js), made for a map of edits.sides sides, always on the newer ground. last(L, extra) is called with the finished land before the playable part is cut out (map editor)
 export function generateMap(opt, { makePlan, last }) {
-  const hand = opt.edits || last; if (!hand && (!opt.type || isOld(opt))) return snowmen(surround(classic(opt, { makePlan }))); const o = { ...DEFAULT_MAP, ...(hand && { type: 'village' }), ...opt, ...(opt.edits && { sides: opt.edits.sides || opt.sides }) }; if (hand) Object.defineProperty(o, 'last', { value: (L, extra) => { if (o.edits) editLand(L, o.edits); last?.(L, extra); } }); const make = o.theme === 'desert' ? desertland : farmland; let map = null; for (let salt = 0; !map; salt++) map = make(o, makePlan, salt); return snowmen(map); // null: no fair starts on this ground, once more with other dice
+  const hand = opt.edits || last; if (!hand && (!opt.type || isOld(opt))) return snowmen(surround(classic(opt, { makePlan }))); const o = { ...DEFAULT_MAP, ...(hand && { type: 'village' }), ...opt, ...(opt.edits && { sides: opt.edits.sides || opt.sides }) }; if (hand) Object.defineProperty(o, 'last', { value: (L, extra) => { if (o.edits) editLand(L, o.edits); last?.(L, extra); } }); const vast = (o.v ?? 1) > 2 && (SIZES[o.size] || +o.size) >= BIG, make = o.theme === 'desert' ? (vast ? bigsand : desertland) : vast ? bigland : farmland; if (!vast) { let map = null; for (let salt = 0; !map; salt++) map = make(o, makePlan, salt); return snowmen(map); } // null: no fair starts on this ground, once more with other dice
+  const off = []; for (let salt = 0; salt < 4; salt++) { const m = make(o, makePlan, salt); if (typeof m === 'object') return snowmen(m); off.push(m); } return snowmen(make(o, makePlan, off.indexOf(Math.min(...off)), 1)); // a number: how far from fair. After four tries the best of them
 }
 function classic(opt, { makePlan }) {
   const o = { ...DEFAULT_MAP, ...opt }, R = new Rng(o.seed), size = SIZES[o.size] || +o.size, desert = o.theme === 'desert', winter = o.theme === 'winter';

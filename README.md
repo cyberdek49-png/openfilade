@@ -4,9 +4,9 @@
 </p>
 
 <h1 align="center">OpenFilade</h1>
-<p align="center"><b>Modern war, one soldier at a time.</b><br>A real-time strategy game. Free, open source, in your browser.<br>Alone, or against people from all over the world.</p>
+<p align="center"><b>Modern war, one soldier at a time.</b><br>A real-time strategy game. Free, open source, in your browser.<br>Alone, or in one war with everybody who plays it.</p>
 
-<h3 align="center"><a href="https://cyberdek49-png.github.io/openfilade/play/">▶&nbsp;Play&nbsp;now</a> &nbsp;·&nbsp; <a href="docs/MODDING.md">🔧&nbsp;Change&nbsp;it</a> &nbsp;·&nbsp; <a href="https://github.com/cyberdek49-png/openfilade/issues">💬&nbsp;Tell&nbsp;us&nbsp;what&nbsp;broke</a></h3>
+<h3 align="center"><a href="https://cyberdek49-png.github.io/openfilade/play/">▶&nbsp;Play&nbsp;now</a> &nbsp;·&nbsp; <a href="https://cyberdek49-png.github.io/openfilade/play/#war">🗺&nbsp;Enter&nbsp;the&nbsp;war</a> &nbsp;·&nbsp; <a href="docs/MODDING.md">🔧&nbsp;Change&nbsp;it</a> &nbsp;·&nbsp; <a href="https://github.com/cyberdek49-png/openfilade/issues">💬&nbsp;Tell&nbsp;us&nbsp;what&nbsp;broke</a></h3>
 
 You give the orders. Your men are the ones who have to carry them out. Every soldier on the map looks for cover himself, fires what is left in his magazine, goes to ground when it gets too hot, drags his friend off the road and sometimes does not come back. Above them are tanks, howitzers, gunships, jets and drones. Below them are the trenches you drew and the tunnels you dug.
 
@@ -25,7 +25,20 @@ You give the orders. Your men are the ones who have to carry them out. Every sol
 </tr>
 </table>
 
-And this is what it looks like while you play:
+## One war for everybody
+
+<p align="center"><a href="https://cyberdek49-png.github.io/openfilade/play/#war"><img src="https://raw.githubusercontent.com/cyberdek49-png/openfilade/world/front.jpg" width="100%" alt="The war map: 75 sectors, three armies, and the front as it stands today"></a>
+<br><sub>No drawing: this is how the front stands. The picture is made anew four times a day out of the battles that people have fought.</sub></p>
+
+Three armies, 75 sectors, one month. You choose a side, a name and a sector, and fight there against people. Generals take the seats that stay free. Whoever wins moves the front, for everybody. On the first of the month a new map is laid out, and the names of the old one stay.
+
+- **A name, a rank, an emblem.** No account, no mail address, no password: your browser makes you a key, and that is you. You can save it as a file and take it with you.
+- **Alliances.** Found one, take people in, fight under one sign. Your lobbies can be open to it alone.
+- **Halls.** See who is here, talk, click on a battle and you are in it. If it is already running you take over the army of a general.
+- **From one against one to twenty against twenty,** on maps up to 2.9 km wide. Twenty against twenty wants a gaming PC, not an office laptop.
+- **Your friends** come with a link. Such a game is in no list, and it moves no front unless you want it to.
+
+And this is what it looks like while you fight:
 
 <table>
 <tr>
@@ -49,16 +62,17 @@ What there is:
 - villages, towns, farmland, rivers, tower blocks, old towns and desert ruins, in autumn, winter, summer and desert, by day or at dusk; the maps are generated, and there is a map editor
 - saved battles, recordings of every battle, English, German and Chinese
 
-## Play with other people
+## How can that be free?
 
-Free, without an account. Open *Multiplayer*:
-- **The hall** shows who is here and which games are open. Talk to everybody, click a game and you are in it, or let *Find a match* look for somebody.
-- **Your friends** come with a link: *Host a game*, only with the code, *Copy invitation*. Such a game is in no list.
-- **If the host leaves**, the battle goes on without him. Whoever loses his connection finds his seat again for 15 minutes.
+There is no server of ours. Players find each other on free public notice boards (Nostr relays), the battle runs straight between their computers, the pictures and sounds of the web page come from [jsDelivr](https://www.jsdelivr.com), a free network for open source, and the war map is counted by a job on GitHub that anybody can read. It costs nobody anything, however many play. The price is that the people in your battle can see your internet address.
 
-No server of ours stands behind this. Players find each other on free public notice boards (Nostr relays), and the battle runs straight between your computers. That is why it costs nobody anything, and why the people you play with can see your internet address. Four times a day two browsers on GitHub's computers try all of it on the real boards: [does it work right now?](https://github.com/cyberdek49-png/openfilade/tree/status)
+**And who keeps it fair?**
+- Every battle is signed by the computers of all who were in it. One side alone cannot report a victory, and half of the players have to agree on it.
+- A battle under three minutes counts nothing, one under eight minutes only in part. Beating the same person again and again counts less every time, and playing against yourself earns nothing.
+- Every newcomer's computer has to work for a few seconds once, every message has a limit, and whoever floods a hall is not heard any more. You can mute anybody with one click.
+- What we cannot prevent: somebody who changes his own copy of the game so that he sees through the fog. If you meet him, block him and [tell us](https://github.com/cyberdek49-png/openfilade/issues).
 
-Being built right now: battles with up to 40 people on huge maps, names, alliances, and one war map for everybody whose front moves with every battle.
+Does it work right now? Four times a day two browsers on GitHub's computers try all of it on the real boards: [the last answer](https://github.com/cyberdek49-png/openfilade/tree/status). The war map as a file, and how it was counted: [branch `world`](https://github.com/cyberdek49-png/openfilade/tree/world). How it all works: [docs/design/online-world.md](docs/design/online-world.md).
 
 ## Change it
 
@@ -79,15 +93,16 @@ Open http://localhost:8080. Now open `game/src/sim/data/units.js`, find `'leopar
 | make a bigger explosion | `src/render/fx/effects.js` |
 | make a new kind of map | `src/sim/mapgen.js` |
 | translate it | copy `src/ui/lang-de.js` |
+| open a war of my own | [docs/MODDING.md](docs/MODDING.md), "A war of your own", and [docs/OWNER.md](docs/OWNER.md): what to do when somebody misbehaves |
 
 **[docs/MODDING.md](docs/MODDING.md)** goes through it step by step. It includes a general in four lines who overruns ours within a quarter of an hour, and sometimes himself. **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)** lists good first jobs and how a change gets in.
 
 ## What is not good yet
 
-This is version 0.4 and it is honest about it:
-- Playing with strangers is brand new. Machines have tried it, people hardly have. Two home networks that let nobody through have to send everything over the notice boards, and that can be slow. [Tell us how it went](https://github.com/cyberdek49-png/openfilade/issues/new?title=Multiplayer%20between%20...%20and%20...&body=Countries%3A%0AFound%20each%20other%20in%20the%20list%3A%0ABattle%20ran%20smoothly%3A%0AWhat%20went%20wrong%3A).
+This is version 0.5 and it is honest about it:
+- The war is brand new. Machines have tried it, people hardly have. Two home networks that let nobody through have to send everything over the notice boards, and that can be slow. [Tell us how it went](https://github.com/cyberdek49-png/openfilade/issues/new?title=Multiplayer%20between%20...%20and%20...&body=Countries%3A%0AFound%20each%20other%20in%20the%20list%3A%0ABattle%20ran%20smoothly%3A%0AWhat%20went%20wrong%3A).
 - It was built on a machine without a graphics card. How many frames a second it makes on yours is something we do not know: [tell us](https://github.com/cyberdek49-png/openfilade/issues/new?title=Frames%20per%20second%20on%20...&body=Graphics%20card%3A%0AScreen%20size%3A%0AQuality%20setting%20(Options%20%3E%20Picture)%3A%0AFrames%20per%20second%20at%20the%20start%20%2F%20in%20a%20big%20fight%3A). There are lower levels under *Options > Picture*.
-- Firefox and Safari have hardly been tried.
+- Firefox and Safari's engine have only been tried by machines without a graphics card. The game runs there, how smoothly on yours we do not know.
 - The generals can be beaten by a fast rush.
 - There is no lesson yet for research, medics, artillery and air strikes; the handbook in the game explains them.
 - On screens smaller than 1280 x 720 some menu texts are cut off.
@@ -101,7 +116,8 @@ This is version 0.4 and it is honest about it:
 | `src/render`, `src/art` | WebGL 2 picture with three.js, models and effects, all built in code |
 | `src/audio` | sound engine; the sounds are built from recordings |
 | `src/ui` | menus, screens, input |
-| `src/net`, `server` | online battles in lockstep, recordings |
+| `src/net`, `server` | online battles in lockstep from computer to computer, recordings |
+| `src/world` | the online war: people, front, ranks, alliances, and how a battle is signed and counted |
 | `tools` | development server, build, tests, workshops for textures, effects and sound |
 | `../docs/design` | how it all fits together |
 

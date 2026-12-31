@@ -10,12 +10,12 @@ import { TAG, WORLD, inWorld } from '../net/kinds.js';
 export { WORLD, inWorld };
 export const APP = TAG, RULES = 1, ARMIES = ['west', 'east', 'rebel'], REGIONS = ['eu', 'na-e', 'na-w', 'sa', 'as', 'oc'], DOING = ['hall', 'lobby', 'battle', 'front'];
 // 26322, 26323 and 26325 belong to src/net, here they only pass the gate. 26324 never goes to a board: it is the form in which people sign the card, the minutes and the end of a battle (result.js)
-export const KIND = { here: 26320, line: 26321, word: 26322, frame: 26323, stamp: 26324, find: 26325, lobby: 36320, profile: 36321, alliance: 36322, map: 36323, result: 4720, report: 4721, letter: 4722, motion: 4723 }, NAME = Object.fromEntries(Object.entries(KIND).map(([k, v]) => [v, k]));
-export const MIN = 60, HOUR = 3600, DAY = 86400;
+export const KIND = { here: 26320, line: 26321, word: 26322, frame: 26323, stamp: 26324, find: 26325, lobby: 36320, profile: 36321, alliance: 36322, map: 36323, talk: 36324, result: 4720, report: 4721, letter: 4722, motion: 4723 }, NAME = Object.fromEntries(Object.entries(KIND).map(([k, v]) => [v, k]));
+export const MIN = 60, HOUR = 3600, DAY = 86400, WHOLE = 8 * MIN; // WHOLE: a battle that is over sooner counts only in part
 // max = longest text of the whole message in bytes, back = how old it may be when it comes (s), keep = seconds a relay should keep it (0 = not at all), d = it has a name of its own (tag d) and replaces the older one
 export const AHEAD = 10 * MIN, RULE = {
   here: { max: 2048, back: 2 * MIN, keep: 0 }, line: { max: 2048, back: 2 * MIN, keep: 0 }, word: { max: 6144, back: 2 * MIN, keep: 0 }, find: { max: 2048, back: 2 * MIN, keep: 0 }, frame: { max: 16384, back: 2 * MIN, keep: 0 }, stamp: { max: 2048, back: 0, keep: 0 },
-  lobby: { max: 6144, back: 5 * MIN, keep: 4 * MIN, d: 1 }, profile: { max: 8192, back: 400 * DAY, keep: 400 * DAY, d: 1 }, alliance: { max: 12288, back: 400 * DAY, keep: 400 * DAY, d: 1 }, map: { max: 61440, back: 400 * DAY, keep: 400 * DAY, d: 1 },
+  lobby: { max: 6144, back: 21 * MIN, keep: 20 * MIN, d: 1 }, profile: { max: 8192, back: 400 * DAY, keep: 400 * DAY, d: 1 }, alliance: { max: 12288, back: 400 * DAY, keep: 400 * DAY, d: 1 }, map: { max: 61440, back: 400 * DAY, keep: 400 * DAY, d: 1 }, talk: { max: 10240, back: 14 * DAY, keep: 14 * DAY, d: 1 },
   result: { max: 16384, back: 72 * DAY, keep: 72 * DAY }, report: { max: 2048, back: 30 * DAY, keep: 30 * DAY }, letter: { max: 4096, back: 14 * DAY, keep: 14 * DAY }, motion: { max: 2048, back: 60 * DAY, keep: 60 * DAY },
 };
 // --- time -----------------------------------------------------------------------------------------------------------

@@ -19,15 +19,15 @@ import { h, btn, fill, put, tabs, when, saveFile, openFile, copyText, emblem } f
 import { page } from './shell.js';
 import { PaperMap, drawPaper } from './papermap.js';
 import { factsOf, cleanMap } from './modes-def.js';
+import { MOST, pipe } from '../net/pack.js';
 import { pcol } from './style.js';
 
 const AUTO_SAVES = 3, AUTO_REPLAYS = 25, DRAWER = 2, SLOW = 25, MAGIC = 'OFLB', LS = 'openfilade.lib.', MAX_FILE = 300e6, EXT = { save: 'ofsave', replay: 'ofreplay', map: 'ofmap' }, BATTLES = ['save', 'replay'];
 const te = new TextEncoder(), td = new TextDecoder();
-const pipe = async (u8, s) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(s)).arrayBuffer());
 // first byte: kind of data (s text, b bytes, j JSON), second: 1 = gzip. Bytes inside of plain data (the state of a battle in a save) stand in the JSON as { $b: text }
 const bytesOut = (k, v) => v instanceof Uint8Array ? { $b: b64(v) } : v, bytesIn = (k, v) => v && typeof v.$b === 'string' ? unb64(v.$b) : v;
 async function pack(d) { const k = typeof d === 'string' ? 's' : d instanceof Uint8Array || d instanceof ArrayBuffer ? 'b' : 'j', raw = k === 's' ? te.encode(d) : k === 'b' ? new Uint8Array(d) : te.encode(JSON.stringify(d ?? null, bytesOut)); const zip = globalThis.CompressionStream && raw.length > 200 ? await pipe(raw, new CompressionStream('gzip')).catch(() => null) : null, body = zip || raw, out = new Uint8Array(body.length + 2); out[0] = k.charCodeAt(0); out[1] = zip ? 1 : 0; out.set(body, 2); return out; }
-async function unpack(u) { const k = String.fromCharCode(u[0]); let b = u.subarray(2); if (u[1]) { if (!globalThis.DecompressionStream) throw new Error('no gzip'); b = await pipe(b, new DecompressionStream('gzip')); } return k === 's' ? td.decode(b) : k === 'b' ? b.slice() : JSON.parse(td.decode(b), bytesIn); }
+async function unpack(u) { const k = String.fromCharCode(u[0]); let b = u.subarray(2); if (u[1]) { if (!globalThis.DecompressionStream) throw new Error('no gzip'); b = await pipe(b, new DecompressionStream('gzip'), MOST); } return k === 's' ? td.decode(b) : k === 'b' ? b.slice() : JSON.parse(td.decode(b), bytesIn); }
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 // A file or a text code may come from anybody, and the pages show the names that stand in it: no text of it may be more than a text. A state of a battle (bytes) is looked at when it is opened (sim/save.js)
 const calm = v => { if (typeof v === 'string') return /[<>]/.test(v) ? v.replace(/</g, '\u2039').replace(/>/g, '\u203a') : v; if (!v || typeof v !== 'object' || ArrayBuffer.isView(v) || v instanceof ArrayBuffer) return v; for (const k of Object.keys(v)) { if (/[<>]|^(__proto__|constructor|prototype)$/.test(k)) { delete v[k]; continue; } const a = v[k], b = calm(a); if (a !== b) v[k] = b; } return v; };

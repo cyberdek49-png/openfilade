@@ -15,14 +15,14 @@
 // new Runner(world, session) plays a battle without a page: update(seconds) steps the world, runner.ev = everything that happened since the last call.
 import { General, makeGenerals, thinkAll, kind, survey } from '../ai/index.js';
 import { remember } from '../sim/save.js';
-import { hash } from '../sim/hash.js';
+import { hash } from '../sim/hash.js'; import { fault } from '../sim/fault.js';
 import { BUILD } from '../sim/stamp.js';
 export const STEP = .05;
 
 // Who is led by the computer can change during a battle: a player leaves, a player comes back. The command `seat` (sim/rules.js) writes it into the world, and here the generals follow.
 export function staff(w, gens) {
   for (let i = gens.length - 1; i >= 0; i--) if (!w.players[gens[i].p].ai) gens.splice(i, 1);
-  for (const P of w.players) if (P.sub && P.ai && !P.out && !gens.some(g => g.p === P.i)) { const k = kind(P.ai); if (k && !w.game.drives?.(P.i)) gens.push(new General(w, P.i, { style: k.style, level: k.level, seed: (w.opt?.seed ?? 1) + w.tick, land: gens[0]?.G || survey(w) })); }
+  for (const P of w.players) if (P.sub && P.ai && !P.out && !gens.some(g => g.p === P.i)) try { const k = kind(P.ai); if (k && !w.game.drives?.(P.i)) gens.push(new General(w, P.i, { style: k.style, level: k.level, seed: (w.opt?.seed ?? 1) + w.tick, land: gens[0]?.G || survey(w) })); } catch (e) { fault(w, e, null, 'new general ' + P.i); } /* before the step: the battle would stand still, sim/fault.js */
   return gens;
 }
 export const makeStaff = w => { const L = makeGenerals(w); remember(w, L); return L; };

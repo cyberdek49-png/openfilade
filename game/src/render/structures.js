@@ -30,8 +30,8 @@ export class StructureLayer {
   inView(x, z, r = 0) { const v = this.g.view, R = this.reach + r; return (x - v.x) ** 2 + (z - v.z) ** 2 < R * R; }
 
   // s = structure of the simulation. show: visible for this player (0 hides it), hl: lit up 0..1
-  draw(s, { show = true, hl = 0, tick = 0, alpha = 1 } = {}) {
-    if (!show || UNDER.has(s.kind) || !this.inView(s.x, s.y, s.hx + s.hy)) return; const A = ART[s.kind]; if (!A) return; const o = A[2] || {}; let V = this.vis.get(s.id); if (!V) { V = { m: null, f: 0, st: -2, open: 0, spin: hash(s.id, 1) * 6, aim: {} }; this.vis.set(s.id, V); } V.f = this.frame; V.s = s; V.k = alpha; V.tick = tick;
+  draw(s, how = {}) {
+    const { hl = 0, tick = 0, alpha = 1 } = how, show = !('show' in how) || how.show; /* undefined means no: it once showed every base of the enemy */ if (!show || UNDER.has(s.kind) || !this.inView(s.x, s.y, s.hx + s.hy)) return; const A = ART[s.kind]; if (!A) return; const o = A[2] || {}; let V = this.vis.get(s.id); if (!V) { V = { m: null, f: 0, st: -2, open: 0, spin: hash(s.id, 1) * 6, aim: {} }; this.vis.set(s.id, V); } V.f = this.frame; V.s = s; V.k = alpha; V.tick = tick;
     const n = o.v || 1, v = s.seed % n, base = this.args(A, s.side, v); let m = null; const begun = s.began || s.built > 0; if (!begun || s.razed) return; if (!V.mown) { V.mown = 1; if (!LOOSE.has(s.kind)) this.clearing?.(s); } // only a plan: ghosts.js draws it. A plan given up and a building taken down in good order leave clear ground, no ruin
     if (s.gone) { if (o.line || s.kind === 'mines') return this.gone(s, V, A, o, base); m = this.model('ruin', A[1], base); if (m.bad) return this.gone(s, V, A, o, base); }
     else if (s.built < 1 && !o.line && A[0] !== 'def') { const st = clamp(floor(s.built * STAGES), 0, STAGES - 1); m = this.model('site', A[1], { ...base, progress: (st + .6) / STAGES }, 5); if (m.bad) m = this.model(A[0], A[1], base); }

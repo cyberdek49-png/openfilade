@@ -4,6 +4,7 @@
 //   IN USE    sq.formed  the one they walk in right now, 0 when they stand
 //   THE WAY   sq.way = { p: [x, y, ...], d: [metres from the start], k: [number of the form at each point], r, l: [metres of room to the right and left], L: length, n: men at the start, hot, t }
 //   A MAN     s.fi  number of his place: 0 goes first, odd ones to the right, even ones to the left      s.wj  the point of the way he has reached      s.eye  how far he looks to the side while he walks (rad, added to his direction; the last man looks back now and then)
+import { NEAR } from './near.js';
 import { INF } from './nav.js';
 import { F_INF, F_DEEP, F_WATER, F_WIRE, F_WHL, F_DECK, F_BLD } from './grid.js';
 import { STATICS } from './statics.js';
@@ -121,7 +122,7 @@ function seats(w, W, L, g) {
   const n = W.d.length - 1, [c, s] = along(W, n), ex = W.p[n * 2], ey = W.p[n * 2 + 1], k = W.k[n]; for (const gun of [0, 1]) { const M = L.filter(m => m.goal && !m.goal.ref && !m.goal.kind && !m.goal.b0 && (m.w[0].W.setup || m.w[1] ? 1 : 0) === gun); if (M.length < 2) continue; const S = M.map(m => m.goal), U = S.map(q => (q.x - ex) * c + (q.y - ey) * s), V = S.map(q => -(q.x - ex) * s + (q.y - ey) * c), A = M.map(m => place(k, m.fi, g)); match(M.length, (i, j) => { const dx = A[i][0] + U[j], dy = A[i][1] - V[j]; return dx * dx * .4 + dy * dy; }).forEach((j, i) => { M[i].goal = S[j]; }); }
 }
 // Is somebody of theirs known close to the way ahead?
-function near(w, sq, W) { if (w.tick - sq.contact < 200) return true; const T = sq.team, t = w.tick - 200, x = sq.x, y = sq.y; for (const e of w.foes[T]?.sol || []) if (e.seen[T] > t && len(e.kx[T] - x, e.ky[T] - y) < FRONT) return true; for (const v of w.foes[T]?.veh || []) if (v.seen[T] > t && !v.empty && v.cls !== 'heli' && len(v.x - x, v.y - y) < FRONT) return true; return false; }
+function near(w, sq, W) { if (w.tick - sq.contact < 200) return true; const T = sq.team, t = w.tick - 200, x = sq.x, y = sq.y; const I = w[NEAR]; for (let q = I.known(T, x, y, FRONT) - 1; q >= 0; q--) if (w.sol[I.out[q]].seen[T] > t) return true; for (const v of w.foes[T]?.veh || []) if (v.seen[T] > t && !v.empty && v.cls !== 'heli' && len(v.x - x, v.y - y) < FRONT) return true; return false; }
 const walks = s => s.mode === 0 && s.fi >= 0 && s.legs[0]?.k === 'walk' && !s.hide && (!s.act || s.act.k === 'vault' || s.act.k === 'scale') && !s.task && !s.away;
 
 // Every 8 ticks: who is ahead of his place walks slower, who is behind faster. false = this squad does not march in a form

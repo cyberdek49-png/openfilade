@@ -13,14 +13,14 @@ export const BASE_CSS = () => `
 .pg{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:3.4rem 5.4vw 2.6rem}
 .pg.in>*{animation:pgin .2s ease-out both}.pg.out>*{animation:pgout .2s ease-out both}
 @keyframes pgin{from{opacity:0;transform:translateX(1.4rem)}}@keyframes pgout{from{opacity:0;transform:translateX(-1.4rem)}}
-.pg-path{display:flex;gap:.7rem;font-size:1.15rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}.pg-path i{font-style:normal;opacity:.8}.pg-path span:last-child{color:var(--lab)}
+.pg-path{display:flex;gap:.7rem;font-size:1.15rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}.pg-path i{font-style:normal;opacity:.8}.pg-path span:last-of-type{color:var(--lab)}.pg-live{position:relative;margin-left:1.4rem;padding-left:1.4rem;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums}.pg-live::before{content:"";position:absolute;left:0;top:.42em;width:.7rem;height:.7rem;border-radius:50%;background:var(--ok)}
 .pg-head h1{font:400 3.3rem/1 var(--block);letter-spacing:.035em;margin:1.1rem 0 .8rem;color:#ebe8e0}
 .pg-sub{font-size:1.5rem;color:var(--lab);max-width:78rem}
 .pg-body{min-height:0;padding:2rem 0 1.4rem;position:relative}
 .pg-foot{display:flex;align-items:center;gap:2.4rem;min-height:4.4rem;border-top:1px solid var(--line);padding-top:1.6rem}
 .pg-btn{display:flex;gap:1rem;align-items:center;flex:none}.pg-btn .of-btn{min-height:3.8rem;padding:0 1.9rem!important;font-size:1.35rem!important}
 .hlp{flex:1;min-width:0;font-size:1.35rem;color:var(--lab);line-height:1.35}
-.pg-keys{display:flex;gap:1.6rem;flex:none;font-size:1.15rem;color:var(--dim)}.kh{display:inline-flex;gap:.6rem;align-items:center}
+.pg-keys{display:flex;gap:1.6rem;flex:none;font-size:1.15rem;color:#a3a5aa}.kh{display:inline-flex;gap:.6rem;align-items:center}
 /* --- buttons on top of style.js */
 .ofs .of-btn{font-size:1.2rem!important}.ofs .of-key,.ofs .of-cap,.ofs .of-tiny{font-size:1.15rem}.ofs .of-row,.ofs .of-body{font-size:1.3rem}
 .ofs .of-btn{border-radius:var(--rad)}.ofs .of-btn.cur{color:#fff;background:rgba(255,255,255,.12)!important}.ofs .of-btn.go.cur{background:#f3cd8b!important;color:#000}

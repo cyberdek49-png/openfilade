@@ -1,0 +1,29 @@
+# Only in the branch "files": do its pictures and sounds arrive through jsDelivr exactly as they are? The answer is written into CHECK.md on top of them.
+name: files
+on:
+  push:
+    branches: [files]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: files
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch every file and compare
+        id: check
+        continue-on-error: true
+        run: node check.mjs "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+      - name: Write the answer down
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHECK.md
+          git commit -q -m "Checked: do the files arrive?"
+          git push -q origin HEAD:refs/heads/files
+      - name: Red when a file is missing
+        if: steps.check.outcome != 'success'
+        run: exit 1

@@ -43,10 +43,10 @@ export const BEDS = {
   healTick(sq, o) {
     const w = this.w, s = w.byId.get(o.s), L = sq.fit; if (!this.works_(s)) { sq.order = null; return; } const [x, y] = s.at('door'); let left = 0; for (const m of L) { if (m.tent) { left++; continue; } if (!hurt(m)) continue; left++; if (m.task || m.act || m.away || m.mode > 1 || w.nav.pending(m) || sq.mv || len(m.x - x, m.y - y) > 26) continue; m.legs.length = 0; m.keepGoal = m.goal; m.task = { k: 'heal', s: s.id, n: 0, t0: w.tick }; this.toBed(m, m.task); } if (left || L.some(m => m.legs.length)) return; sq.order = null; sq.dir = s.dir; if (sq.queue.length) w.squads_.start(sq, sq.queue.shift()); else w.ev.push({ t: 'say', k: 'healed', sq: sq.id });
   },
-  // Somebody was told to help this man: a squad sends its best one (or walks there), an ambulance drives there
-  aid(u, p) {
-    const w = this.w, t = w.tick; if (!u || !p || p.state !== 1 || p.team !== u.team) return; if (u.isVeh) { if (u.kind === 'ambulance' && u.amb && !u.dead) { p.want = u.id; p.wantT = t + 1600; p.noAmb = 0; u.amb.want = p.id; u.order = null; u.queue.length = 0; } return; } if (u.veh || p.mode === 2 || p.mode === 5) return; const men = u.fit.filter(s => !s.away), b = this.pick(p, u, men, 1), h = p.helper ? w.byId.get(p.helper) : null; if (h && !h.state && h.sq === u) return; p.want = u.id; p.wantT = t + 1200; p.noWay = 0; if (!b) return;
-    if (len(b.x - p.x, b.y - p.y) > 70) { w.squads_.give(u, { t: 'move', x: p.x, y: p.y }); return; } if (h && !h.state && h.task?.id === p.id && h.act?.k !== 'revive') this.quit(h, p); if (p.helper) return; this.sendTo(b, p); if (b.task) b.task.own = 1;
+  // Somebody was told to help this man: a squad sends its best one (or walks there), an ambulance drives there. near: only if he is not far off, nobody walks there
+  aid(u, p, near = 0) {
+    const w = this.w, t = w.tick; if (!u || !p || p.state !== 1 || p.team !== u.team) return; if (u.isVeh) { if (u.kind === 'ambulance' && u.amb && !u.dead) { p.want = u.id; p.wantT = t + 1600; p.noAmb = 0; u.amb.want = p.id; u.order = null; u.queue.length = 0; } return; } if (u.veh || p.mode === 2 || p.mode === 5) return; const men = u.fit.filter(s => !s.away), b = this.pick(p, u, men, 1), h = p.helper ? w.byId.get(p.helper) : null; if (h && !h.state && h.sq === u) return; const far = !!b && len(b.x - p.x, b.y - p.y) > 70; if (far && near) return; p.want = u.id; p.wantT = t + 1200; p.noWay = 0; if (!b) return;
+    if (far) { w.squads_.give(u, { t: 'move', x: p.x, y: p.y }); return; } if (h && !h.state && h.task?.id === p.id && h.act?.k !== 'revive') this.quit(h, p); if (p.helper) return; this.sendTo(b, p); if (b.task) b.task.own = 1;
   },
 
   // --- the way back --------------------------------------------------------------------------------------------------

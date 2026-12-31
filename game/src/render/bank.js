@@ -26,6 +26,8 @@ export class ModelBank {
   next(w) { if (w.job) return; const q = this.pick(); if (!q) return; w.job = q.n; w.postMessage({ n: q.n, job: q.job }); }
   // Without worker threads: one model after the other on the page, with pauses so that it can draw
   async run() { if (this.busy) return; this.busy = 1; const { buildArt } = await import('./artbuild.js'); for (let q; (q = this.pick());) { const p = this.wait.get(q.n); this.wait.delete(q.n); try { p.yes(await buildArt(q.job)); } catch (e) { p.no(e); } this.done++; await new Promise(r => setTimeout(r, 0)); } this.busy = 0; }
+  // A job that waits is wanted sooner: its place is in the picture now
+  raise(job, u) { const q = this.queue.find(q => q.job === job); if (q && q.u < u) q.u = u; }
   // Nobody needs this model any more: the next one who asks for it has it made anew
   drop(job) { this.cache.delete(JSON.stringify([job.kind, job.id, job.args, job.lods])); }
   get left() { return this.queue.length + this.wait.size; }

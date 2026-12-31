@@ -26,10 +26,10 @@ export const RESCUE = {
   // ORDER tend {then, who, T}: a squad that stands is sent away while one of its own lies within twelve metres and nobody can shoot at whoever kneels beside him. First he is dressed, then they go, and he goes with them. The next click, a double click and a retreat mean: now
   tend(sq, o) {
     const w = this.w, t = w.tick; if (sq.order || sq.low || o.run || !GOES.has(o.t)) return false; const men = sq.fit; if (men.filter(s => s.legs.length && !s.task).length * 2 > men.length) return false; const p = sq.men.find(p => p.state === 1 && p.mode < 2 && !p.hot && !(t < p.noWay) && men.some(s => len(s.x - p.x, s.y - p.y) < BESIDE)); if (!p) return false;
-    if (!p.helper) this.aid(sq, p); if (!p.helper) return false; if (!o.told) w.note(sq.pl, 'tend', sq); sq.order = { ...o, t: 'tend', then: { ...o, told: 1 }, who: p.id, T: t + 640 }; return true;
+    if (!p.helper) this.aid(sq, p, 1); /* never with a walk: that would be a new order, and the way back to here */ if (!p.helper) return false; if (!o.told) w.note(sq.pl, 'tend', sq); sq.order = { ...o, t: 'tend', then: { ...o, told: 1 }, who: p.id, T: t + 640 }; return true;
   },
   tendTick(sq, o, men) {
-    const w = this.w, t = w.tick, p = w.byId.get(o.who); if (p && t < o.T) { if (p.state === 1 && p.mode < 2 && !p.hot) { if (!p.helper) this.aid(sq, p); if (p.helper) return; } else if (!p.state && (p.act?.k === 'pulledup' || men.some(s => s.act?.k === 'helpup' && s.act.id === p.id))) return; }
+    const w = this.w, t = w.tick, p = w.byId.get(o.who); if (p && t < o.T) { if (p.state === 1 && p.mode < 2 && !p.hot) { if (!p.helper) this.aid(sq, p, 1); if (p.helper) return; } else if (!p.state && (p.act?.k === 'pulledup' || men.some(s => s.act?.k === 'helpup' && s.act.id === p.id))) return; }
     sq.order = null; if (!(t < o.T && this.tend(sq, o.then))) w.squads_.start(sq, o.then);
   },
   // Does this squad do something for p now?

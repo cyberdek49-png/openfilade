@@ -4,8 +4,10 @@
 //   await G.load(L)       L = the loading screen of ui/loading.js      G.start()      G.leave()
 //   game.send(cmd)        order of the player at this machine; it is carried out with the next step of the world, for everybody at once
 // Where orders come from is hidden behind a session, so that a battle against the computer, over the network or from a recording runs through the same code:
-//   session = { live (may this player give orders), send(cmd), take(world) -> [commands] of the next step or null while they are not here yet, update(dt), close(), net: { ping, wait, lost, pausedBy } | null, pause?(on), rate?: fixed speed, apply: set here, for orders while the battle stands still }   see net/session.js
+//   session = { live (may this player give orders), send(cmd), take(world) -> [commands] of the next step or null while they are not here yet, update(dt), close(), net: { ping, wait, lost, pausedBy } | null, pause?(on), rate?: fixed speed, apply: set here, for orders while the battle stands still, after?(world): called after every step }   see net/session.js
 import { makeWorld } from './sim/setup.js';
+import { newer } from './sim/mapgen.js';
+import { wake } from './sim/ready.js';
 import { makeGenerals } from './ai/index.js';
 import { Local, tidy } from './net/session.js';
 import { load as loadState, save as saveState, remember } from './sim/save.js';
@@ -43,11 +45,13 @@ export class Game {
 
   async load(L) {
     const st = (id, k, part) => { this.part = part; this.session.load?.(k); return L.stage(id, k); }, timer = setInterval(() => { if (!this.part) return; const k = this.k0 + (this.k1 - this.k0) * this.part(); L.progress?.(k); this.session.load?.(k); }, 120); try {
-      await st('ground', 0); await painted(); this.w = makeWorld(this.opt); const w = this.w; remember(w); if (this.how.state?.then) { this.k0 = .02; this.k1 = .14; await st('state', .02, () => this.session.got || 0); this.how.state = await this.how.state; if (this.from) this.from = this.how.state; } /* a battle that others are fighting already is still on its way */ if (this.how.state) { this.session.gens = makeGenerals(w); loadState(await swell(this.how.state), w, { gens: this.session.gens }); } this.team = this.me >= 0 ? w.players[this.me].team : this.how.team ?? -1; await st('houses', .14);
-      const V = this.view = new View(this), S = this.startAt(); this.cam = new Camera(this.gfx, w.map, this.settings.cam); this.resize(); const plan = { models: ['houses', .16, .3], ground: ['ways', .3, .4], picture: ['picture', .4, .55], ways: ['sides', .55, .66], sides: ['models', .66, .9], light: ['light', .9, .95] };
+      await st('ground', 0); await painted(); const F = await this.field(L), w = this.w = makeWorld(this.opt, { ready: F && wake(F) }); remember(w); if (this.how.state?.then) { this.k0 = .30; this.k1 = .34; await st('state', .30, () => this.session.got || 0); this.how.state = await this.how.state; if (this.from) this.from = this.how.state; } /* a battle that others are fighting already is still on its way */ if (this.how.state) { this.session.gens = makeGenerals(w); loadState(await swell(this.how.state), w, { gens: this.session.gens }); } this.team = this.me >= 0 ? w.players[this.me].team : this.how.team ?? -1; await st('houses', .34);
+      const V = this.view = new View(this), S = this.startAt(); this.cam = new Camera(this.gfx, w.map, this.settings.cam); this.resize(); const plan = { models: ['houses', .34, .42], ground: ['picture', .42, .48], picture: ['picture', .48, .58], ways: ['sides', .58, .68], sides: ['models', .68, .9], light: ['light', .9, .95] };
       this.audioP = this.audio?.load?.(w).catch(e => console.warn('sound', e)); await V.load((id, _, part) => { const p = plan[id] || [id, .5, .9]; this.k0 = p[1]; this.k1 = p[2]; return st(p[0], p[1], part); }, { at: S }); await st('sound', .95); this.controls(S); await Promise.race([this.audioP, new Promise(ok => setTimeout(ok, 6000))]); this.audio?.attach?.(this); this.step(true); this.part = null; this.shaders = await warm(this, k => L.progress?.(.95 + .05 * k)).catch(e => console.warn('shaders', e.message)); this.frame(.016); L.progress?.(1);
     } finally { clearInterval(timer); } return this;
   }
+  // Ground, tiles and ways made in the map worker while the page stays awake; null = none to be had, the world makes them itself. this.works: what the picture of the ground is made of (render/landworks.js)
+  async field(L) { const o = { ...this.opt.map, sides: Math.max(2, this.opt.teams.length) }, d = this.opt.mapData || !newer(o) ? null : await this.shell?.maker?.battle?.(o, (n, k) => { this.session.load?.(k * .3); L.stage(n, k * .3); }); this.works = d?.works || null; await L.stage('sides', .3); return d?.field || null; }
   startAt() { const w = this.w, b = w.str.find(s => s.pl === this.me && s.def.base) || w.str.find(s => s.team === this.team && s.def.base) || w.sol.find(s => s.pl === this.me) || w.map.starts?.[Math.max(0, this.team)]; return b ? { x: b.x, y: b.y } : { x: w.map.size / 2, y: w.map.size / 2 }; }
   controls(S) {
     this.sel = new Selection(this); this.input = new Input(this, this.canvas); this.ghosts = new Ghosts(this.gfx, this); this.overlay = new Overlay(this, this.page.marks); this.page.ui.replaceChildren(); this.page.ui.hidden = false; this.ui = new Hud(this, this.page.ui); this.tongue = lang(); const s = this.how.view; this.cam.set(s || { x: S.x, y: S.y, span: this.me < 0 ? 120 : 62, yaw: this.towards(S) }); this.lookBack(s); this.resize();
@@ -61,7 +65,7 @@ export class Game {
   // --- clock -------------------------------------------------------------------------------------------------------------------------------------------
   start() { this.running = true; this.acc = 0; }
   step(first = false) {
-    const w = this.w, L = first ? [] : this.session.take(w); if (!L) return false; if (this.rec && L.length) for (const c of L) this.rec.push([w.tick + 1, c]); const ev = first ? w.ev : w.step(L), n = this.told || 0, t0 = performance.now(); this.told = 0; this.tell(n ? ev.slice(n) : ev); /* the step begins with what was already told in the pause */ void t0; if (w.over && !this.ended) this.finish(); return true;
+    const w = this.w, L = first ? [] : this.session.take(w); if (!L) return false; if (this.rec && L.length) for (const c of L) this.rec.push([w.tick + 1, c]); const ev = first ? w.ev : w.step(L), n = this.told || 0, t0 = performance.now(); this.told = 0; if (!first) this.session.after?.(w); /* who signs what happens in it: ui/online/battle.js */ this.tell(n ? ev.slice(n) : ev); /* the step begins with what was already told in the pause */ void t0; if (w.over && !this.ended) this.finish(); return true;
   }
   // ms = how long the steps of one picture may take
   advance(dt, ms = 60) {
@@ -78,13 +82,13 @@ export class Game {
   ask(n, d) {
     if (n === 'pause') { if (this.net) this.session.pause?.(!this.net.pausedBy); else this.pause(!this.paused); }
     else if (n === 'speed') { if (this.net) return; const i = SPEEDS.findIndex(v => v >= this.speed - .01), k = d?.v === undefined ? 0 : d.v; let j = i + k; if (j >= SPEEDS.length) j = d.step && k > 0 ? 1 : SPEEDS.length - 1; this.speed = SPEEDS[Math.max(0, j)]; this.emit('speed', this.speed); this.audio?.ui?.('ui_click'); }
-    else if (n === 'menu') this.menu(); else if (n === 'tips') { this.hold(() => this.shell.open('manual', { over: true, page: 'tips' })); } else if (n === 'save') { if (this.canSave) this.keep(t('sav.quick')).then(() => this.ui.toast(t('pau.saved'), 'ok'), () => this.ui.toast(t('pau.save.bad'), 'no')); } else if (n === 'watch') this.watch(d.id); else if (n === 'seek' && this.replay && this.ended !== 1) { if (this.paused) this.pause(false); if (!this.session.jump(d)) this.page.rewind?.(this, d); } // to another place of the recording
+    else if (n === 'menu') this.menu(); else if (n === 'tips') { this.hold(() => this.shell.open('manual', { over: true, page: d?.page || 'tips' })); } else if (n === 'home') this.page.quit?.(this, { to: d?.to }); else if (n === 'save') { if (this.canSave) this.keep(t('sav.quick')).then(() => this.ui.toast(t('pau.saved'), 'ok'), () => this.ui.toast(t('pau.save.bad'), 'no')); } else if (n === 'watch') this.watch(d.id); else if (n === 'seek' && this.replay && this.ended !== 1) { if (this.paused) this.pause(false); if (!this.session.jump(d)) this.page.rewind?.(this, d); } // to another place of the recording
   }
   pause(on) { this.paused = on; this.emit('pause', on); this.audio?.ui?.(on ? 'ui_pause' : 'ui_resume'); }
   hold(open) { const was = this.paused; if (!this.net) this.pause(true); open(); const tick = setInterval(() => { if (!this.shell.isOpen) { clearInterval(tick); if (!this.net && !was && this.w) this.pause(false); } }, 150); }
   menu() {
     if (this.shell.isOpen || this.ended) return; const was = this.paused; if (!this.net) { this.paused = true; this.emit('pause', true); } const P = this.page;
-    this.shell.pause({ w: this.w, me: this.me, opt: this.opt, speed: this.speed, net: !!this.net, onInvite: this.net ? P.invites?.() : undefined, canSave: this.canSave, onResume: () => { if (!this.net) { this.paused = was; this.emit('pause', was); } }, onSave: this.canSave ? name => this.keep(name) : undefined, onRestart: this.net || this.how.replay ? undefined : () => P.restart(this), onSurrender: this.live && this.team >= 0 ? () => { this.paused = false; this.send({ c: 'surrender' }); } : undefined, onQuit: () => P.quit(this) });
+    this.shell.pause({ w: this.w, me: this.me, opt: this.opt, speed: this.speed, net: !!this.net, onInvite: this.net ? P.invites?.() : undefined, canSave: this.canSave, onResume: () => { if (!this.net) { this.paused = was; this.emit('pause', was); } }, onSave: this.canSave ? name => this.keep(name) : undefined, onRestart: this.net || this.how.replay ? undefined : () => P.restart(this), onSurrender: this.live && this.team >= 0 ? () => { this.paused = false; this.send({ c: 'surrender' }); } : undefined, onVote: this.net && this.live && this.team >= 0 ? v => this.send({ c: 'vote', v }) : undefined, onQuit: () => P.quit(this) });
   }
   watch(id) { const s = this.w.byId.get(id); if (!s) return; this.cam.follow(() => { const q = this.w.byId.get(id); return q && q.state !== 2 && !q.gone && !q.dead ? [q.x, q.y] : null; }); if (this.cam.span > 40) this.cam.fly(s.x, s.y, { span: 26 }); }
   setUnder(on) { if (this.under === !!on) return; this.under = !!on; this.view.setUnder(this.under); this.setMode?.(null); this.emit('under', this.under); }

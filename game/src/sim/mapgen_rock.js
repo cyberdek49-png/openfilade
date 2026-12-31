@@ -1,6 +1,6 @@
 // Mountains of layered rock with cliffs, terraces, gullies and gentle flanks; old halls inside them with corridors and gates; the grids that say where nobody can walk and what has a roof of rock.
 // Order: add() the mountains, raise() after the relief (halls are dug here), finally result() with the finished ground.
-import { clamp, lerp, len, smooth, sin, cos, atan2, S, K, OC, noise, fbm, sqrt, MARGIN, NAV, M2, MC } from './mapgen_kit.js';
+import { clamp, lerp, len, smooth, sin, cos, atan2, S, K, OC, SOLID, noise, fbm, sqrt, MARGIN, NAV, M2, MC } from './mapgen_kit.js';
 
 export const HALL_H = 8, WAY_H = 6, WAY_W = 9.6; // height of halls and corridors, width of corridors in m
 const STEEP = [1, .62, .5]; // slopes that stop men, tracks, wheels
@@ -48,6 +48,10 @@ export class Rocks {
   paint() {
     const { L, deep, C } = this, { ce, c1, ne } = L, T = L.surf, O = L.occ, sand = L.desert, sd = L.sd + 21, yard = this.yard; for (let j = 0; j < ce; j++) for (let i = 0; i < ce; i++) { const q = j * c1 + i, d = Math.max(deep[q], deep[q + 1], deep[q + c1], deep[q + c1 + 1]), hall = C[q] || C[q + 1] || C[q + c1] || C[q + c1 + 1]; if (d <= 0 && !hall) continue; const s = this.slopeAt(i, j), y_ = yard && (yard.has(q) || yard.has(q + c1 + 1)); for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const k = (j * 2 + b) * ne + i * 2 + a, x = (i * 2 + a + .5) * 1.2, y = (j * 2 + b + .5) * 1.2, n = noise(x / 9, y / 9, sd), m = noise(x / 30, y / 30, sd + 1);
       if (hall && s < .5) { T[k] = hall === 1 ? S.CONCRETE : S.DIRT; O[k] |= OC.ROCK; continue; } if (y_ && s < .4) { T[k] = n > .4 ? S.DIRT : sand ? S.SAND : S.GRAVEL; continue; } if (O[k] & OC.WATER) continue; O[k] |= OC.ROCK; T[k] = s > .62 + (n - .5) * .3 ? S.ROCK : d < 5 && n > .5 ? S.GRAVEL : s > .42 ? (sand ? (n > .55 ? S.ROCK : S.DRY) : n > .5 ? S.ROCK : S.DRY) : sand ? (m > .62 ? S.DRY : S.SAND) : m > .55 ? S.DRY : S.MEADOW; } }
+  }
+  // the floor of a quarry and the courts before the gates once more, after the fields: nobody sows there
+  floors() {
+    const { L } = this, { c1, ne } = L, sd = L.sd + 21; for (const p of this.yard || []) for (const q of [p, p - c1 - 1]) { const i = q % c1, j = (q / c1) | 0; if (q < 0 || i >= L.ce || j >= L.ce || this.slopeAt(i, j) >= .4) continue; for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const k = (j * 2 + b) * ne + i * 2 + a; if (!(L.occ[k] & SOLID)) L.surf[k] = noise((i * 2 + a + .5) * 1.2 / 9, (j * 2 + b + .5) * 1.2 / 9, sd) > .4 ? S.DIRT : L.desert ? S.SAND : S.GRAVEL; } }
   }
   // boulders at the foot, trees and bushes on ledges, props in the halls
   dress(trees, bush = 'bush') {

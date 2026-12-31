@@ -5,11 +5,12 @@
 //   V.ghost(kind, side) model of a building for the pointer;  V.cutFloor(building, storey | undefined);  V.setUnder(on) tunnels;  V.see(entity) may the player see it
 import { overlap } from '../sim/structure.js';
 import * as THREE from 'three';
-import { loadTextures } from './textures.js';
+import { loadTextures, leavesFor } from './textures.js';
 import { Terrain } from './terrain.js';
+import { landOf } from './landworks.js';
 import { TrenchMesh } from './trenchmesh.js';
 import { Marks } from './marks.js';
-import { Foliage } from './foliage.js';
+import { Foliage, leavesOf } from './foliage.js';
 import { LIGHTS, VOID } from './light.js';
 import { evening } from './evening.js';
 import { ModelBank, mat, pose } from './bank.js';
@@ -24,25 +25,23 @@ import { Mountain } from './mountain.js';
 import { BattleFx } from './battle.js';
 import { Fx } from './fx/fx.js';
 import { VEHICLES } from '../sim/data/units.js';
-import { K } from '../sim/statics.js';
-const { min, max, hypot, floor, ceil, cos, sin, abs } = Math, mix = (a, b, k) => a + (b - a) * k, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
-
-// what stands beyond the edge of the map (map.margin) belongs to the picture too; its numbers follow those of the map, so sim/grid.js never speaks of it
-const withRim = (map, loose = []) => { const a = map.statics; let b = map.margin?.statics; if (loose.length) { /* stones at the cliffs (cliffs.js) */ const n = b?.n || 0, L = loose.map(o => ({ ...o, k: K[o.id] })), c = { n: n + L.length }; for (const k of ['k', 'x', 'y', 'a', 's']) { c[k] = new a[k].constructor(c.n); if (n) c[k].set(b[k].subarray(0, n)); L.forEach((o, i) => { c[k][n + i] = o[k]; }); } b = c; } if (!b?.n) return map; const s = { n: a.n + b.n }; for (const k of ['k', 'x', 'y', 'a', 's']) { const A = a[k], O = s[k] = new A.constructor(s.n); O.set(A.subarray(0, a.n)); O.set(b[k].subarray(0, b.n), a.n); } return { ...map, statics: s }; };
+const { min, max, hypot, floor, ceil, cos, sin, abs, sqrt } = Math, mix = (a, b, k) => a + (b - a) * k, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 
 export class View {
   constructor(game) { this.game = game; this.w = game.w; this.g = game.gfx; this.map = game.w.map; this.theme = this.map.theme; this.under = false; this.hot = new Map(); game.view = this; for (const s of game.how?.view?.ruins || []) this.fallen.set(s.id, { s, seen: s.seen }); this.frames = 0; this.cost = {}; this.span = 60; }
   get x() { return this.g.view.x; } get y() { return this.g.view.y; } get z() { return this.g.view.z; }
   see = e => this.game.team < 0 || this.w.knows(this.game.team, e);
+  // A building: what nobody of ours has ever laid eyes on is not drawn, what was seen once stays in the picture (sim/build.js look)
+  shows = s => this.game.team < 0 || !this.w.rules.fog || s.team === this.game.team || s.seen[this.game.team] > 0;
 
   async load(stage = async () => {}, { at = null, near = 240 } = {}) {
     const { g, map, w, game } = this, th = this.theme, t0 = performance.now(), T = this.times = {}, lap = n => { T[n] = Math.round(performance.now() - t0); }; const start = at || map.starts?.[max(0, game.team)] || { x: map.size / 2, y: map.size / 2 };
-    this.bank = new ModelBank(); const tex = g.loaded ? null : (g.loading ||= loadTextures(g).then(() => { g.loaded = true; })); // the worker threads start while the pictures are decoded
+    this.bank = new ModelBank(); const tex = g.loaded ? null : (g.loading ||= loadTextures(g, undefined, { leaves: false }).then(() => { g.loaded = true; })), leaves = leavesOf(map), cut = leavesFor(g, leaves.need, th === 'winter'); // the worker threads start while the pictures are decoded
     this.houses = new HouseLayer(g, this.bank, { season: th }); this.houses.add(w.grid.buildings); let part = 0; const H = this.houses.ready(start, near, p => { part = p; });
     await stage('models', 0, () => part); await tex; lap('textures'); g.setLight(LIGHTS[(map.time === 'dusk' ? 'dusk_' : '') + th]); g.post.params.void = VOID[th]; g.post.params.fogDark = .42; if (map.time === 'dusk') { g.post.params.fogDark = .5; g.post.params.void = VOID[th].map((v, i) => v * [.60, .50, .50][i]); } this.eve = evening(w, th);
-    await stage('ground', .08); this.terrain = new Terrain(g, map); this.tracks(); this.marks = new Marks(g, map, this.terrain, {}); this.trench = new TrenchMesh(g, map, w.earth, this.terrain, this.marks); this.trench.sync?.(400); lap('ground');
+    await stage('ground', .08); this.terrain = new Terrain(g, map, game.works); this.tracks(); this.marks = new Marks(g, map, this.terrain, {}); this.trench = new TrenchMesh(g, map, w.earth, this.terrain, this.marks); this.trench.sync?.(400); lap('ground');
     await stage('picture', .25); this.fx = new Fx(g, { ground: (x, z) => { x = clamp(x, 0, map.size); z = clamp(z, 0, map.size); const A = this.people?.falls?.A, e = this.w.earth; /* into a trench everything falls down to its floor, unless it has a roof */ return e?.depth(x, z) > 0 ? A?.w ? A.ground(x, z) : map.hAt(x, z) - e.depth(x, z) : map.hAt(x, z); }, decals: this.marks }); const F = this.fx.load(game.base + 'assets/fx/'); this.people = new PeopleLayer(g, { map, theme: th, marks: this.marks, houses: this.houses, base: game.base }); const P = this.people.load(); F.then(() => lap('fx'), () => {}); P.then(() => lap('men'), () => {}); await Promise.all([F, P]); lap('effects'); this.soldiers = this.people.R;
-    await stage('ways', .45); const land = { ...withRim(map, this.terrain.scree), ...(map.margin && { margin: { ...map.margin, roadD: this.terrain.roadD } }) }; /* grass keeps off the rounded corners of the roads */ this.foliage = new Foliage(g, land, w.grid, { terrain: this.terrain }); this.terrain.cliff?.bald(this.foliage.cover); lap('plants'); this.props = new PropLayer(g, this.bank, land, w.grid, { theme: th }); const PR = this.props.load();
+    await stage('ways', .45); leaves.art = await cut; const land = landOf(map, this.terrain); this.foliage = new Foliage(g, land, w.grid, { terrain: this.terrain, works: game.works, leaves }); game.works = null; this.terrain.cliff?.bald(this.foliage.cover); lap('plants'); this.props = new PropLayer(g, this.bank, land, w.grid, { theme: th }); const PR = this.props.load();
     await stage('sides', .58, () => part); this.veh = new VehicleLayer(g, this.bank, { map, theme: th }); this.str = new StructureLayer(g, this.bank, { map, theme: th, terrain: this.terrain }); this.str.man = id => w.byId.get(id); this.str.clearing = s => { const R = hypot(s.hx, s.hy) + .5, c = cos(s.dir), n = sin(s.dir), ring = /nest|outpost/.test(s.kind); this.foliage.cover?.bare?.(s.x - R, s.y - R, s.x + R, s.y + R, (x, y) => { x -= s.x; y -= s.y; return ring ? hypot(x, y) < s.hx + .3 : abs(x * c + y * n) < s.hx && abs(y * c - x * n) < s.hy; }); }; /* nothing grows through the floor of a work */ this.people.heavy = (s, o) => this.str.heavy(w.byId.get(s.post?.st), s, o); this.flags = new FlagLayer(g, this.bank, { map }); this.weather = new Weather(g, th); this.weather.amount = game.settings?.get?.('weather') === false ? 0 : 1; if (w.storm?.may) this.sand = new Sand(g, map, w.storm, { fx: this.fx, foliage: this.foliage }); if (map.halls?.length) { this.rock = new Mountain(g, map, this.terrain, { fx: this.fx, foliage: this.foliage, props: this.props, bank: this.bank }); this.walls = this.rock.load(); this.deep = []; if (game.cam) game.cam.surface = (x, y) => this.rock.height(x, y); }
     const sides = [...new Set(w.players.map(p => p.faction))]; this.people.warm(sides); lap('people'); const first = sides.flatMap(s => [['fob', s], ['hq', s], ['outpost', s]]), later = sides.flatMap(s => [['barracks', s], ['factory', s], ['helipad', s], ['research', s], ['medic', s], ['tower', s], ['bunker', s], ['dump', s], ['mgnest', s]]);
     const S1 = this.str.preload(first), V1 = this.veh.preload([...new Set(w.veh.map(v => modelOf(v)))]); await Promise.all([H, PR, S1, V1, this.flags.p0, this.walls]); /* walls of the halls in a mountain */ lap('models');
@@ -55,31 +54,41 @@ export class View {
   setQuality(name) { this.g.setQuality(name); this.foliage?.setQuality(name); this.fx.quality = name; }
 
   // --- fog of war: distance to the border of the seen area, so that the circles stay round at every zoom ----------------------------------
-  makeFog() { const w = this.w, F = this.fn = w.F; this.fa = new Float32Array(F * F); this.fb = new Float32Array(F * F); this.ft = new THREE.DataTexture(new Uint8Array(F * F), F, F, THREE.RedFormat, THREE.UnsignedByteType); this.ft.minFilter = this.ft.magFilter = THREE.LinearFilter; this.ft.needsUpdate = true; this.fkey = -1; this.fog(1, true); }
+  makeFog() { const w = this.w, F = this.fn = w.F; this.fa = new Float32Array(F * F); this.fb = new Float32Array(F * F); this.fl = new Int32Array(F * F); this.fn1 = 0; this.ft = new THREE.DataTexture(new Uint8Array(F * F), F, F, THREE.RedFormat, THREE.UnsignedByteType); this.ft.minFilter = this.ft.magFilter = THREE.LinearFilter; this.ft.needsUpdate = true; this.fkey = -1; this.fog(1, true); }
   fog(dt, now = false) {
     const w = this.w, team = this.game.team, on = w.rules.fog && team >= 0 && !this.game.reveal; this.g.post.fogTex = on ? this.ft : null; if (!on) return; const F = this.fn, c = w.fogC, a = this.fa, b = this.fb;
-    if (this.fkey !== w.tick - w.tick % 5) { this.fkey = w.tick - w.tick % 5; b.fill(0); for (const [x, y, r] of w.circles[team]) { const i0 = max(0, floor((x - r) / c) - 1), i1 = min(F - 1, ceil((x + r) / c) + 1), j0 = max(0, floor((y - r) / c) - 1), j1 = min(F - 1, ceil((y + r) / c) + 1); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = .5 + (r - hypot((i + .5) * c - x, (j + .5) * c - y)) / (c * 2.4), q = j * F + i; if (d > b[q]) b[q] = d > 1 ? 1 : d; } } this.fmove = true; }
-    if (!this.fmove) return; const k = now ? 1 : min(1, dt * 5), o = this.ft.image.data; let m = 0; for (let i = 0; i < a.length; i++) { const d = b[i] - a[i]; if (d) { if (abs(d) < .006) a[i] = b[i]; else { a[i] += d * k; m = 1; } o[i] = a[i] * 255; } } this.fmove = !!m; this.ft.needsUpdate = true;
+    if (this.fkey !== w.tick - w.tick % 5) { this.fkey = w.tick - w.tick % 5; this.glow(w.circles[team], c); }
+    const L = this.fl, n = this.fn1; if (!n) return; const k = now ? 1 : min(1, dt * 5), o = this.ft.image.data; let m = 0; for (let z = 0; z < n; z++) { const i = L[z], d = b[i] - a[i]; if (abs(d) < .006) a[i] = b[i]; else { a[i] += d * k; L[m++] = i; } o[i] = a[i] * 255; } this.fn1 = m; this.ft.needsUpdate = true;
+  }
+  // How brightly every cell is to be shown (fb), and the list of those that are not yet as bright as that (fl). The rows inside a circle are filled in one go, only the soft rim is worked out
+  glow(circles, c) {
+    const F = this.fn, a = this.fa, b = this.fb, L = this.fl, W = c * 2.4, H = W / 2; b.fill(0); for (const [x, y, r] of circles) {
+      const i0 = max(0, floor((x - r) / c) - 1), i1 = min(F - 1, ceil((x + r) / c) + 1), j0 = max(0, floor((y - r) / c) - 1), j1 = min(F - 1, ceil((y + r) / c) + 1), s = max(0, r - H), l = r + H; for (let j = j0; j <= j1; j++) {
+        const dy = (j + .5) * c - y, yy = dy * dy, q = j * F, out = l * l - yy, inn = s * s - yy; if (out <= 0) continue; let p0 = F, p1 = -1; if (inn > 0) { const h = sqrt(inn); p0 = max(i0, ceil((x - h) / c - .5)); p1 = min(i1, floor((x + h) / c - .5)); if (p1 >= p0) b.fill(1, q + p0, q + p1 + 1); else p0 = F; }
+        const h = sqrt(out), e = min(i1, ceil((x + h) / c - .5)); for (let i = max(i0, floor((x - h) / c - .5)); i <= e; i++) { if (i === p0) { i = p1; continue; } if (b[q + i] >= 1) continue; const dx = (i + .5) * c - x, d = .5 + (r - sqrt(dx * dx + yy)) / W; if (d > b[q + i]) b[q + i] = d > 1 ? 1 : d; }
+      }
+    }
+    let n = 0; for (let i = 0; i < b.length; i++) if (b[i] !== a[i]) L[n++] = i; this.fn1 = n;
   }
 
   // --- world step ----------------------------------------------------------------------------------------------------------------------------
   tick(ev) { if (this.w.tick % 10 === 3) this.tracks(); this.people.hear(ev, this.w); /* who is struck and by what: people.js */ this.fxl.events(ev, this.w); for (const e of ev) if (e.t === 'sdead') this.fell(this.w.byId.get(e.id)); else if (e.t === 'bridge' && e.k === 'down' && e.i < 0) (this.ruins ||= []).push({ ...e, t0: this.w.tick, team: this.w.players[e.pl]?.team, side: this.w.players[e.pl]?.faction, bed: this.map.hAt(e.x, e.y) }); if (this.w.earth.craters) this.marks.craters?.(this.w.earth.craters); }
   // Field tracks to new bases (sim/economy.js ways): the own ones at once, those of the enemy as soon as somebody has seen the base or a piece of the track
-  tracks() { const { w, game } = this, t = game.team, D = this.worn ||= new Set(); (w.eco?.ways || []).forEach((W, i) => { if (D.has(i)) return; const b = w.byId.get(W.b); if (t >= 0 && w.rules.fog && b?.team !== t && !b?.known?.[t] && !W.p.some(q => w.visible(t, q[0], q[1]))) return; D.add(i); this.terrain.track(W.p, W.w); this.foliage?.cover?.way(W.p, W.w); }); }
+  tracks() { const { w, game } = this, t = game.team, D = this.worn ||= new Set(); (w.eco?.ways || []).forEach((W, i) => { if (D.has(i)) return; const b = w.byId.get(W.b); if (!(b && this.shows(b)) && !W.p.some(q => w.visible(t, q[0], q[1]))) return; D.add(i); this.terrain.track(W.p, W.w); this.foliage?.cover?.way(W.p, W.w); }); }
   // --- picture ---------------------------------------------------------------------------------------------------------------------------------
   frame(dt) {
     const { g, w, game } = this, k = game.alpha ?? 1, tick = w.tick, see = this.see, v = g.view, hl = this.hot, slow = game.paused ? 0 : dt * (game.speed || 1), span = v.span; this.span = span; this.frames++; const T = this.cost, t0 = performance.now(); let t1 = t0; const lap = n => { const t = performance.now(); T[n] = mix(T[n] || 0, t - t1, .05); t1 = t; };
     if (this.eve) { if (this.low?.on) this.eve(); else this.eve(g, tick / 20); } this.fog(dt); g.post.params.tilt = this.tilt * clamp((23 - span) / 12, 0, 1); lap('fog'); this.houses.hover(game.hover?.kind === 'house' ? w.grid.buildings[game.hover.b] : null); this.houses.update(); lap('houses'); this.trench.sync?.(3); this.trench.update?.(dt); this.terrain.flush?.(); lap('ground');
-    this.veh.begin(slow); this.str.begin(slow); this.flags.begin(); const under = !!this.low?.on; /* render/under.js: the tunnels are what the picture shows */
+    this.veh.begin(slow); this.str.begin(slow); this.flags.begin(); const hid = !!game.ghosts?.covers; if (hid) this.veh.reach = this.str.reach = 0; /* the paper map lies over everything (ghosts.js): time goes on for all of them, but nobody is drawn */ const under = !!this.low?.on; /* render/under.js: the tunnels are what the picture shows */
     this.spans(tick, k); for (const e of w.veh) if (!e.gone) this.veh.vehicle(e, tick, k, { hl: hl.get(e.id) || 0, show: see(e) || e.dead }); if (w.air) { for (const p of w.air.planes || []) if (!p.gone) this.plane(p, tick, k); for (const c of w.air.crates || []) this.crate(c, k); } for (const c of w.supply?.boxes || []) if (game.team < 0 || c.team === game.team || w.visible(game.team, c.x, c.y)) this.crate(c, k); /* ammunition crates on the ground, sim/supply.js */ if (w.drones) for (const d of w.drones.list || []) if (game.pilot !== d.id) this.veh.drone(d, tick, k, { show: see(d), hl: hl.get(d.id) || 0 }); lap('vehicles');
-    for (const s of w.str) { const own = see(s) || s.was; if (own && !s.gone) s.was = undefined; if (s.gone) this.fell(s); this.str.draw(s, { show: own || s.known?.[game.team], hl: hl.get(s.id) || 0, tick, alpha: k }); this.flagOf(s, own); } this.remains(tick, k); lap('bases');
-    this.people.draw(w, { tick, alpha: k, dt: slow, show: (s, dead) => (s.mode === 4) === under && (dead || see(s) || s.state === 2), hl: s => hl.get(s.id) || (s.sq && hl.get(s.sq.id)) || 0, team: game.team, under }); this.chutes(tick, k); lap('people'); this.fxl.frame(slow, w, tick, k, see); this.flags.capture(w.game.flags || [], w); this.veh.end(); this.str.end(); this.flags.end(); lap('effects');
+    for (const s of w.str) { const show = this.shows(s); if (s.gone) this.fell(s); if (hid) continue; this.str.draw(s, { show, hl: hl.get(s.id) || 0, tick, alpha: k }); this.flagOf(s, show); } this.remains(tick, k); lap('bases');
+    this.people.draw(w, { tick, alpha: k, dt: slow, show: (s, dead) => (s.mode === 4) === under && (dead || see(s) || s.state === 2), hl: s => hl.get(s.id) || (s.sq && hl.get(s.sq.id)) || 0, team: game.team, under, hid }); this.chutes(tick, k); lap('people'); this.fxl.frame(slow, w, tick, k, see); this.flags.capture(w.game.flags || [], w); this.veh.end(); this.str.end(); this.flags.end(); lap('effects');
     if (this.rock) { /* who of those the player sees is inside a mountain? */ if (this.frames % 4 === 1) { const L = this.deep, m = this.map, add = e => { if (m.roofAt(e.x, e.y) > 0 && see(e)) L.push(e); }; L.length = 0; for (const s of w.sol) if (s.state < 2) add(s); for (const e of w.veh) if (!e.gone && !e.dead) add(e); for (const d of w.drones?.list || []) if (game.pilot !== d.id) add(d); } this.rock.update(dt, this.deep); } this.sand?.update(slow, k);
     this.props.update(); lap('props'); if (this.frames % 6 === 0) this.clear(); this.foliage.tread?.(w, this.people, k, see); this.foliage.update(slow); this.marks.update(); lap('plants'); this.fx.update(slow); this.weather.update(slow); lap('smoke'); T.all = mix(T.all || 0, performance.now() - t0, .05);
   }
   // The battle forgets a destroyed base or wall after ten seconds, its rubble stays as cover: the picture keeps what is left of it until something new stands there. Saves carry it along (game.js eyes)
   fallen = new Map();
-  fell(s) { if (s?.isStr && s.gone && s.began && !s.razed && !s.def.under && !this.fallen.has(s.id)) this.fallen.set(s.id, { s, seen: 0 }); }
+  fell(s) { if (s?.isStr && s.gone && s.began && !s.razed && !s.def.under && !this.fallen.has(s.id)) this.fallen.set(s.id, { s, seen: this.shows(s) ? 1 : 0 }); }
   remains(tick, k) {
     const F = this.fallen, { w, game } = this, look = this.frames % 30 === 0; if (F.size > 260) F.delete(F.keys().next().value);
     for (const [id, o] of F) { const s = o.s; if (s.goneT > tick || look && w.str.some(q => !q.gone && q.began && q.id > id && overlap(q.x, q.y, q.dir, q.hx, q.hy, s.x, s.y, s.dir, s.hx, s.hy) > .3)) { F.delete(id); continue; } if (!o.seen && (game.team < 0 || s.team === game.team || w.visible(game.team, s.x, s.y))) o.seen = 1; if (o.seen && !w.byId.has(id)) this.str.draw(s, { tick, alpha: k }); }

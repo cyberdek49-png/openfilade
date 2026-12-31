@@ -12,7 +12,7 @@
 // COMMANDS   rearm {ids, v}   thrift {ids, v} (the two switches)      ORDER  rearm {s: structure or truck; without it the nearest source} everybody goes there, fills up and waits
 // EVENTS     box {id, x, y, z, by}   boxgone {id, x, y}   rearm {id, x, y, z}   loot {id, of, x, y, z}   crates {id: structure, x, y, z}      NOTES  outpostdry, basedry (economy.js), nosource
 // VEHICLES   standing beside a base or an ammunition truck they fill up as well (vehicles.service)
-import { ROLES } from './data/units.js';
+import { TURN } from './fault.js'; import { ROLES } from './data/units.js';
 import { INF } from './nav.js';
 import { atan2, sin, cos, len, turn, PI } from './gmath.js';
 export const PER_CRATE = 5, REARM = 2.5;
@@ -159,7 +159,7 @@ export class Supply {
   step() {
     const w = this.w, t = w.tick; if (t % 20 !== 5) return; this.list(); for (let i = this.boxes.length - 1; i >= 0; i--) if (t - this.boxes[i].t > OLD) this.drop(this.boxes[i]);
     // vehicles beside a base or a truck
-    for (const v of w.veh) { if (v.dead || v.empty || v.away || v.cls === 'heli' || Math.abs(v.spd) > .5 || !v.guns.length && !v.def.smoke) continue; let b = null; for (const id of this.stores[v.team]) { const e = w.byId.get(id); if (!e || e === v || !(e.isVeh ? len(e.x - v.x, e.y - v.y) < TRUCK && Math.abs(e.spd) < .5 : e.def.base && e.dist(v.x, v.y) < 12) || this.avail(e) < .05) continue; b = e; if (e.isVeh) break; } if (!b) continue; const o = w.vehicles.service?.(v, 0, .04); if (o?.ammo > 0) this.take(b, o.ammo * .5); }
+    for (const v of w.veh) { if (v.dead || v.empty || v.away || v.cls === 'heli' || Math.abs(v.spd) > .5 || !v.guns.length && !v.def.smoke) continue; w[TURN] = v; let b = null; for (const id of this.stores[v.team]) { const e = w.byId.get(id); if (!e || e === v || !(e.isVeh ? len(e.x - v.x, e.y - v.y) < TRUCK && Math.abs(e.spd) < .5 : e.def.base && e.dist(v.x, v.y) < 12) || this.avail(e) < .05) continue; b = e; if (e.isVeh) break; } if (!b) continue; const o = w.vehicles.service?.(v, 0, .04); if (o?.ammo > 0) this.take(b, o.ammo * .5); }
     if (t % 1200 === 605) for (const s of w.str) { if (s.gone || s.built < 1 || !s.linked || s.def.base || !(s.crates < s.def.crates)) continue; let b = null, bd = 260; for (const e of w.str) if (e.team === s.team && !e.gone && e.def.base && e.built >= 1 && e.crates > 3) { const d = len(e.x - s.x, e.y - s.y); if (d < bd) { bd = d; b = e; } } if (b) { b.crates--; s.crates++; w.ev.push({ t: 'crates', id: s.id, x: s.x, y: s.y, z: s.z }); } } // along the trench, hand to hand
   }
   hash(h) { h.i(this.boxes.length); for (const b of this.boxes) h.i(b.id).n(b.x).n(b.y).n(b.n); for (const q of this.w.squads) h.n(q.ammo || 0); }

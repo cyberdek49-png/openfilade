@@ -28,6 +28,8 @@ You need nobody's permission to change this game, and you do not have to be a pr
 3. If it can be seen, add a picture, before and after.
 4. Open a pull request and say what a player notices.
 
+If the repository is yours, or you run a version of your own: how to put somebody out of the online war, and what to do when the war map stands still, is in [OWNER.md](OWNER.md).
+
 What will not get in: anything taken from another game (pictures, sounds, texts, logos, code), and recordings or textures without a clear free licence. CC0, public domain, CC BY and CC BY-SA are fine; list author, source and licence in the `CREDITS.md` of that folder.
 
 What you contribute is under GPL-3.0-or-later like the rest.

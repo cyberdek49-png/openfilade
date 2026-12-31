@@ -33,7 +33,9 @@ export class Voices {
 
   // --- saying something ------------------------------------------------------------------------------------------------
   // Another recording each time: a shuffled bag per key, refilled when empty
-  draw(key) { const L = LINES[this.set]?.[key]; if (!L) return 0; let B = this.bags[key]; if (!B?.length) { const l = this.lastN?.[key], all = L.map((_, i) => i + 1), rec = all.filter(n => this.au.bank.said(`${this.set}/${key}_${n}`)); B = this.bags[key] = rec.length ? rec : all; for (let i = B.length - 1; i > 0; i--) { const j = Math.floor(this.au.rnd() * (i + 1)); [B[i], B[j]] = [B[j], B[i]]; } if (B.length > 1 && B[B.length - 1] === l) B.unshift(B.pop()); } const n = B.pop(); (this.lastN ||= {})[key] = n; return n; }
+  draw(key, unit) { const L = LINES[this.set]?.[key]; if (!L) return 0; let B = this.bags[key]; if (!B?.length) { const l = this.lastN?.[key], all = L.map((_, i) => i + 1), rec = all.filter(n => this.au.bank.said(`${this.set}/${key}_${n}`)); B = this.bags[key] = rec.length ? rec : all; for (let i = B.length - 1; i > 0; i--) { const j = Math.floor(this.au.rnd() * (i + 1)); [B[i], B[j]] = [B[j], B[i]]; } if (B.length > 1 && B[B.length - 1] === l) B.unshift(B.pop()); } let n = B.pop(); if (/all present/i.test(L[n - 1]) && this.thin(unit)) n = B.pop() || n % L.length + 1; (this.lastN ||= {})[key] = n; return n; }
+  // Has this squad lost men? Then nobody says that all are present
+  thin(id) { const q = id && this.au.w?.byId.get(id); return !!q?.isSquad && q.men.filter(m => !m.state).length < (q.def?.men || q.men.length); }
   // Puts a line on the net. o: x, y place it is about, wait seconds before it, unit, s = the man who says it
   say(key, o = {}) {
     if (!this.live || !this.set) return false; const R = RULE[key] || [3, 6, 3], now = this.t, l = this.last[key]; if (l !== undefined && now - l < R[1]) return false; if (this.q.some(i => i.key === key)) return false; const hq = !/^(inf|mg|at|sniper|mortar|engineer|medic|recon|drone|sf|tank|apc|arty|heli|truck|digger)_|^jet_inbound/.test(key); this.last[key] = now; this.q.push({ key, prio: R[0] + (o.prio || 0), t0: now + (o.wait || 0), keep: R[2], kind: hq ? 'hq' : 'report', ...o }); return true;
@@ -50,7 +52,7 @@ export class Voices {
 
   // Sends one recording over the radio. what: ans | net
   radio(what, it) {
-    const a = this.au, key = it.key, n = this.draw(key); if (!n) return false; const p = { key, prio: it.prio || 0, kind: it.kind, end: this.t + 2.2, dead: false }; this[what] = p; const t0 = this.t;
+    const a = this.au, key = it.key, n = this.draw(key, it.unit); if (!n) return false; const p = { key, prio: it.prio || 0, kind: it.kind, end: this.t + 2.2, dead: false }; this[what] = p; const t0 = this.t;
     a.bank.line(`${this.set}/${key}_${n}`).then(v => {
       if (p.dead) return; if (!v) { this.tell(key, n, it.kind, 1.6, it.x, it.y, it.unit); p.end = this.t + .2; return; } if (this.t - t0 > (what === 'ans' ? .7 : 3) || !a.mix || a.hidden) { p.end = this.t; return; } // the text is shown even when the recording is missing
       const c = a.ctx, hq = it.kind === 'hq', on = a.levels.voice > 0 /* voices switched off: no radio click and no dip in the battle either */, busy = clamp((a.loud + 26) / 11, 0, 1), lead = hq && on ? (a.ui('ui_radio_on') || 0) * .8 : 0, t = a.mix.now + .01 + lead, s = c.createBufferSource(), g = c.createGain(), pan = c.createStereoPanner(); s.buffer = v.b; g.gain.value = v.g * dB(hq ? VOICE.hq : it.kind === 'ack' ? VOICE.ack : VOICE.net) * (FIELD.has(key) ? 1.5 : 1) * dB(4.5 * busy); pan.pan.value = hq ? 0 : what === 'ans' ? .1 : -.16; s.connect(g); g.connect(pan); pan.connect(FIELD.has(key) ? a.mix.squawk : a.mix.bus.radio); s.start(t, v.lead || 0); p.src = s; p.g = g; p.end = this.t + lead + v.dur + .12; p.t = this.t; s.onended = () => { g.disconnect(); pan.disconnect(); };
