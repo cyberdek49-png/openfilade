@@ -4,9 +4,9 @@
 //   [call sign of the post, number of the frame, time, { lane: [confirmed up to, bits of those that are further, time of your last frame, held for ms, please answer (1) and how many of your frames get lost (2 for each 4 %),  first packet, its place in here, how many,  ...], ... }, packet, packet, ...]
 // A packet is a small message as it is, or a piece of a large one (packed, 13 bits in two letters). The same words for several guests stand in a frame only once: what a turn costs hardly depends on how many are playing.
 // A small packet is said again in each of the next frames until it is confirmed: when one of them is lost, the next one has it, and nobody waits for a question and an answer. Pieces are said again only when they are really missing.
-//   const air = new Air({ sign, way, post })     air.hear(from, by, text)     air.lane(name, peer) -> Lane     air.onlane = lane => ...  (only the post: somebody new calls)     air.stop()
+//   const air = new Air({ sign, way, post })     air.hear(from, by, text)     air.lane(name, peer) -> Lane     air.flush() say now what has arrived, this page will be busy for a while     air.onlane = lane => ...  (only the post: somebody new calls)     air.stop()
 //     way    { up, cap, free(now) -> ms until it may speak again, rich(now) -> is there room for large things, send(text, now) -> did it go out }
-//   lane     { send(text of a JSON object | bytes), close(), kill(), onmessage(object | bytes), onclose(code), rtt, seen, waiting, max }
+//   lane     { send(text of a JSON object | bytes, done) done() = all of it has arrived there, close(), kill(), onmessage(object | bytes), onclose(code), rtt, seen, waiting, max }
 import { SYS, pack, unpack } from './wire.js';
 export const FRAME = 4080, PIECE = 936, SMALL = 900, WINDOW = 96;
 const PLAIN = /^[ -~]*$/, utf8 = new TextEncoder(), words = new TextDecoder(), ABC = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).filter(c => !' "\\`'.includes(c)).join(''), BACK = new Uint8Array(128).fill(255), clamp = (v, a, b) => v < a ? a : v > b ? b : v; [...ABC].forEach((c, i) => { BACK[c.charCodeAt(0)] = i; });
@@ -24,9 +24,9 @@ export class Lane {
   get rtt() { return Math.round(this.srtt); }
   get rto() { return clamp((this.srtt || 200) + 4 * this.dev + 130, 240, 2500); }
   // --- out ---------------------------------------------------------------------------------------------------------
-  send(m) { if (!this.open || this.bye) return; const e = { L: null }; this.wait.push(e); if (typeof m !== 'string') e.L = pieces(m, 2); else { const b = weigh(m); if (b <= SMALL) e.L = [{ v: m, b, big: false }]; else this.air.packed(m).then(L => { e.L = L; this.settle(); }, () => this.fail(1007)); } this.settle(); }
+  send(m, done) { if (!this.open || this.bye) return; const e = { L: null, done }; this.wait.push(e); if (typeof m !== 'string') e.L = pieces(m, 2); else { const b = weigh(m); if (b <= SMALL) e.L = [{ v: m, b, big: false }]; else this.air.packed(m).then(L => { e.L = L; this.settle(); }, () => this.fail(1007)); } this.settle(); }
   write(m) { this.send(m); }
-  settle() { while (this.wait[0]?.L) for (const p of this.wait.shift().L) { this.Q.push({ v: p.v, b: p.b, big: p.big, n: 0, at: 0, ok: false, skip: 0 }); this.waiting += p.b; } this.air.soon(); }
+  settle() { while (this.wait[0]?.L) { const e = this.wait.shift(); for (const p of e.L) { this.Q.push({ v: p.v, b: p.b, big: p.big, n: 0, at: 0, ok: false, skip: 0, done: p === e.L.at(-1) ? e.done : null }); this.waiting += p.b; } } this.air.soon(); }
   // How long to wait for a confirmation: longer after every time in vain, pieces of a state more so than an order
   again(p) { return this.rto * Math.min(p.big ? 3 : 1.6, 1 + .15 * (p.n - 1)); }
   // May this packet go out (again)? now = in this frame, which goes out anyway
@@ -37,7 +37,7 @@ export class Lane {
   // --- in ----------------------------------------------------------------------------------------------------------
   hear(F, H, now) {
     const [ack, bits, et, held, ask] = H; if (!Number.isInteger(ack) || typeof bits !== 'string') return; this.seen = now; this.loss = ask >> 1; if (F[1] > this.hisN) { const k = this.hisN ? Math.min(20, F[1] - this.hisN - 1) : 0; for (let i = 0; i < k; i++) this.miss += (1 - this.miss) * .02; this.miss *= .98; this.hisN = F[1]; } else if (F[1] !== this.hisN) this.miss = Math.max(0, this.miss - .02); if (F[2] > this.hisT) { this.hisT = F[2]; this.hisAt = now; } if (et > this.echo && held >= 0) { this.echo = et; const r = this.air.age(now) - et - held; if (r >= 0 && r < 60e3) { this.dev = this.srtt ? this.dev * .8 + Math.abs(r - this.srtt) * .2 : r / 2; this.srtt = this.srtt ? this.srtt * .85 + r * .15 : r || 1; } }
-    let moved = false; while (this.una < ack && this.Q.length) { const p = this.Q.shift(); this.una++; this.waiting -= p.b; moved = true; } if (bits) { let top = 0; for (let i = 0; i < bits.length; i++) { const v = BACK[bits.charCodeAt(i) & 127]; for (let k = 0; k < 6; k++) if (v >> k & 1) { const p = this.Q[1 + i * 6 + k]; if (p && !p.ok) { p.ok = moved = true; top = 1 + i * 6 + k; } } } for (let i = 0; i < top; i++) if (!this.Q[i].ok) this.Q[i].skip++; }
+    let moved = false; while (this.una < ack && this.Q.length) { const p = this.Q.shift(); this.una++; this.waiting -= p.b; moved = true; p.done?.(); } if (bits) { let top = 0; for (let i = 0; i < bits.length; i++) { const v = BACK[bits.charCodeAt(i) & 127]; for (let k = 0; k < 6; k++) if (v >> k & 1) { const p = this.Q[1 + i * 6 + k]; if (p && !p.ok) { p.ok = moved = true; top = 1 + i * 6 + k; } } } for (let i = 0; i < top; i++) if (!this.Q[i].ok) this.Q[i].skip++; }
     for (let j = 5; j + 2 < H.length; j += 3) { const s = H[j], i = H[j + 1], n = H[j + 2]; if (!(s >= 0 && i >= 0 && n > 0 && n < 400)) break; for (let k = 0; k < n; k++) this.packet(s + k, F[4 + i + k], now); } if (ask & 1) this.owes(now, 0); if (moved) this.air.soon(); if (this.bye && !this.Q.length && !this.wait.length) this.fail(this.bye);
   }
   owes(now, ms) { const t = now + ms; if (!this.owe || t < this.owe) { this.owe = t; this.air.soon(ms); } }
@@ -71,6 +71,7 @@ export class Air {
 
   // --- out ---------------------------------------------------------------------------------------------------------
   soon(ms = 0) { if (this.dead) return; if (ms <= 0) { if (!this.quick) { this.quick = true; queueMicrotask(() => { this.quick = false; this.pump(); }); } return; } ms = Math.ceil(ms); const t = SYS.now() + ms; if (t >= this.at) return; SYS.stop(this.timer); this.at = t; this.timer = SYS.later(() => { this.at = Infinity; this.pump(); }, ms); }
+  flush() { const now = SYS.now(); for (const L of this.lanes.values()) if (L.owe > now) L.owe = now; this.pump(); }
   pump() {
     if (this.dead) return; const now = SYS.now(); let t = this.over.size ? 0 : Infinity; for (const L of this.lanes.values()) { t = Math.min(t, L.when(now)); if (!t) break; } if (t === Infinity) return; if (t > now) { this.soon(t - now); return; } if (!this.way.up) { this.soon(150); return; } const w = this.way.free(now); if (w > 0) { this.soon(w); return; }
     const F = this.frame(now, this.way.cap, this.way.rich(now)); if (!F) { this.soon(30); return; } if (!this.way.send(F.text, now, F.said.some(([, p]) => p.n > 5))) { this.soon(60); return; } this.stats.out++; this.stats.bytes += F.text.length; for (const [L, p] of F.said) { if (p.n++) this.stats.again++; p.at = now; p.skip = 0; void L; } for (const L of F.who) { L.owe = 0; L.ask = 0; } for (const n of F.over) this.over.delete(n); this.first++; this.soon(Math.max(1, this.way.free(now)));

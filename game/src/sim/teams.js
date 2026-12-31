@@ -5,6 +5,7 @@
 //   A MAN     s.team2  his half: 0 with the machine guns, 1 the others      s.cf  until this tick he gives covering fire: up sooner, longer bursts, shorter pauses, at places where he has seen somebody too (soldier.js)
 //   EVENT     team { sq, id: who calls it, k: 'go' | 'cover', x, y, n: men who run }
 import { INF } from './nav.js';
+import { NEAR, SLOT } from './near.js';
 import { clamp, sin, cos, atan2, len, wrap } from './gmath.js';
 export const FAR = 180, LEAST = 4; // metres from which on nobody bothers; men a squad needs for two halves
 const LATE = 150, HOT = 170; // ticks a run may take; ticks after the last contact
@@ -41,9 +42,10 @@ export function over(Q, sq, o, men) { const w = Q.w; sq.tm = null; sq.tmT = w.ti
 
 // How many men find something to hide behind around x, y, seen from direction a
 function hides(w, x, y, a, R = 8) { const g = w.grid, k = Math.round(a / (Math.PI / 4)) & 7, e = w.earth, C = []; for (let j = -R; j <= R; j += .6) for (let i = -R; i <= R; i += .6) { const q = g.idx(x + i, y + j); if (q < 0 || !(g.cov[q] >> k & 1 || e.sdf[q] < 121 && e.sdf[q] > 84 && e.dep[q] >= 42) || !w.squads_.free(x + i, y + j)) continue; if (!C.some(c => Math.abs(c[0] - i) < 1.7 && Math.abs(c[1] - j) < 1.7)) C.push([i, j]); if (C.length > 8) return 9; } return C.length; }
+function foeAt(w, sq, at) { const I = w[NEAR]; for (let q = I.around(sq.thx, sq.thy, 40) - 1; q >= 0; q--) { const e = w.sol[I.out[q]]; if (e[SLOT] & 1 && e.team !== sq.team && !e.state && at(e)) return true; } return false; }
 // Every 8 ticks. 'go' = they are at it, 'there' = both halves have reached the end of the way, 'quiet' = nobody shoots any more. last(men) = asked before each run: true = something else happens now (storming the place, squad.js advance())
 export function leap(Q, sq, o, men, last = null) {
-  const w = Q.w, t = w.tick, T = sq.tm, L = foot(men), age = t - sq.contact, O = w.foes[sq.team], at = e => len(e.x - sq.thx, e.y - sq.thy) < 40, known = O.sol.some(e => !e.state && at(e)) || O.veh.some(e => !e.dead && at(e)), real = age < HOT && (known || t - sq.under < 60), /* dead men and prisoners are nobody to fire at any more */ end = T.d[T.d.length - 1]; if (!sq.bound && (T.k === 'attack' ? age > 260 : !real || t - sq.under > 130 && age > 50) || !L.length) return 'quiet'; join(Q, sq, L, real);
+  const w = Q.w, t = w.tick, T = sq.tm, L = foot(men), age = t - sq.contact, O = w.foes[sq.team], at = e => len(e.x - sq.thx, e.y - sq.thy) < 40, known = foeAt(w, sq, at) || O.veh.some(e => !e.dead && at(e)), real = age < HOT && (known || t - sq.under < 60), /* dead men and prisoners are nobody to fire at any more */ end = T.d[T.d.length - 1]; if (!sq.bound && (T.k === 'attack' ? age > 260 : !real || t - sq.under > 130 && age > 50) || !L.length) return 'quiet'; join(Q, sq, L, real);
   const idle = s => !s.legs.length && !w.nav.pending(s), still = L.filter(idle), hits = s => s.gun.W.kind === 'gun' && len(sq.thx - s.x, sq.thy - s.y) < s.gun.W.range * 1.05, U = real ? L.filter(hits) : L, all = L.length < LEAST || U.length * 2 < L.length ? 1 : 0;
   if (real && known) { for (const s of still) if (!hits(s) && (s.cover || s.post)) { s.up = false; s.pk = Math.max(s.pk, .6); } w.drills?.pin(sq, still.filter(hits), sq.thx, sq.thy, 26); }
   const A = T.all ? L : L.filter(s => s.team2 === T.half); if (A.some(s => !idle(s)) && t < T.T || t < T.w) return 'go'; if (last?.(L)) return 'go'; if (T.in[0] && T.in[1]) return 'there';

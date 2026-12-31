@@ -2,6 +2,7 @@
 //   const R = await serve({ port, ...options })      a real one: R.url = ws://127.0.0.1:port, R.core, R.stop()
 //   const core = new Core({ now, later, fault, delay, keep, check })      the relay itself without any network: core.open(send, close) -> { hear(text), gone() }
 //   const { Socket, cores } = wires({ now, later, lo, hi, loss })         for a test in one process: a class like WebSocket that reaches cores by their address, with a way that takes lo to hi ms
+//     core.lag = [lo, hi]     this one has a way of its own
 //     fault   '' | 'silent' takes everything, says nothing | 'auth' 'pay' wants a name, money | 'deaf' says yes and passes nothing on | 'slow' more than `rate` messages in ten seconds are refused | 'closed' hangs up at once
 //     core.seen = every message it has got: { t, who, text }        core.log = the notes it has taken        core.count
 // The live notes (20000 to 29999) are kept for five minutes, as strfry does it, unless keep = 0.
@@ -32,7 +33,7 @@ export async function serve({ port = 0, ...o } = {}) {
 }
 export function wires({ now, later, lo = 40, hi = 120, loss = 0, chance = Math.random }) {
   const cores = new Map(); class Socket {
-    constructor(url) { this.url = url; this.readyState = 0; this.at = [0, 0]; const core = cores.get(url), way = (k, f) => { if (loss && chance() < loss) return; const t = Math.max(this.at[k], now() + lo + chance() * (hi - lo)); this.at[k] = t; later(f, t - now()); }; later(() => { if (this.readyState > 1) return; if (!core || core.fault === 'closed') { this.readyState = 3; this.onclose?.({}); return; } this.C = core.open(s => way(0, () => { if (this.readyState === 1) this.onmessage?.({ data: s }); }), () => later(() => this.end(), 5)); this.readyState = 1; this.onopen?.({}); }, lo * 2); this.send = s => { if (this.readyState === 1) way(1, () => this.C?.hear(s)); }; }
+    constructor(url) { this.url = url; this.readyState = 0; this.at = [0, 0]; const core = cores.get(url), [a, b] = core?.lag || [lo, hi], way = (k, f) => { if (loss && chance() < loss) return; const t = Math.max(this.at[k], now() + a + chance() * (b - a)); this.at[k] = t; later(f, t - now()); }; later(() => { if (this.readyState > 1) return; if (!core || core.fault === 'closed') { this.readyState = 3; this.onclose?.({}); return; } this.C = core.open(s => way(0, () => { if (this.readyState === 1) this.onmessage?.({ data: s }); }), () => later(() => this.end(), 5)); this.readyState = 1; this.onopen?.({}); }, a * 2); this.send = s => { if (this.readyState === 1) way(1, () => this.C?.hear(s)); }; }
     end() { if (this.readyState > 2) return; this.readyState = 3; this.onclose?.({}); }
     close() { if (this.readyState > 2) return; this.readyState = 3; this.C?.gone(); later(() => this.onclose?.({}), 1); }
   } return { Socket, cores };

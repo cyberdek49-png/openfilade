@@ -26,9 +26,9 @@ export class LobbyClient {
       case 'games': this.games = m.L; this.newest = m.newest || this.newest; this.tell('games'); break;
       case 'room': { // the host edits his own copy: while a change of his is still on the way, an older one must not come back over it
         const keep = R && R.code === m.r.code && m.r.host === this.id && m.r.ack < this.sent; this.room = { ...m.r, setup: keep ? R.setup : m.r.setup, guests: people(m.g), chat: m.chat || (R?.code === m.r.code ? R.chat : []) }; if (!R || R.code !== m.r.code) this.sent = m.r.ack || 0; this.tell('room'); if (m.chat) this.tell('chat'); break; }
-      case 'guests': if (R) { R.guests = people(m.g); if (m.host) R.host = m.host; if (m.phase) { R.phase = m.phase; R.count = m.count || 0; } this.tell('room'); } break;
+      case 'guests': if (R) { R.guests = people(m.g); if (m.host) R.host = m.host; if (m.phase) { if (m.phase !== R.phase) this.trace?.('the game: ' + m.phase); R.phase = m.phase; R.count = m.count || 0; } this.tell('room'); } break;
       case 'chat': if (R) { R.chat.push(m.m); if (R.chat.length > 200) R.chat.shift(); this.tell('chat'); } break;
-      case 'left': { const S = this.session; this.room = null; this.session = null; if (S) S.gone = m.why; /* sent away in the middle of a battle: it ends for him here */ this.lose?.(m.why); this.tell('left', { why: m.why, session: S }); break; }
+      case 'left': { this.trace?.('sent away: ' + m.why); const S = this.session; this.room = null; this.session = null; if (S) S.gone = m.why; /* sent away in the middle of a battle: it ends for him here */ this.lose?.(m.why); this.tell('left', { why: m.why, session: S }); break; }
       case 'quick': { const q = m.q; this.quick = q ? { players: [], looking: 0, map: '', ...q, since: now - (q.ago || 0), until: now + (q.left || 0) } : null; this.tell('quick'); break; }
       case 'again': this.tell('again', { why: m.why }); break;
       case 'lost': this.lost = m.L ? { code: m.L.code, mode: m.L.mode, map: m.L.map, until: now + m.L.left } : null; this.tell('lost'); break;

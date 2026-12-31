@@ -14,6 +14,9 @@ export const STATE = 1, HEAD = 6;
 
 // Time and packing go through this object, so that a test can put its own in: a whole network battle then runs in one process, as fast as the computer can, and always in the same way
 export const SYS = { now: () => Date.now(), later: (f, ms) => setTimeout(f, ms), stop: t => clearTimeout(t), pack: u8 => pipe(u8, new CompressionStream('deflate-raw')), unpack: (u8, max) => pipe(u8, new DecompressionStream('deflate-raw'), max) };
+// A deadline for somebody else. If this page stood still itself meanwhile (it was building a world, the computer slept), his answer may lie here unread: then it waits a moment, until the post has been read
+export function due(f, ms) { const T = { h: null, n: 0 }, go = ms => { const t = SYS.now() + ms; T.h = SYS.later(() => { const late = SYS.now() - t; if (late > 400 && T.n++ < 3) go(Math.min(2500, late)); else f(); }, ms); T.h?.unref?.(); }; go(ms); return T; }
+export const undue = T => { if (T) SYS.stop(T.h); };
 // max: what comes from other people may not blow up to any size
 async function pipe(u8, s, max = Infinity) { const r = new Blob([u8]).stream().pipeThrough(s).getReader(), L = []; let n = 0, at = 0; for (;;) { const { done, value } = await r.read(); if (done) break; if ((n += value.length) > max) { r.cancel().catch(() => {}); throw new Error('too large'); } L.push(value); } const all = new Uint8Array(n); for (const p of L) { all.set(p, at); at += p.length; } return all; }
 export const pack = u8 => SYS.pack(u8), unpack = (u8, max) => SYS.unpack(u8, max);

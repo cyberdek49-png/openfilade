@@ -5,7 +5,7 @@
 //   net.invite(more) -> { code, n }                  the host: a code for one more person, more = another one although the last is not used yet        net.answer(text) -> { ok } | { ok: false, why: 'code' | 'mine' | 'used' | 'way' }        what came back
 //   net.take(text) -> { ok, code } | { ok: false, why: 'code' | 'answer' | 'older' | 'newer' | 'other' | 'way' }      the guest: takes an invitation, code = the answer to send back. Then it goes on by itself: net.on('room')
 //   net.lines                                        how many people are connected               net.on('line') something about that has changed
-import { Net } from './client.js';
+import { LOADING, Net, SILENT } from './client.js';
 import { Hub, order } from './hub.js';
 import { inside } from './room.js';
 import { facts, lineOf, read, sdp, write } from './code.js';
@@ -25,7 +25,9 @@ class Pipe {
   }
   get waiting() { return this.ch.bufferedAmount || 0; }
   raw(m) { if (this.ch.readyState !== 'open') return; try { this.ch.send(m); } catch { this.kill(); } }
-  send(m) { if (typeof m !== 'string' || m.length < LONG) { this.raw(m); return; } const u = utf8.encode(m); for (let i = 0; i < u.length; i += PART) { const p = u.subarray(i, i + PART), b = new Uint8Array(p.length + 2); b[0] = 2; b[1] = i + PART >= u.length ? 1 : 0; b.set(p, 2); this.raw(b); } }
+  // done = the browser has it: it goes out even if this page stands still
+  send(m, done) { this.pass(m); done?.(); }
+  pass(m) { if (typeof m !== 'string' || m.length < LONG) { this.raw(m); return; } const u = utf8.encode(m); for (let i = 0; i < u.length; i += PART) { const p = u.subarray(i, i + PART), b = new Uint8Array(p.length + 2); b[0] = 2; b[1] = i + PART >= u.length ? 1 : 0; b.set(p, 2); this.raw(b); } }
   write(m) { this.send(m); }
   ping() { this.raw('~p' + Math.round(SYS.now())); }
   tell(m) { this.onmessage?.(this.client ? { data: m } : m); }
@@ -59,7 +61,9 @@ class Peer {
 
 export class DirectNet extends Net {
   constructor({ rtc, ...o } = {}) { super({ ...o, where: 'direct', socket: Pipe }); this.way = 'direct'; this.RTC = rtc || globalThis.RTCPeerConnection; this.state = this.RTC ? 'on' : 'none'; this.hub = null; this.peers = new Set(); this.next = null; this.target = null; this.no = pick(256); wakeful(); globalThis.addEventListener?.('pagehide', () => this.bye()); }
-  set(line) { this.line = line; }
+  set(line, why = '') { if (this.line !== line) this.trace(`line ${line} ${why}`); this.line = line; }
+  // A line from browser to browser says by itself when the other browser has gone. As long as it stands his page is only busy
+  get patience() { return this.loading ? LOADING : SILENT * 2; }
   connect() { return Promise.resolve(true); }
   warm() {}
   list() {}

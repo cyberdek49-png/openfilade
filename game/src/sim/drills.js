@@ -6,6 +6,7 @@
 import { WEAPONS } from './data/weapons.js';
 import { CELL, P_NONE } from './bconst.js';
 import { INF } from './nav.js';
+import { NEAR, SLOT } from './near.js';
 import { clamp, sin, cos, atan2, len, wrap, sqrt, PI, TAU } from './gmath.js';
 export const DRILLS = ['direct', 'auto', 'flank', 'pincer', 'line', 'smoke', 'trench', 'house', 'pillbox', 'creep', 'breach', 'spread'];
 const KIND = { assault: 1, clear: 1, breach: 1, secure: 1 }, STRONG = { bunker: 1, pillbox: 1, mgnest: 1, tower: 1, outpost: 1, aagun: 1, dline: 1 }, DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
@@ -45,7 +46,7 @@ export class Drills {
 
   // --- tools -------------------------------------------------------------------------------------------------------
   to(D, ph, st = D.st, n = D.n) { D.ph = ph; D.st = st; D.n = n; D.t0 = this.w.tick; D.go1 = 0; }
-  foes(sq, x, y, r, age = 400) { const w = this.w, T = sq.team, t = w.tick - age, L = []; for (const e of w.foes[T]?.sol || []) if (!e.state && e.mode < 2 && e.seen[T] > t && len(e.kx[T] - x, e.ky[T] - y) < r) L.push(e); return L; }
+  foes(sq, x, y, r, age = 400) { const w = this.w, T = sq.team, t = w.tick - age, L = [], I = w[NEAR]; if (I.on === w.tick && age <= 400 && w.foes[T]) { for (let q = 0, m = I.known(T, x, y, r); q < m; q++) { const e = w.sol[I.out[q]]; if (!e.state && e.mode < 2 && e.seen[T] > t) L.push(e); } return L; } for (const e of w.foes[T]?.sol || []) if (!e.state && e.mode < 2 && e.seen[T] > t && len(e.kx[T] - x, e.ky[T] - y) < r) L.push(e); return L; }
   dug(x, y, r) { const e = this.w.earth, N = e.N, f = v => clamp(Math.floor(v / .6), 0, N - 1); for (let j = f(y - r); j <= f(y + r); j++) for (let i = f(x - r); i <= f(x + r); i++) if (e.sdf[j * N + i] < 110 && e.dep[j * N + i] > 40) return true; return false; }
   halves(men, k = .45) { // machine guns stay behind and give the fire; first list = fire, second = movement
     const L = men.slice().sort((a, b) => (a.w[0].W.setup ? 0 : 1) - (b.w[0].W.setup ? 0 : 1) || a.team2 - b.team2 || a.id - b.id), n = clamp(Math.round(L.length * k), 1, L.length - 1); L.forEach((s, i) => { s.team2 = i < n ? 0 : 1; }); return [L.slice(0, n), L.slice(n)];
@@ -61,7 +62,7 @@ export class Drills {
   eye(x, y, tx, ty, h = 1) { const m = this.w.map, g = this.w.grid, z = m.hAt(x, y) + h, a = atan2(ty - y, tx - x), c = -sin(a) * 4, s = cos(a) * 4; for (const k of [0, 1, -1]) if (g.sight(x, y, z, tx + c * k, ty + s * k, m.hAt(tx + c * k, ty + s * k) + 1.1) > .3) return true; return false; }
   // A hand grenade by whoever stands right for it. z = floor of a room
   frag(L, x, y, { z, lo = 5, hi = 26, own = 6 } = {}) {
-    const w = this.w; if (z === undefined) for (const o of w.sol) if (o.team === L[0]?.team && o.state < 2 && o.mode === 0 && len(o.x - x, o.y - y) < own) return false; let b = null, bd = 1e9; for (const s of L) { const d = len(s.x - x, s.y - y); if (s.nades > 0 && !s.act && s.supp < .85 && d >= lo && d < hi && d < bd) { bd = d; b = s; } } if (!b || !w.inf.throw_(b, 'frag', x, y)) return false; if (z !== undefined) b.act.z = z; return true;
+    const w = this.w; if (z === undefined) { const I = w[NEAR]; for (let q = I.around(x, y, own) - 1; q >= 0; q--) { const o = w.sol[I.out[q]]; if (o.team === L[0]?.team && o.state < 2 && o.mode === 0 && len(o.x - x, o.y - y) < own) return false; } } let b = null, bd = 1e9; for (const s of L) { const d = len(s.x - x, s.y - y); if (s.nades > 0 && !s.act && s.supp < .85 && d >= lo && d < hi && d < bd) { bd = d; b = s; } } if (!b || !w.inf.throw_(b, 'frag', x, y)) return false; if (z !== undefined) b.act.z = z; return true;
   }
   // Is a hand grenade of theirs still on its way or about to go off? Inside a house they wait for it before they move on: it takes almost four seconds from the throw
   live(sq) { return sq.men.some(s => s.act?.k === 'throw' && s.act.w === 'frag') || this.w.combat.list.some(p => !p.gone && p.W.id === 'frag' && sq.men.some(s => s.id === p.sh?.id)); }
@@ -94,7 +95,7 @@ export class Drills {
   // Straight towards the place in bounds of 16 m, as far as R metres
   ahead(sq, x, y, L, R) { const [mx, my] = mid(L), d = len(mx - x, my - y), n = Math.ceil((d - R) / 16), P = []; for (let i = 1; i <= n; i++) { const r = d - (d - R) * i / n, q = this.spot(x + (mx - x) / d * r, y + (my - y) / d * r, 8); if (q) P.push(q); } return P.length ? P : [[mx, my]]; }
   // Fire on everything that is known there, seen or not
-  pin(sq, L, x, y, r = 18) { const f = this.foes(sq, x, y, r, 300), T = sq.team; for (const s of L) s.cf = this.w.tick + 12; /* covering fire, soldier.js */ const own = this.w.sol.filter(e => (e.team === T || e.captive) && e.state < 2 && e.mode === 0 && len(e.x - x, e.y - y) < r + 60), clear = (s, X, Y) => { const dx = X - s.x, dy = Y - s.y, d = len(dx, dy) || 1; for (const e of own) { if (e === s) continue; const u = ((e.x - s.x) * dx + (e.y - s.y) * dy) / d; if (u > 3 && u < d + 5 && Math.abs((e.x - s.x) * dy - (e.y - s.y) * dx) / d < 1.6) return false; } return true; }; /* nobody fires blindly through a man of his own or a prisoner */ this.hose(L.filter(s => !s.tgt), 24, s => { if (!clear(s, x, y)) return null; if (!f.length) return [x, y, this.w.map.hAt(x, y) + .7, 2.2]; const e = f[(s.id + (this.w.tick >> 6)) % f.length]; return clear(s, e.kx[T], e.ky[T]) ? [e.kx[T], e.ky[T], e.h + .75, .8] : null; }); }
+  pin(sq, L, x, y, r = 18) { const f = this.foes(sq, x, y, r, 300), T = sq.team; for (const s of L) s.cf = this.w.tick + 12; /* covering fire, soldier.js */ const I = this.w[NEAR], S = this.w.sol, clear = (s, X, Y) => { const dx = X - s.x, dy = Y - s.y, d = len(dx, dy) || 1; for (let q = I.line(s.x, s.y, dx / d, dy / d, d + 5, 1.6) - 1; q >= 0; q--) { const e = S[I.out[q]]; if (e === s || e.team !== T && !e.captive || e.state > 1 || e.mode !== 0 || !(len(e.x - x, e.y - y) < r + 60)) continue; const u = ((e.x - s.x) * dx + (e.y - s.y) * dy) / d; if (u > 3 && u < d + 5 && Math.abs((e.x - s.x) * dy - (e.y - s.y) * dx) / d < 1.6) return false; } return true; }; /* nobody fires blindly through a man of his own or a prisoner */ this.hose(L.filter(s => !s.tgt), 24, s => { if (!clear(s, x, y)) return null; if (!f.length) return [x, y, this.w.map.hAt(x, y) + .7, 2.2]; const e = f[(s.id + (this.w.tick >> 6)) % f.length]; return clear(s, e.kx[T], e.ky[T]) ? [e.kx[T], e.ky[T], e.h + .75, .8] : null; }); }
   // Smoke between the men who are about to run and the enemy
   veil(sq, L, x, y, side = 0) { const w = this.w, B = L.filter(s => s.smokes > 0 && !s.act && s.mode === 0).slice(0, 2); B.forEach((s, i) => { const a = atan2(y - s.y, x - s.x) + side * (.28 + i * .3), r = clamp(len(x - s.x, y - s.y) * .45, 8, 24); w.inf.throw_(s, 'smoke', s.x + cos(a) * r, s.y + sin(a) * r); }); return B.length; }
   mate(sq, D) { const q = D.mate ? this.w.byId.get(D.mate) : null; return q && q.dr && q.dr.k === D.k && q.order && q.men.some(m => !m.state) ? q : null; }

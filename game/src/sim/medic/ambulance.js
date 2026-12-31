@@ -95,7 +95,7 @@ export const AMBULANCE = {
   freeBeds(T, A) { let n = 0; for (const b of T.beds) if (!b) n++; for (const id of A.m) if (this.w.byId.get(id)?.task?.st === 'bring') n--; return n; },
   // Takes the next man out of the vehicle and carries him in
   take2(v, A, s) {
-    const w = this.w, t = w.tick, T = w.byId.get(A.T), p = this.loadOf(v)[0]; if (!p || !this.works_(T) || this.freeBeds(T, A) <= 0) return false; w.vehicles.offSeat(v, p); p.x = s.x; p.y = s.y; p.h = s.h; this.shoulder(s, p); s.task = { k: 'amb', v: v.id, id: p.id, st: 'bring', t: t + TAKE, t0: t, t1: t, n: 0 }; s.legs.length = 0; v.doorT = t + 20; return true;
+    const w = this.w, t = w.tick, T = w.byId.get(A.T), p = this.loadOf(v)[0]; if (!p || !this.works_(T) || this.freeBeds(T, A) <= 0) return false; w.vehicles.offSeat(v, p); p.x = s.x; p.y = s.y; p.h = s.h; w.moved(p); this.shoulder(s, p); s.task = { k: 'amb', v: v.id, id: p.id, st: 'bring', t: t + TAKE, t0: t, t1: t, n: 0 }; s.legs.length = 0; v.doorT = t + 20; return true;
   },
   bring(v, A, s, K, p) {
     const w = this.w, t = w.tick, T = w.byId.get(A.T); if (!p || p.by !== s.id || !this.works_(T)) { this.hands(s); this.inside(v, s, 0); return; } if (t < K.t) return; const [x, y] = T.at('door'); if (len(s.x - x, s.y - y) < 1.9) { s.legs.length = 0; w.nav.cancel(s); const ok = this.bed(p, T); this.hands(s); if (!ok) this.lay(p); this.inside(v, s, 0); return; }

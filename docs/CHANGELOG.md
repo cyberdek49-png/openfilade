@@ -2,6 +2,12 @@
 
 Newest version first. Battles saved with an older version open in every newer one.
 
+## 0.4.1 - 31 December 2026
+- **Nobody drops out at the start of a battle any more.** On a slow computer the page of the host began to build its world before the others had been told that it starts; then one of them stood before the card *You dropped out*. In our laboratory that hit 4 of 24 starts, now none of 240. The host waits until everybody has said that he knows, and nobody is taken for lost while worlds are being built.
+- Whoever loses the line in the first minute goes back in by himself. GO BACK IN works in every state, and a try in vain does not cost the seat.
+- When the page of the host has stood still for a moment, the others are no longer taken for silent. A battle no longer waits 25 seconds for somebody who has just come back.
+- **Battles take much less of the processor**, the usual ones a third to a quarter of what they did, one with 2,000 men and 60 vehicles 8 milliseconds a step instead of 158. Every battle comes out exactly as before, down to the last bullet.
+
 ## 0.4.0 - 31 December 2026
 - **Play with people you do not know yet, free, without an account and without a server of ours.** *Multiplayer* on the web page shows who is here and which games are open. One click takes you in, *Find a match* looks for somebody of your size. Players find each other on free public notice boards, the battles run straight from computer to computer.
 - **The hall:** talk with everybody who is here. 200 letters a line, one line every three seconds, one click mutes somebody, and the whole hall can be hidden.

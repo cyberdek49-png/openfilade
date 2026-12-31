@@ -1,6 +1,7 @@
 # Two real browsers that know nothing of each other meet on the real public relays: hall, talk, list of games, lobby, battle.
 # First with the newest source, then with the page that is online. Runs four times a day and whenever the network code changes.
 # The result, with the whole log, lies in the branch "status".
+# Then as many battles again and again, every one between two new pages: does everybody get into it?
 # The two people of the test are in a world of their own (?world=test), nobody who plays ever sees them.
 name: Multiplayer
 
@@ -24,7 +25,7 @@ defaults:
 jobs:
   play:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 70
     permissions:
       contents: read
     outputs:
@@ -54,7 +55,7 @@ jobs:
         run: |
           for go in 1 2; do
             echo "== the newest source, all boards, without the 3D picture, attempt $go" | tee -a "$RUNNER_TEMP/log.txt"
-            if timeout 400 node tools/test/freegame.mjs --relays assets/relays.json --people 2 --seconds 60 --note "$RUNNER_TEMP/note.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
+            if timeout 1000 node tools/test/freegame.mjs --relays assets/relays.json --people 2 --seconds 60 --starts 10 --note "$RUNNER_TEMP/note.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
           done; exit 1
       - name: The same on the page that is online
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
@@ -64,7 +65,7 @@ jobs:
           page="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/play/"
           for go in 1 2; do
             echo "== the page that is online, the boards it picks itself, with the 3D picture (computed without a graphics card, so it is slower than yours), attempt $go" | tee -a "$RUNNER_TEMP/log.txt"
-            if timeout 400 node tools/test/freegame.mjs --page "$page" --relays own --people 2 --seconds 30 --note "$RUNNER_TEMP/live.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
+            if timeout 1000 node tools/test/freegame.mjs --page "$page" --relays own --people 2 --seconds 30 --starts 3 --note "$RUNNER_TEMP/live.json" 2>&1 | tee -a "$RUNNER_TEMP/log.txt"; then exit 0; fi
           done; exit 1
       - id: pack
         if: always()
@@ -98,12 +99,12 @@ jobs:
           printf '%s' "$NOTE" | base64 -d > source.json || true
           printf '%s' "$LIVE" | base64 -d > page.json || true
           for f in source page; do jq -e . $f.json > /dev/null 2>&1 || echo '{"good": false, "why": "the test did not get as far as a result, see log.txt"}' > $f.json; done
-          [ "$(head -c 5 history.tsv 2>/dev/null)" = 'what	' ] || printf 'what\twhen\tgood\tconnected s\tseen s\ttalk s\tlisted s\tjoined s\tdirect line s\tticks a second\trelays in use\n' > history.tsv
-          for f in source page; do jq -r --arg f $f '[$f, .when // (now | todate), .good, .connected, .seen, .talk, .listed, .joined, .line, ((.ticks // []) | map(tostring) | join(" ")), ((.boards // []) | map(select(.state == "on")) | length)] | map(if . == null then "" else . end) | @tsv' $f.json >> history.tsv; done
-          { head -1 history.tsv; tail -n +2 history.tsv | tail -400; } > h && mv h history.tsv
+          touch history.tsv
+          for f in source page; do jq -r --arg f $f '[$f, .when // (now | todate), .good, .connected, .seen, .talk, .listed, .joined, .line, ((.ticks // []) | map(tostring) | join(" ")), ((.boards // []) | map(select(.state == "on")) | length), (.starts // [] | if length > 0 then "\(map(select(. > 0)) | length) of \(length)" else null end)] | map(if . == null then "" else . end) | @tsv' $f.json >> history.tsv; done
+          { printf 'what\twhen\tgood\tconnected s\tseen s\ttalk s\tlisted s\tjoined s\tdirect line s\tticks a second\trelays in use\tbattles that began for everybody\n'; grep -v '^what	' history.tsv | tail -400; } > h && mv h history.tsv
           {
             echo '# Does the multiplayer work on the real relays?'; echo
-            say() { if jq -e .good "$1.json" > /dev/null; then echo "**Yes.**"; else echo "**Not everything**, the log says what."; fi; }
+            say() { if jq -e .good "$1.json" > /dev/null; then echo -n "**Yes.**"; else echo -n "**Not everything**, the log says what."; fi; jq -r '.starts // [] | if length > 0 then " \(map(select(. > 0)) | length) of \(length) battles between two new pages began for everybody." else "" end' "$1.json"; }
             echo "- [The page that is online](https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/play/): $(say page)"
             echo "- The newest source: $(say source)"; echo
             echo "Checked $(date -u '+%d %B %Y, %H:%M') UTC, [the run]($RUN). Two browsers that know nothing of each other meet in the hall, talk, open a game and fight. Earlier results: [history.tsv](history.tsv)."; echo

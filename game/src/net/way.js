@@ -13,7 +13,7 @@ import { able } from './keys.js';
 // ?meet=wss://...,wss://... names other boards than those of the game: for a club of its own, and for tests
 export function makeNet(o) {
   if (address()) return new Net(o); if (typeof globalThis.claude?.use === 'function') return new RoomNet(o); const Q = new URLSearchParams(globalThis.location?.search || ''), codes = Q.get('way') === 'direct' || invited().length > 8, boards = (Q.get('meet') || '').split(',').filter(u => /^wss?:\/\//.test(u));
-  if (!codes && able() && globalThis.WebSocket) return new RoomNet({ ...o, way: 'free', use: () => openFree(boards.length ? { points: boards } : {}) }); return globalThis.RTCPeerConnection ? new DirectNet(o) : new Net(o);
+  if (!codes && able() && globalThis.WebSocket) return new RoomNet({ ...o, way: 'free', use: trace => openFree(boards.length ? { points: boards, trace } : { trace }) }); return globalThis.RTCPeerConnection ? new DirectNet(o) : new Net(o);
 }
 
 // An invitation leads straight into a lobby: ...#join-abcde, and on the direct way ...#join=(the long code of code.js). A published page passes nothing else on to the one who opens it; ?s=multi&a=ABCDE does the same where the address is all ours

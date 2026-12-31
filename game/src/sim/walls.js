@@ -58,7 +58,7 @@ export const WALLS = {
   },
   // Up, over the top, and down on the other side (climbdown)
   rung(s, A) {
-    const w = this.w, p = w.byId.get(A.s); if (!p || p.gone || s.state) { s.act = { k: 'climbdown', keep: 1 }; return true; } s.spd = 0; s.stance = 0; s.dir = s.aim = p.dir + (A.d > 0 ? PI : 0); s.lift = Math.min(TOP, (s.lift || 0) + CLIMB * DT); if (s.lift < TOP) { [s.x, s.y] = p.world(A.d * (p.hx + .42), 0); return true; } A.t += DT; const k = clamp(A.t / OVER, 0, 1); [s.x, s.y] = p.world(A.d * (p.hx + .42) * (1 - 2 * k), 0); if (k > .5) s.ladder = p.world(-A.d * (p.hx + .55), 0); if (k < 1) return true; s.goal ||= w.squads_.here({ x: s.ladder[0], y: s.ladder[1] }, s.dir); s.act = { k: 'climbdown', keep: 1 }; return true;
+    const w = this.w, p = w.byId.get(A.s); if (!p || p.gone || s.state) { s.act = { k: 'climbdown', keep: 1 }; return true; } s.spd = 0; s.stance = 0; s.dir = s.aim = p.dir + (A.d > 0 ? PI : 0); s.lift = Math.min(TOP, (s.lift || 0) + CLIMB * DT); if (s.lift < TOP) { [s.x, s.y] = p.world(A.d * (p.hx + .42), 0); this.w.moved(s); return true; } A.t += DT; const k = clamp(A.t / OVER, 0, 1); [s.x, s.y] = p.world(A.d * (p.hx + .42) * (1 - 2 * k), 0); if (k > .5) s.ladder = p.world(-A.d * (p.hx + .55), 0); if (k < 1) return true; s.goal ||= w.squads_.here({ x: s.ladder[0], y: s.ladder[1] }, s.dir); s.act = { k: 'climbdown', keep: 1 }; return true;
   },
   // Somebody is left on the wrong side of the wall: he was on the ladder when the order changed, or lay there wounded. He comes after the others when they have stopped
   strand() {

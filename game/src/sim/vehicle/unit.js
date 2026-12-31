@@ -33,7 +33,7 @@ const arm = (w, id) => { const W = WEAPONS[id], m = w.rules.mode; return W.skirm
 
 export class Vehicle {
   constructor(w, pl, D, x, y, dir) {
-    const P = w.players[pl], [hx, hy] = D.dims, n = w.teams.length < 4 ? 4 : w.teams.length; this.id = w.nextId++; this.isVeh = true; this.kind = D.id; this.def = D; this.pl = pl; this.team = P.team; this.side = P.faction; this.cls = D.cls; this.nk = D.cls === 'trk' ? TRK : WHL;
+    if (!w) return; const P = w.players[pl], [hx, hy] = D.dims, n = w.teams.length < 4 ? 4 : w.teams.length; this.id = w.nextId++; this.isVeh = true; this.kind = D.id; this.def = D; this.pl = pl; this.team = P.team; this.side = P.faction; this.cls = D.cls; this.nk = D.cls === 'trk' ? TRK : WHL;
     this.x = this.px = x; this.y = this.py = y; this.h = this.ph = 0; this.dir = this.pdir = dir; this.pitch = this.roll = this.ppitch = this.proll = 0; this.vx = this.vy = 0; this.spd = 0; this.wheel = 0; this.steer = 0; this.hp = D.hp; this.dead = 0; this.deadT = 0; this.low = false; this.box = D.dims.slice(); this.rad = len(hx, hy); this.soft = D.soft || 0; this.stealthK = D.stealth || 1;
     this.R = Math.min(9.5, Math.max(4.2, hx * 1.9)); // turning circle of wheels
     this.guns = D.guns.map(([id, part, name, tr]) => ({ W: arm(w, id), part, name, tr, a: 0, pa: 0, e: 0, pe: 0, mag: WEAPONS[id].mag || 1, ammo: WEAPONS[id].ammo, cd: 0, rl: 0, rec: 0, tgt: 0, burst: 0, shotT: 0, lock: 0, miss: 0, busy: 0 }));
@@ -45,5 +45,6 @@ export class Vehicle {
     this.flareT = 0; this.smokeT = 0; this.smokes = D.smoke || 0; this.smokeCd = 0; this.imm = 0; this.sideD = 0; this.fix = 0; this.burn = 0; this.fireT = 0; this.xp = 0; this.kills = 0; this.rank = 0; this.toss = null; this.stamp = 0;
     this.leaf = 0; this.tow = 0; this.towed = 0; this.deploy = 0; this.want = 0; this.setup = Math.max(0, ...this.guns.map(g => g.W.setup || 0)); this.pack = Math.max(0, ...this.guns.map(g => g.W.pack || (g.W.setup || 0) * .6)); this.load = D.bridge ? 1 : 0; this.work = null; this.swim = 0; this.cq = 0; this.hpSoft = 0; this.born = w.tick;
     this.tg = []; this.fp = null; this.direct = null; this.why = null; this.reach = 0; this.pauseT = -9999; this.hitBy = 0; this.killer = 0; this.how = ''; this.tiles = null; this.sink = 0; this.hatch = 0; this.bailT = 0; this.capT = 0; this.blkShot = -9999; this.blkId = 0; this.swimQ = null; this.fixT = -9999; this.leave = 0; this.settle = 0; this.fm = null;
+    this.restT = undefined; this.who = undefined; this.seek = undefined; this.job = undefined; this.jobT = undefined; this.only = undefined; this.jq = undefined; this.ready = undefined; this.fillT = undefined; this.fly = undefined; this.flares = undefined; this.amb = undefined; this.medOut = undefined; this.last = undefined; this.fq = undefined; this.cuts = undefined; this.halted = undefined; this.loudT = undefined; this.recall = undefined; this.store = undefined; this.home = undefined; this.run = undefined; this.cargo = undefined; this.away = undefined; this.loads = undefined; this.tent = undefined; // what it gets later: see Soldier
   }
 }

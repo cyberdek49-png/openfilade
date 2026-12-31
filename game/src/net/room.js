@@ -5,7 +5,7 @@
 //   of   the games whose hub runs in his page, see advert()      q   he is looking for a quick match, see pool.js      f   a frame of stream.js, only if he may not speak or is not heard
 //   n    [name, DOES] as long as he has something to do with the others: he looks at the page of the games, searches, stands in a lobby or fights. Whoever plays alone shows no name and is only counted
 //   const net = new RoomNet({ version, name, way, use })     the same calls and events as Net (ui/lobby.js describes them); net.way = 'room' or 'free', net.state says how it stands with the room, net.why = 'room' there is none for this visitor, 'meet' no board answers
-import { Net, slot } from './client.js';
+import { LOADING, Net, SILENT, slot } from './client.js';
 import { Hub, order } from './hub.js';
 import { Air } from './stream.js';
 import { Pool } from './pool.js';
@@ -73,12 +73,14 @@ class Call {
     L.onmessage = m => { if (m.t !== 'prove') { this.onmessage?.({ data: m }); return; } for (let k = 1; k <= LINKS; k++) if (chain(secret, k - 1) === m.k) { L.send(JSON.stringify({ t: 'proof', s: chain(secret, k) })); return; } L.close(); }; queueMicrotask(() => { if (this.readyState) return; this.readyState = 1; this.onopen?.({}); });
   }
   send(m) { this.lane.send(m); }
+  flush() { this.air.flush(); }
+  ping() { this.lane.ping(); }
   close() { if (this.readyState > 1) return; this.readyState = 3; this.lane.onclose = null; this.lane.close(); SYS.later(() => this.space.close(this.air), 3300); }
   end() { if (this.readyState > 1) return; this.readyState = 3; SYS.later(() => this.space.close(this.air), 400); this.onclose?.({}); }
 }
 // The host sits beside his hub: two ends that hand over everything directly
 export function inside(hub, id) {
-  const S = { readyState: 0, send(m) { if (S.readyState === 1) queueMicrotask(() => C.onmessage?.(m)); }, close() { if (S.readyState > 1) return; S.readyState = 3; queueMicrotask(() => C.gone(1000)); } }, C = { who: id, local: true, rtt: 0, waiting: 0, max: 0, open: true, onmessage: null, onclose: null, get seen() { return SYS.now(); }, ping() {}, send(m) { queueMicrotask(() => { if (S.readyState === 1) S.onmessage?.({ data: m }); }); }, write(m) { C.send(m); }, close() { C.kill(); }, kill() { C.gone(1006); queueMicrotask(() => { if (S.readyState > 1) return; S.readyState = 3; S.onclose?.({}); }); }, gone(k) { if (!C.open) return; C.open = false; C.onclose?.(k); } };
+  const S = { readyState: 0, send(m) { if (S.readyState === 1) queueMicrotask(() => C.onmessage?.(m)); }, close() { if (S.readyState > 1) return; S.readyState = 3; queueMicrotask(() => C.gone(1000)); } }, C = { who: id, local: true, rtt: 0, waiting: 0, max: 0, open: true, onmessage: null, onclose: null, get seen() { return SYS.now(); }, set seen(t) { void t; }, ping() {}, send(m) { queueMicrotask(() => { if (S.readyState === 1) S.onmessage?.({ data: m }); }); }, write(m) { C.send(m); }, close() { C.kill(); }, kill() { C.gone(1006); queueMicrotask(() => { if (S.readyState > 1) return; S.readyState = 3; S.onclose?.({}); }); }, gone(k) { if (!C.open) return; C.open = false; C.onclose?.(k); } };
   queueMicrotask(() => { hub.add(C, 'here'); if (S.readyState) return; S.readyState = 1; S.onopen?.({}); }); return S;
 }
 
@@ -100,13 +102,13 @@ export class RoomNet extends Net {
   secret(w) { return print(this.key + '|' + w, 32); }
   // The word of the next game of this page: the pages of the lobby want to know who we are before it is opened
   renew() { this.own = word(6); this.id = this.idFor(this.own); }
-  set(line) { this.line = line; }
-  mark(state, why = '') { if (this.state === state && this.why === why) return; this.state = state; this.why = why; this.tell('state'); }
+  set(line, why = '') { if (this.line !== line) this.trace(`line ${line} ${why}`); this.line = line; }
+  mark(state, why = '') { if (this.state === state && this.why === why) return; this.trace(`${state} ${why}`); this.state = state; this.why = why; this.tell('state'); }
 
   // --- into the room --------------------------------------------------------------------------------------------------
   connect() {
     return this.entering ||= (async () => {
-      this.mark('connecting'); let room = null; try { room = await this.use(); } catch (e) { if (!this.quiet) console.warn('room', e); } if (!room) { this.entering = null; this.mark('failed', this.free ? 'meet' : 'room'); return false; }
+      this.mark('connecting'); let room = null; try { room = await this.use(s => this.trace(s)); } catch (e) { if (!this.quiet) console.warn('room', e); } if (!room) { this.entering = null; this.mark('failed', this.free ? 'meet' : 'room'); return false; }
       const S = this.space = new Space(room, { onchange: () => this.look(), onstate: up => this.cut(!up), onend: () => { this.entering = null; this.space = null; this.mark('failed', 'room'); } }); this.since = this.busyT = SYS.now(); while (!S.up && !S.dead) await new Promise(r => SYS.later(r, 100)); if (S.dead) return false; S.look(); if (this.free) { room.onTalk = () => this.tell('hall'); if (this.quietHall) room.hush(true); this.tell('hall'); } this.mark('on'); this.tick(); return true;
     })();
   }
@@ -121,14 +123,17 @@ export class RoomNet extends Net {
   // Nobody plays with others any more: the free room is closed a while after its page
   sleep() { if (!this.free || !this.space) return; const now = SYS.now(); if (this.looks || this.target || this.room || this.quick || this.pool || this.nests.length || this.session && !this.session.solo) { this.busyT = now; return; } if (now - this.busyT < 50e3) return; const S = this.space; this.space = null; this.entering = null; this.greeted = this.said = undefined; SYS.stop(this.clock); S.stop(); this.games = []; this.folk = []; this.people = 0; this.listed = ''; this.mark('off'); this.tell('games'); }
   // Who plays with this page, so that the room makes lines to them: all who are let into the same game. And where the game is, in case it moves on to another page
-  near() { const R = this.space?.room; if (!R?.near) return; const S = new Set(), G = this.room?.guests || [], T = this.target; if (T && G.length) { for (const g of G) if (g.p && g.p !== this.space.me) S.add(g.p); if (this.post?.peer) S.add(this.post.peer); } R.near(S); if (T) R.seek('game', { w: T.w, code: this.room?.code }, 20e3); R.codes(new Map(this.nests.filter(n => n.room).map(n => [n.w, n.room.code]))); }
+  // On the way into a game the line to its host is made while the hub is still being asked, and in a quick match as soon as two have said yes: so it stands when the battle begins
+  near() { const R = this.space?.room; if (!R?.near) return; const S = new Set(), G = this.room?.guests || [], T = this.target, q = this.quick, add = p => { if (p && p !== this.space.me) S.add(p); }; let soon = null; if (T && G.length) { for (const g of G) add(g.p); add(this.post?.peer); if (T.nest) soon = S; } else if (T && q) { if (q.players.some(p => p.id === this.id && p.yes)) for (const p of q.players) if (p.yes) add(p.p); if (T.nest) soon = S; } else if (T && !T.nest && !this.pool) { add(this.post?.peer); soon = S; } R.near(S, soon); if (T) R.seek('game', { w: T.w, code: this.room?.code }, 20e3); R.codes(new Map(this.nests.filter(n => n.room).map(n => [n.w, n.room.code]))); }
   // This page is cut off from the room, or in there again. A hub in here makes no turns meanwhile: nobody would hear them
   cut(off) { this.mark(off ? 'connecting' : 'on'); const S = this.session; if (this.target?.nest && S && !S.solo) S.offline = off; }
+  // A line from browser to browser says by itself when the other browser has gone. As long as it stands his page is only busy
+  get patience() { return this.loading ? LOADING : this.space?.room.how?.(this.post?.peer) === 'direct' ? SILENT * 2 : SILENT; }
   within(ms) { if (this.free) ms = Math.max(ms, 15e3); return Promise.race([this.connect(), new Promise(r => SYS.later(() => r(false), ms))]); }
   // on = the page of the games is open here
   visit(on) { this.looks = on; this.greet(); }
   greet() { if (!this.space?.up) return; const S = this.session, d = S && !S.solo && !S.ended ? 3 : this.room ? 2 : this.quick ? 1 : this.looks ? 0 : -1, n = d < 0 ? null : [this.me.name, d], s = JSON.stringify(n); if (s === this.greeted) return; this.greeted = s; this.space.set({ n }); }
-  tick() { if (this.gone) return; this.clock = SYS.later(() => this.tick(), 1000); this.clock?.unref?.(); this.look(); this.prune(); this.greet(); this.near(); const S = this.session; if (S && !S.solo && S.live && !S.ended && SYS.now() - (this.noted || 0) > 15e3) this.note(); this.sleep(); }
+  tick() { if (this.gone) return; this.clock = SYS.later(() => this.tick(), 1000); this.clock?.unref?.(); if (this.loading) this.space?.room.calm?.(5000); this.look(); this.eager(); this.prune(); this.greet(); this.near(); const S = this.session; if (S && !S.solo && S.live && !S.ended && SYS.now() - (this.noted || 0) > 15e3) this.note(); this.sleep(); }
   close() { this.gone = true; SYS.stop(this.clock); this.pool?.stop(); super.close(); for (const n of this.nests.splice(0)) n.stop(); this.space?.stop(); this.space = null; }
 
   // --- the games of the others ----------------------------------------------------------------------------------------
@@ -146,49 +151,57 @@ export class RoomNet extends Net {
   prune() { for (const n of this.nests.slice()) if (!n.room && this.target?.nest !== n && !n.waits) { this.nests.splice(this.nests.indexOf(n), 1); n.stop(); } this.advertise(); }
 
   // --- the line of this page to the hub of its game ---------------------------------------------------------------------
-  plug() { const T = this.target; if (!T || !this.space) throw new Error('no game'); this.id = this.idFor(T.w); if (T.nest) { this.post = T.nest; return inside(T.nest.hub, this.id); } const A = T.sign ? T : this.best(T.w); if (!A) throw new Error('the game is not here'); this.post = A; return new Call(this.space, A, this.id, this.secret(T.w)); }
-  hello(at) { const m = super.hello(at); delete m.key; if (m.at) m.at.s = this.session.sign; return m; } // everybody would hear it. The line itself has proved who we are
+  plug() { const T = this.target; if (!T || !this.space) throw new Error('no game'); this.id = this.idFor(T.w); if (T.nest) { this.post = T.nest; return inside(T.nest.hub, this.id); } const A = T.sign ? T : this.best(T.w); if (!A) throw new Error('the game is not here'); this.post = A; this.near(); return new Call(this.space, A, this.id, this.secret(T.w)); }
+  hello(at) { const m = super.hello(at); if (this.again && this.told?.code) m.in = this.told.code; delete m.key; if (m.at) m.at.s = this.session.sign; return m; } // everybody would hear it. The line itself has proved who we are
+  // The door of a game: its number, and the word if it has one
+  async knock(id, pass) { let r = await super.join(id); if (r.why === 'server' && this.target && await this.dial()) r = await super.join(id); if (r.why === 'pass' && pass && r.lock) r = await this.ask({ t: 'join', id, name: this.me.name, proof: proof(String(pass).slice(0, 40), r.lock, this.id) }); return r; }
+  // He was in this lobby and believes that he still is, but the hub does not know him: it runs in another page now, or he was away too long. He goes in again by himself
+  async anew(R) { this.trace('goes into the lobby again'); const r = await this.knock(this.post.room, this.pw); if (r.ok || this.room !== R) return; this.trace('is not let in: ' + r.why); this.room = null; this.tell('left', { why: 'lost' }); this.part(); }
   // Out of the game this page is in. What was said last still arrives: the lines close by themselves after a moment
-  part() { const T = this.target; this.wanted = this.again = false; SYS.stop(this.timer); SYS.stop(this.pulse); const s = this.sock; this.sock = null; this.line = 'off'; this.target = null; for (const f of [...this.asks.values()]) f({ ok: false, why: 'gone' }); this.upOk?.(false); try { s?.close(); } catch { /* closed already */ } if (T?.nest) { T.nest.waits = true; SYS.later(() => { T.nest.waits = false; this.prune(); }, 1500); } this.renew(); }
+  part() { const T = this.target; this.wanted = this.again = false; SYS.stop(this.timer); SYS.stop(this.pulse); const s = this.sock; this.sock = null; this.set('off'); this.until = 0; this.target = null; for (const f of [...this.asks.values()]) f({ ok: false, why: 'gone' }); this.upOk?.(false); try { s?.close(); } catch { /* closed already */ } if (T?.nest) { T.nest.waits = true; SYS.later(() => { T.nest.waits = false; this.prune(); }, 1500); } this.renew(); }
   nest(w = this.own, epoch = 0) { const n = new Nest(this, w, epoch); this.nests.push(n); this.target = { w, nest: n }; return n; }
   failed() { if (this.pool && !this.session) { this.sock = null; this.line = 'off'; for (const f of [...this.asks.values()]) f({ ok: false, why: 'server' }); this.upOk?.(false); this.pool.loose(); return; } super.failed(); }
 
   async host(o) { if (this.target) this.leave(); this.pool?.stop(); this.busyT = SYS.now(); if (!await this.within(12e3)) return { ok: false, why: 'server' }; this.nest(); this.room = null; this.pw = o.pass || ''; if (!await this.dial()) { this.part(); return { ok: false, why: 'server' }; } const r = await super.host(o); if (r.ok) this.advertise(); else this.part(); return r; }
   async join(id, pass = '') {
     this.busyT = SYS.now(); if (!await this.within(12e3)) return { ok: false, why: 'server' }; let A = this.seek(id); if (!A) this.space.room.seek?.('join', { code: id }, 20e3); for (const until = Math.max(this.since + 6000, this.free ? SYS.now() + 7000 : 0); !A && SYS.now() < until;) { await new Promise(r => SYS.later(r, 200)); if (!this.space) return { ok: false, why: 'server' }; A = this.seek(id); } if (!A) return { ok: false, why: 'gone' }; // right after coming in not everybody is seen yet
-    const d = order(A.version, this.version); if (d || A.version !== this.version) return { ok: false, why: d > 0 ? 'newer' : d < 0 ? 'older' : 'other' }; if (this.target) this.leave(); this.pool?.stop(); this.target = { w: A.w }; if (!await this.dial()) { this.part(); return { ok: false, why: 'server' }; }
-    let r = await super.join(A.room); if (r.why === 'pass' && pass && r.lock) r = await this.ask({ t: 'join', id: A.room, name: this.me.name, proof: proof(String(pass).slice(0, 40), r.lock, this.id) }); if (!r.ok) this.part(); else this.pw = pass; return r;
+    const d = order(A.version, this.version); if (d || A.version !== this.version) return { ok: false, why: d > 0 ? 'newer' : d < 0 ? 'older' : 'other' }; if (this.target) this.leave(); this.pool?.stop(); this.target = { w: A.w }; this.tries = 0; this.until = SYS.now() + 12e3; if (!await this.dial()) { this.part(); return { ok: false, why: 'server' }; }
+    const r = await this.knock(A.room, pass); if (!r.ok) this.part(); else this.pw = pass; return r;
   }
-  leave() { this.note(null); super.leave(); if (this.target) this.part(); }
+  leave() { this.trace('leaves'); this.keen = null; this.note(null); super.leave(); if (this.target) this.part(); }
   // For whom does the battle wait when nothing comes: for the page of the host
   make(m, from) { const S = super.make(m, from); S.server = this.room?.guests.find(g => g.id === this.room.host)?.name || ''; S.sign = this.post?.sign; S.opt = m.opt; return S; }
-  got(m) { if (m.t === 'lost' && this.again) { this.again = false; if (m.L) this.send({ t: 'rejoin', code: m.L.code }); else this.stray(); return; } if (this.pool?.got(m)) return; super.got(m); if (m.t === 'left') this.part(); if (m.t === 'hi' && m.battle === 1 && this.session) this.session.sign = this.post?.sign; }
+  // 'lost' = the hub keeps a seat for him in a battle. He has called because he wants to be in there: nobody has to ask him
+  got(m) { if (m.t === 'lost' && this.target && !this.pool && (m.L || this.again)) { this.again = false; if (m.L) { this.trace('back into the battle'); this.send({ t: 'rejoin', code: m.L.code }); } else this.stray(); return; } if (this.pool?.got(m)) return; const R = this.room, S = this.session; if (m.t === 'hi' && !m.room && !m.battle && R && R.phase !== 'battle' && (!S || S.solo) && this.post?.room) { m.room = 1; this.anew(R); } super.got(m); if (m.t === 'left') { this.keen = null; this.part(); } if (m.t === 'hi' && m.battle === 1 && this.session) this.session.sign = this.post?.sign; }
   back() { this.note(null); return super.back(); }
-  hear(m) { const r = super.hear(m); if (m.t === 'room') this.advertise(); else if (m.t === 'guests') this.near(); return r; }
+  hear(m) { const r = super.hear(m); if (m.t === 'room') this.advertise(); else if (m.t === 'guests' || m.t === 'quick') this.near(); return r; }
 
   // --- the page of the host has gone ------------------------------------------------------------------------------------------
   // Everybody has heard every turn, knows who is in the game and how each of them proves himself. So the first one of those who are left goes on with the hub, under the same code: first who fights, in the order of the seats, then who looks on. If nothing happens for some seconds it is the turn of the next one
   orphan() {
     const T = this.target, S = this.session, R = this.room, now = SYS.now(); if (!T || T.nest || this.pool || !R || !this.post || !this.space?.up || S?.solo || this.again || this.best(T.w)) { if (T) T.gone = 0; return; } T.gone ||= now; if (S && !(S.here && S.w)) return;
-    const P = S ? S.opt.teams.flatMap(q => q.players.map(p => p.net)) : [], at = g => { const i = P.indexOf(g.id); return i < 0 ? 99 : i; }, L = R.guests.filter(g => g.id === this.id || g.p && this.space.has(g.p) && (!S || g.state === 'in')).sort((a, b) => at(a) - at(b)), i = L.findIndex(g => g.id === this.id); if (i >= 0 && now - T.gone >= i * 3500 && !this.heir) { this.heir = true; this.inherit(L).catch(e => console.warn('takeover', e)).finally(() => { this.heir = false; }); }
+    const P = S ? S.opt.teams.flatMap(q => q.players.map(p => p.net)) : [], at = g => { const i = P.indexOf(g.id); return i < 0 ? 99 : i; }, L = R.guests.filter(g => g.id === this.id || g.p && this.space.has(g.p) && (!S || g.state === 'in')).sort((a, b) => at(a) - at(b)), i = L.findIndex(g => g.id === this.id), late = R.phase === 'count' ? 8000 : 0; /* the battle is just beginning: his line may only be broken for a moment, and nobody wants to be back in the lobby */ if (i >= 0 && now - T.gone >= late + i * 3500 && !this.heir) { this.heir = true; this.inherit(L).catch(e => console.warn('takeover', e)).finally(() => { this.heir = false; }); }
   }
   async inherit(here) {
     const T = this.target, S = this.session, R = this.room, old = this.post, pass = R.lock && this.pw ? await PAGE_KIT.lock(this.pw) : null; if (this.target !== T || this.session !== S) return; SYS.stop(this.timer); const s = this.sock; this.sock = null; try { s?.close(); } catch { /* closed already */ }
     const N = this.nest(T.w, (old.epoch || 0) + 1), me = { id: this.id, name: R.guests.find(g => g.id === this.id)?.name || this.me.name }; for (const g of R.guests) if (g.p && g.q && g.id !== this.id) N.post.keys.set(g.id, { k: g.q, peer: g.p }); let battle = null;
     if (S) { const away = new Map(S.w.players.map(p => [p.i, !!p.away])); for (const b of S.buf) for (const c of b.c) if (c.c === 'seat') away.set(c.p, c.k !== 'back'); const P = S.opt.teams.flatMap(q => q.players.map(p => p.net)); battle = { opt: S.opt, n: S.n1, zs: S.zs, log: S.past, first: S.first, line: [[S.sign, S.n1], [N.sign, 1e9]], over: S.ended, people: R.guests.map(g => ({ id: g.id, name: g.name, gone: away.get(P.indexOf(g.id)), away: g.id !== this.id && !(g.p && this.space.has(g.p)) })) }; }
-    N.hub.inherit({ me, room: { ...R, setup: structuredClone(R.setup) }, version: this.version, pass, battle, people: battle ? R.guests : here }); this.advertise(); this.tries = 0; this.line = 'connecting'; this.open(); this.log?.('goes on with the hub of ' + T.w);
+    N.hub.inherit({ me, room: { ...R, setup: structuredClone(R.setup) }, version: this.version, pass, battle, people: battle ? R.guests : here }); this.advertise(); this.tries = 0; this.set('connecting'); this.open(); this.trace('goes on with the hub of this game'); this.log?.('goes on with the hub of ' + T.w);
   }
   // Another page goes on with a game this page knows: guests go there, and a host who was cut off for a while finds that he has been replaced
   moved() { for (const n of this.nests.slice()) { const A = this.best(n.w); if (!A || A.epoch < n.epoch || A.epoch === n.epoch && A.sign > n.sign) continue; this.nests.splice(this.nests.indexOf(n), 1); if (this.target?.nest === n) { this.target = { w: n.w }; if (this.session && !this.session.solo) this.session.offline = true; } n.stop(); this.advertise(); } const T = this.target; if (T && !T.nest && this.line === 'connecting' && !this.sock && this.wanted && this.best(T.w)) { SYS.stop(this.timer); this.tries = 0; this.open(); } }
 
   // --- a battle that goes on without this page: the seat is kept, a fresh page finds it by what the old one has written down ----------------
-  begin(m) { if (this.target && !this.target.nest) this.target = { w: this.target.w }; super.begin(m); this.pool?.stop(true); if (m.me >= 0) { this.told = { w: this.target?.w, code: m.code, mode: m.opt?.rules?.mode === 'front' ? 'front' : this.room?.setup?.mode || 'skirmish', map: this.room?.map || '' }; this.note(); } }
+  begin(m) { this.again = false; if (this.target && !this.target.nest) this.target = { w: this.target.w }; if (m.me >= 0 && this.keen?.w !== this.target?.w) this.keen = { w: this.target?.w, until: SYS.now() + 60e3, n: 0, next: 0 }; super.begin(m); this.pool?.stop(true); if (m.me >= 0) { this.told = { w: this.target?.w, code: m.code, mode: m.opt?.rules?.mode === 'front' ? 'front' : this.room?.setup?.mode || 'skirmish', map: this.room?.map || '' }; this.note(); } }
   // Every tab has a note of its own, with the word it proves itself by: a second tab of the same browser is somebody else in the game (see 'busy' in client.js), and the page that comes after it has to be the same one again
   notes() { let L = null; try { L = JSON.parse(this.keep.get(BATTLE) || 'null'); } catch { /* not ours */ } return (Array.isArray(L) ? L : L ? [L] : []).filter(B => B && typeof B.w === 'string' && SYS.now() - B.at < 900e3); }
   note(v = this.told) { this.noted = SYS.now(); const me = this.space?.me, o = v || this.told, L = this.notes().filter(B => !(B.p && B.p === me) && !(o && B.w === o.w && (B.k || this.key) === this.key)); if (v === null) this.told = null; else if (v) L.push({ ...v, p: me, k: this.key, at: SYS.now() }); this.keep.set(BATTLE, L.length ? JSON.stringify(L.slice(-6)) : ''); }
   missed() { let L = null; if (!this.session && !this.target && !this.pool) for (const B of this.notes().sort((a, b) => b.at - a.at)) { if (B.p && B.p !== this.space.me && this.space.known.has(B.p)) continue; /* another tab of this browser is still fighting there. Not has(): this page may just have stood still for two seconds, then nobody has been seen lately */ this.space.room.seek?.('lost', { w: B.w, code: B.code }, 20e3); const A = this.best(B.w); if (A && A.phase === 'running' && A.version === this.version) { L = { w: B.w, code: B.code, mode: B.mode, map: A.map || B.map, until: B.at + 900e3, k: B.k }; break; } } if (L?.w !== this.lost?.w || L?.k !== this.lost?.k) { this.lost = L; this.tell('lost'); } }
-  async rejoin() { const L = this.lost; if (!L) return; if (L.k && L.k !== this.key) { this.key = L.k; this.fixed = true; try { globalThis.sessionStorage?.setItem('openfilade.key', L.k); } catch { /* no storage */ } } this.told = { w: L.w }; this.lost = null; this.tell('lost'); this.target = { w: L.w }; this.again = true; if (!await this.dial()) { this.stray(); return; } SYS.later(() => { if (this.again) this.stray(); }, 5000); }
-  stray() { this.note(null); this.part(); this.tell('left', { why: 'lost' }); }
+  // Who drops out before the first turn or in the first minute never wanted to: he goes back in by himself, as often as it takes
+  eager() { const K = this.keen, S = this.session, now = SYS.now(); if (!K) return; if (S ? !S.solo && S.turn === S.first.n : this.target) K.until = Math.max(K.until, now + 60e3); if (now > K.until || K.n > 11) { this.keen = null; return; } if (S || this.target || this.lost?.w !== K.w || now < K.next) return; K.n++; K.next = now + 1000 * Math.min(5, K.n); this.trace('goes back in by itself'); this.rejoin(); }
+  async rejoin() { const L = this.lost; if (!L) return; if (L.k && L.k !== this.key) { this.key = L.k; this.fixed = true; try { globalThis.sessionStorage?.setItem('openfilade.key', L.k); } catch { /* no storage */ } } this.told = { w: L.w, code: L.code, mode: L.mode, map: L.map }; this.lost = null; this.tell('lost'); const T = this.target = { w: L.w }; this.again = true; this.tries = 0; this.until = SYS.now() + 12e3; if (!await this.dial()) { if (this.target === T) this.stray(true); return; } SYS.later(() => { if (this.again && this.target === T) this.stray(true); }, 9000); }
+  // keep = the battle may still be there: the card comes back
+  stray(keep) { this.trace('did not get in'); if (keep) this.told = null; else this.note(null); this.part(); this.tell('left', { why: 'lost' }); }
   forget() { const L = this.lost; if (L) this.keep.set(BATTLE, JSON.stringify(this.notes().filter(B => B.w !== L.w || B.k !== L.k))); this.lost = null; this.tell('lost'); }
 
   // --- quick match: everybody who is searching shows it, and the first one of a group that fits lets the hub run in his page (pool.js) ----------

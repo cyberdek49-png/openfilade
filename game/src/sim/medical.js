@@ -15,6 +15,7 @@
 //            body {k: 'up' | 'down' | 'in', id, ...} the dead are carried away, see fallen.js      care {id: the wounded man, by, x, y, z} treatment begins   band {id, x, y, z} he bandages himself      say {k: 'medic' calls | 'treat' | 'rope' | 'rope_got' | 'healed'}      NOTES  notent (no tent for the order heal), healthy (nobody is hurt)
 // Worlds without build.js never call step(): first aid by comrades works there too, tents and ambulances do not exist.
 import { pow, len, atan2 } from './gmath.js';
+import { NEAR, SLOT } from './near.js';
 import { RESCUE } from './medic/rescue.js';
 import { BEDS } from './medic/beds.js';
 import { LITTER } from './medic/litter.js';
@@ -44,7 +45,7 @@ export class Medical {
   // Can somebody kneel beside him? Looks from the nearest enemies to this place, through smoke and walls
   look(p) {
     const w = this.w, t = w.tick, F = w.foes[p.team]; p.hot = 0; if (p.mode === 4) { for (const e of F.sol) if (e.mode === 4 && len(e.x - p.x, e.y - p.y) < 16 && w.tunnels.line(p.x, p.y, e.x, e.y)) p.hot = 2; return; } const L = [], see = (x, y, z) => { let k = w.grid.sight(x, y, z, p.x, p.y, p.h + .9); if (k > .2 && w.combat.smoke.length) k *= w.combat.smokeBlock(x, y, p.x, p.y); return k > .2; };
-    for (const e of F.sol) { if (e.mode > 1 || e.disarmed) continue; const dx = e.x - p.x, dy = e.y - p.y; if (dx > SEE || dx < -SEE || dy > SEE || dy < -SEE) continue; const d = len(dx, dy); if (d < SEE && (d < 10 || e.seen[p.team] > t - 100 || !w.rules.fog)) L.push([d, e]); } if (L.length > 1) L.sort((a, b) => a[0] - b[0] || a[1].id - b[1].id);
+    const I = w[NEAR], T = p.team; for (let q = I.around(p.x, p.y, SEE) - 1; q >= 0; q--) { const e = w.sol[I.out[q]]; if (!(e[SLOT] & 1) || e.team === T || e.mode > 1 || e.disarmed) continue; const d = len(e.x - p.x, e.y - p.y), n = L.length; if (!(d < SEE) || n === 4 && (d > L[3][0] || d === L[3][0] && e.id > L[3][1].id) || !(d < 10 || e.seen[T] > t - 100 || !w.rules.fog)) continue; let i = n < 4 ? n : 3; while (i > 0 && (L[i - 1][0] > d || L[i - 1][0] === d && L[i - 1][1].id > e.id)) { L[i] = L[i - 1]; i--; } L[i] = [d, e]; } // the four nearest
     for (let i = 0; i < L.length && i < 4 && p.hot < 2; i++) { const [d, e] = L[i]; if (d < 8 && Math.abs(e.h - p.h) < 2.2) { p.hot = 2; p.tx = e.x; p.ty = e.y; } else if (see(e.x, e.y, e.h + (e.stance === 2 ? .4 : e.stance ? 1 : 1.6))) { if (!p.hot) { p.tx = e.x; p.ty = e.y; } p.hot = d < CLOSE ? 2 : 1; } }
     if (!p.hot) for (const v of F.veh) if (!v.empty && v.guns.length && v.cls !== 'heli' && v.seen[p.team] > t - 100 && len(v.x - p.x, v.y - p.y) < 200 && see(v.x, v.y, v.h + v.box[2] * .8)) { p.hot = 1; p.tx = v.x; p.ty = v.y; break; } if (!p.hot && t - p.fireT < 50 && p.mode === 0 && !w.earth.inside(p.x, p.y) && w.combat.smokeBlock(p.x, p.y, p.thx, p.thy) > .3) { p.hot = 1; p.tx = p.thx; p.ty = p.thy; }
   }
@@ -54,7 +55,7 @@ export class Medical {
     if (p.tent) { p.need = 5; p.healT -= DT; p.careT = p.healT; if (p.healT <= 0) this.discharge(p); return; } this.lay(p);
   }
   // Puts him down where he is (c = the man who carried him)
-  lay(p, c = null) { const w = this.w; if (p.dead) { this.bodyDown(p, c); return; } p.by = p.lit = 0; p.helper = 0; p.need = 1; p.act = null; p.drag = 0; p.hot = 1; p.downT = Math.min(p.downT, w.tick - 60); p.cr = null; if (c && c.mode === 1 && w.grid.buildings[c.b] && !w.grid.buildings[c.b].dead) { p.mode = 1; p.b = c.b; p.fl = c.fl; w.grid.buildings[c.b].men++; p.x = c.x; p.y = c.y; return; } p.mode = 0; p.b = -1; if (!w.squads_.free(p.x, p.y)) { const q = w.nav.nearest(p.x, p.y, 0, 0, 8); if (q >= 0) [p.x, p.y] = w.nav.pt(q, 0); } }
+  lay(p, c = null) { const w = this.w; if (p.dead) { this.bodyDown(p, c); return; } p.by = p.lit = 0; p.helper = 0; p.need = 1; p.act = null; p.drag = 0; p.hot = 1; p.downT = Math.min(p.downT, w.tick - 60); p.cr = null; if (c && c.mode === 1 && w.grid.buildings[c.b] && !w.grid.buildings[c.b].dead) { p.mode = 1; p.b = c.b; p.fl = c.fl; w.grid.buildings[c.b].men++; p.x = c.x; p.y = c.y; return; } p.mode = 0; p.b = -1; if (!w.squads_.free(p.x, p.y)) { const q = w.nav.nearest(p.x, p.y, 0, 0, 8); if (q >= 0) { [p.x, p.y] = w.nav.pt(q, 0); w.moved(p); } } }
   // Takes him up from the ground (also from the floor of a house)
   lift(p, o) { const w = this.w; if (p.dead) { this.bodyUp(p, o); return; } if (p.mode === 1) { const b = w.grid.buildings[p.b]; if (b) b.men--; p.b = -1; p.fl = 0; p.stairH = undefined; } p.mode = 5; p.helper = 0; p.drag = 0; p.act = null; p.cr = null; p.need = 4; p.legs.length = 0; }
   // Nothing in his hands any more

@@ -171,7 +171,7 @@ export const DRIVE = {
   // Men near a hull: those in front jump aside and the vehicle slows down for them, those inside the outline are pushed out. Own men are never hurt.
   people(v) {
     const w = this.w, I = w.inf, S = w.sol, C = w.map.C, [hx, hy] = v.box, f = v.spd < 0 ? -1 : 1, c = v.c * f, s = v.s * f, as = Math.abs(v.spd), go = as > .3, t = w.tick; v.manLim = 99; if (!go && !v.way && (t + v.id & 3)) return; const look = go || v.way ? 1.2 + as * 1.15 : .15, mx = v.x + c * look * .5, my = v.y + s * look * .5, R = hx + look * .5 + 1, i0 = clamp(((mx - R) / 2.4) | 0, 0, C - 1), i1 = clamp(((mx + R) / 2.4) | 0, 0, C - 1), j0 = clamp(((my - R) / 2.4) | 0, 0, C - 1), j1 = clamp(((my + R) / 2.4) | 0, 0, C - 1);
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) for (let a = I.head[j * C + i]; a >= 0; a = I.nxt[a]) {
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) for (let a = I.head[j * C + i], N = I.next; a >= 0; a = N[a]) {
       const o = S[a]; if (!o || o.mode !== 0 || o.state > 1 || o.inT || o.act?.k === 'board') continue; const dx = o.x - v.x, dy = o.y - v.y, u = dx * c + dy * s, q = -dx * s + dy * c, aq = Math.abs(q); if (u < -hx - .15 || u > hx + look || aq > hy + (u > hx ? .75 : .2)) continue; const side = q > 0 || q === 0 && o.id & 1 ? 1 : -1, foe = o.team !== v.team && !o.captive, gap = u - hx;
       if (gap <= 0) { // already under the outline
         if (foe && as > 1.2 && aq < hy - .15 && u > -hx + .5) { if (!(t - (o.runT ?? -99) < 40)) { o.runT = t; w.combat.hurt(o, o.state ? 80 : 150, w.src(v), 'crush', c, s); } continue; }

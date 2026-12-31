@@ -74,7 +74,7 @@ export const DAMAGE = {
   // Puts a man on the ground beside the hull. rear = 1: at the back
   eject(v, s, rear = 0) {
     const w = this.w, R = w.rng, [hx, hy] = v.box; let x = v.x, y = v.y, ok = 0; for (let k = 0; k < 12 && !ok; k++) { const e = rear ? 2 : R.int(0, 2), u = e === 2 ? -hx - .7 - R.f() * .5 : R.range(-hx, hx * .5), q = e === 2 ? R.range(-hy, hy) : (e ? 1 : -1) * (hy + .7 + R.f() * .6); x = v.x + v.c * u - v.s * q; y = v.y + v.s * u + v.c * q; ok = w.squads_.free(x, y) && !this.taken(x, y, v); } if (!ok) { const c = w.nav.nearest(x, y, INF, 0, 12); if (c >= 0) [x, y] = w.nav.pt(c, INF); }
-    this.offSeat(v, s); s.x = s.px = clamp(x, 1, w.map.size - 1); s.y = s.py = clamp(y, 1, w.map.size - 1); s.h = s.ph = w.floorAt(s.x, s.y); s.dir = s.aim = atan2(s.y - v.y, s.x - v.x);
+    this.offSeat(v, s); s.x = s.px = clamp(x, 1, w.map.size - 1); s.y = s.py = clamp(y, 1, w.map.size - 1); s.h = s.ph = w.floorAt(s.x, s.y); w.moved(s); s.dir = s.aim = atan2(s.y - v.y, s.x - v.x);
   },
   // Is another hull there?
   taken(x, y, but) { for (const o of this.w.veh) if (o !== but && !o.dead && Math.abs(o.x - x) < 8 && Math.abs(o.y - y) < 8 && !(o.cls === 'heli' && !o.low) && this.inHull(o, x, y, .25)) return true; return false; },
@@ -85,7 +85,7 @@ export const DAMAGE = {
       const s = (v.x - d.x) * -sin(d.dir) + (v.y - d.y) * cos(d.dir) >= 0 ? 1 : -1, m = d.w / 2 + hy + .7 - Math.abs((v.x - d.x) * -sin(d.dir) + (v.y - d.y) * cos(d.dir)); v.x += -sin(d.dir) * s * m; v.y += cos(d.dir) * s * m; v.h = w.map.hAt(v.x, v.y) + .1; v.roll = s * .5; v.sink = 1; }
     g.rect(v.x, v.y, v.dir, hx - .12, hy - .05, q => { if (g.t[q] & F_BLD) return; T.push(q, g.t[q], g.obj[q]); g.t[q] = g.t[q] & (F_WATER | F_DEEP | F_WIRE | F_DECK) | F_INF | F_VEH | F_WHL | h | 235 << 8 | 245 << 16; g.obj[q] = -1; }); g.touch(v.x, v.y, v.rad); this.clearMen(v);
   },
-  clearMen(v) { const w = this.w; this.round(v.x, v.y, v.rad + .5, s => { if (s.mode !== 0 || !this.inHull(v, s.x, s.y, .1)) return; const c = w.nav.nearest(s.x, s.y, INF, 0, 5); let x = s.x, y = s.y; for (let k = 0; k < 24 && !w.squads_.free(x, y); k++) { const a = k * .8, r = 1.5 + k * .2; x = s.x + cos(a) * r; y = s.y + sin(a) * r; } if (w.squads_.free(x, y)) { s.x = x; s.y = y; } else if (c >= 0) [s.x, s.y] = w.nav.pt(c, INF); }); },
+  clearMen(v) { const w = this.w; this.round(v.x, v.y, v.rad + .5, s => { if (s.mode !== 0 || !this.inHull(v, s.x, s.y, .1)) return; const c = w.nav.nearest(s.x, s.y, INF, 0, 5); let x = s.x, y = s.y; for (let k = 0; k < 24 && !w.squads_.free(x, y); k++) { const a = k * .8, r = 1.5 + k * .2; x = s.x + cos(a) * r; y = s.y + sin(a) * r; } if (w.squads_.free(x, y)) { s.x = x; s.y = y; } else if (c >= 0) [s.x, s.y] = w.nav.pt(c, INF); w.moved(s); }); },
   // Takes a wreck out of the grid again
   unwreck(v) { const g = this.w.grid, T = v.tiles; if (!T) return; for (let i = 0; i < T.length; i += 3) { const q = T[i]; if (!(g.t[q] & F_VEH) || g.obj[q] >= 0) continue; const o = T[i + 2]; if (o >= 0 && g.alive[o]) { g.t[q] = T[i + 1]; g.obj[q] = o; } else g.t[q] = g.t[q] & (F_WATER | F_DEEP | F_WIRE | F_DECK) | (g.blk ? g.rock(q) : 0); } v.tiles = null; g.touch(v.x, v.y, v.rad); },
   // Ammunition that goes off one after the other
