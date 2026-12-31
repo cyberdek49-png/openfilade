@@ -1,0 +1,205 @@
+{
+ "when": "2026-12-31T09:31:47.746Z",
+ "good": false,
+ "people": 2,
+ "page": "source",
+ "connected": 2.6,
+ "born": 1.5,
+ "seen": 1.5,
+ "talk": 0.4,
+ "listed": 0,
+ "joined": 1.8,
+ "line": 0.2,
+ "loaded": 18,
+ "ticks": [
+  14.5,
+  14.4
+ ],
+ "boards": [
+  {
+   "board": "wss://nos.lol",
+   "state": "on",
+   "why": "",
+   "ms": 240,
+   "calls": 1,
+   "out": 28,
+   "in": 22,
+   "bytes": 27708,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://relay.primal.net",
+   "state": "on",
+   "why": "",
+   "ms": 140,
+   "calls": 1,
+   "out": 28,
+   "in": 36,
+   "bytes": 30078,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://nostr.bitcoiner.social",
+   "state": "off",
+   "why": "slow",
+   "ms": 74,
+   "calls": 1,
+   "out": 8,
+   "in": 12,
+   "bytes": 7973,
+   "bad": 1,
+   "not": ""
+  },
+  {
+   "board": "wss://offchain.pub",
+   "state": "on",
+   "why": "",
+   "ms": 56,
+   "calls": 1,
+   "out": 28,
+   "in": 41,
+   "bytes": 21621,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://nostrelay.circum.space",
+   "state": "on",
+   "why": "",
+   "ms": 108,
+   "calls": 1,
+   "out": 28,
+   "in": 37,
+   "bytes": 20077,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://relay.nostr.net",
+   "state": "on",
+   "why": "",
+   "ms": 351,
+   "calls": 1,
+   "out": 7,
+   "in": 4,
+   "bytes": 7136,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://nostr.mom",
+   "state": "off",
+   "why": "",
+   "ms": 159,
+   "calls": 1,
+   "out": 4,
+   "in": 4,
+   "bytes": 4303,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://nostr.sathoarder.com",
+   "state": "off",
+   "why": "",
+   "ms": 158,
+   "calls": 1,
+   "out": 4,
+   "in": 4,
+   "bytes": 3615,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://nostr.azzamo.net",
+   "state": "off",
+   "why": "",
+   "ms": 0,
+   "calls": 0,
+   "out": 0,
+   "in": 0,
+   "bytes": 0,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://relay.mostro.network",
+   "state": "off",
+   "why": "",
+   "ms": 0,
+   "calls": 0,
+   "out": 0,
+   "in": 0,
+   "bytes": 0,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://relay.damus.io",
+   "state": "off",
+   "why": "",
+   "ms": 0,
+   "calls": 0,
+   "out": 0,
+   "in": 0,
+   "bytes": 0,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://yabu.me",
+   "state": "off",
+   "why": "",
+   "ms": 0,
+   "calls": 0,
+   "out": 0,
+   "in": 0,
+   "bytes": 0,
+   "bad": 0,
+   "not": ""
+  }
+ ],
+ "stun": {
+  "stun:stun.l.google.com:19302": 10,
+  "stun:stun.cloudflare.com:3478": 11,
+  "stun:global.stun.twilio.com:3478": 10
+ },
+ "still": 22314,
+ "memory": 1942,
+ "starts": [
+  55.9,
+  66.2,
+  69.2,
+  56.8,
+  65.2,
+  66.5,
+  69,
+  69.4,
+  67,
+  67.8
+ ],
+ "walled": {
+  "joined": 1.7,
+  "talk": 0.2,
+  "loaded": 41.3,
+  "ticks": [
+   16.8,
+   16.9
+  ],
+  "most": 0.9,
+  "order": [
+   481,
+   1418
+  ]
+ },
+ "refused": [
+  "WebSocket connection to 'wss://relay.nostr.net/' failed: WebSocket is closed before the connection is established.",
+  "WebSocket connection to 'wss://nostr.bitcoiner.social/' failed: WebSocket is closed before the connection is established.",
+  "WebSocket connection to 'wss://nostr.mom/' failed: WebSocket is closed before the connection is established.",
+  "WebSocket connection to 'wss://relay.nostr.net/' failed: WebSocket is closed before the connection is established.",
+  "WebSocket connection to 'wss://nostr.bitcoiner.social/' failed: WebSocket is closed before the connection is established.",
+  "WebSocket connection to 'wss://nostr.mom/' failed: WebSocket is closed before the connection is established."
+ ]
+}

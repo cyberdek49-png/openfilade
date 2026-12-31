@@ -1,0 +1,15 @@
+{
+ "when": "2026-12-31T09:17:10.158Z",
+ "good": true,
+ "signed": 2,
+ "counted": 1,
+ "sector": "Wadi Barq",
+ "before": [
+  0,
+  10
+ ],
+ "after": [
+  0,
+  90
+ ]
+}
