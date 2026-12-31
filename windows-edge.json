@@ -1,0 +1,113 @@
+{
+ "browser": "edge",
+ "faults": [],
+ "steps": {
+  "title": {
+   "seconds": 1.131,
+   "card": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "floats": true,
+   "layers": 2048,
+   "lines": "function",
+   "locks": true,
+   "pc": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+   "quality": "high",
+   "safe": true,
+   "screen": [
+    1024,
+    768
+   ],
+   "secrets": true,
+   "textures": 16384,
+   "window": [
+    1020,
+    581,
+    1
+   ],
+   "took": 9
+  },
+  "sounds": {
+   "assets/audio/echo/field.mp3": "3.90 s, 2 channels, 44100 Hz",
+   "assets/audio/music/battle_1.mp3": "120.00 s, 2 channels, 44100 Hz",
+   "took": 2.4
+  },
+  "battle": {
+   "failed": "waited in vain: something to click for next",
+   "took": 74.9
+  },
+  "shaders": {
+   "bad": [],
+   "of": 0,
+   "took": 1.6
+  },
+  "public page": {
+   "seconds": 2.315,
+   "says": "Trenches, ruins and the men who hold them TUTORIAL New here? Six short lessons. SINGLE PLAYER MULTIPLAYER REPLAYS MAP EDITOR WIKI OPTIONS CREDITS FULL SCREEN Mouse, arrow keys or a controller. Esc goe",
+   "took": 2.3
+  },
+  "film": {
+   "back": [
+    {
+     "at": 0,
+     "size": [
+      0,
+      0
+     ],
+     "src": "",
+     "wrong": null
+    },
+    {
+     "at": 0,
+     "size": [
+      0,
+      0
+     ],
+     "src": "",
+     "wrong": null
+    },
+    {
+     "at": 0,
+     "size": [
+      0,
+      0
+     ],
+     "src": "",
+     "wrong": null
+    }
+   ],
+   "first": {
+    "at": 12.810339,
+    "lost": 0,
+    "muted": false,
+    "paused": false,
+    "shown": 389,
+    "size": [
+     1920,
+     1080
+    ],
+    "src": "trailer_s.av1.mp4",
+    "wrong": null
+   },
+   "then": {
+    "at": 18.818806,
+    "lost": 0,
+    "muted": false,
+    "paused": false,
+    "shown": 569,
+    "size": [
+     1920,
+     1080
+    ],
+    "src": "trailer_s.av1.mp4",
+    "wrong": null
+   },
+   "took": 25.1
+  }
+ },
+ "version": "159.0.4402.55",
+ "computer": {
+  "system": "win32 10.0.26100",
+  "processor": "AMD EPYC 7763 64-Core Processor                ",
+  "cores": 4,
+  "memory": 16
+ }
+}

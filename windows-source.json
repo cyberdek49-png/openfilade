@@ -1,0 +1,40 @@
+{
+ "browser": "edge",
+ "faults": [],
+ "steps": {
+  "title": {
+   "seconds": 2.331,
+   "card": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "floats": true,
+   "layers": 2048,
+   "lines": "function",
+   "locks": true,
+   "pc": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+   "quality": "high",
+   "safe": true,
+   "screen": [
+    1024,
+    768
+   ],
+   "secrets": true,
+   "textures": 16384,
+   "window": [
+    1020,
+    581,
+    1
+   ],
+   "took": 10.2
+  },
+  "battle": {
+   "failed": "waited in vain: something to click for next",
+   "took": 75.7
+  }
+ },
+ "version": "159.0.4402.55",
+ "computer": {
+  "system": "win32 10.0.26100",
+  "processor": "AMD EPYC 7763 64-Core Processor                ",
+  "cores": 4,
+  "memory": 16
+ }
+}

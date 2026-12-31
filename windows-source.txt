@@ -1,0 +1,12 @@
+   2.4 edge 159.0.4402.55 AMD EPYC 7763 64-Core Processor                 4 cores 16 GB
+  13.1 picture title
+  15.0 title {"seconds":2.331,"card":"ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)","floats":true,"layers":2048,"lines":"function","locks":true,"pc":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0","quality":"high","safe":true,"screen":[1024,768],"secrets":true,"textures":16384,"window":[1020,581,1]}
+  30.1 picture maps
+  90.3 battle FAILED Error: waited in vain: something to click for next
+    at until (file:///D:/a/openfilade/openfilade/game/tools/test/realpage.mjs:16:311)
+    at async click (file:///D:/a/openfilade/openfilade/game/tools/test/realpage.mjs:18:38)
+    at async file:///D:/a/openfilade/openfilade/game/tools/test/realpage.mjs:40:109
+    at async step (file:///D:/a/openfilade/openfilade/game/tools/test/realpage.mjs:21:79)
+    at async file:///D:/a/openfilade/openfilade/game/tools/test/realpage.mjs:39:3
+  90.9 picture failed_battle
+  90.9 no fault on the page

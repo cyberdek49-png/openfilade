@@ -1,0 +1,37 @@
+
+added 4 packages in 5s
+363 files, 93.8 MB
+  assets/audio            169 files  54.87 MB
+  assets/tex               20 files  13.62 MB
+  assets/fx                18 files  7.92 MB
+  game.js                   1 files  7.49 MB
+  assets/ui               143 files  7.30 MB
+  artworker.js              1 files  1.27 MB
+  mapworker.js              1 files  0.84 MB
+  assets/anim               1 files  0.26 MB
+  assets/fonts              2 files  0.10 MB
+  CREDITS.txt               1 files  0.07 MB
+  LICENSE.txt               1 files  0.04 MB
+  texworker.js              1 files  0.01 MB
+  index.html                1 files  0.01 MB
+  SOURCE.txt                1 files  0.00 MB
+  assets/relays.json        1 files  0.00 MB
+  assets/block.json         1 files  0.00 MB
+   7.5 chrome 159.0.8154.59 AMD EPYC 7763 64-Core Processor                 4 cores 16 GB
+  24.4 picture title
+  25.2 title {"seconds":3.358,"card":null,"floats":false,"layers":null,"lines":"function","locks":true,"pc":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36","quality":"high","safe":true,"screen":[1024,768],"secrets":true,"textures":null,"window":[1028,569,1]}
+  26.5 sounds {"assets/audio/echo/field.mp3":"3.90 s, 2 channels, 44100 Hz","assets/audio/music/battle_1.mp3":"120.00 s, 2 channels, 44100 Hz"}
+  32.5 picture maps
+  92.6 battle FAILED Error: waited in vain: something to click for next
+    at until (file:///D:/a/openfilade/openfilade/game/tools/test/realpage.mjs:16:311)
+    at async click (file:///D:/a/openfilade/openfilade/game/tools/test/realpage.mjs:18:38)
+    at async file:///D:/a/openfilade/openfilade/game/tools/test/realpage.mjs:40:109
+    at async step (file:///D:/a/openfilade/openfilade/game/tools/test/realpage.mjs:21:79)
+    at async file:///D:/a/openfilade/openfilade/game/tools/test/realpage.mjs:39:3
+  93.2 picture failed_battle
+  96.0 shaders {"bad":[],"of":0}
+  98.5 public page {"seconds":2.439,"says":"Trenches, ruins and the men who hold them TUTORIAL New here? Six short lessons. SINGLE PLAYER MULTIPLAYER REPLAYS MAP EDITOR WIKI OPTIONS CREDITS FULL SCREEN Mouse, arrow keys or a controller. Esc goe"}
+ 103.7 picture site
+ 117.7 picture trailer
+ 123.7 film {"back":[{"at":0,"size":[0,0],"src":"","wrong":null},{"at":0,"size":[0,0],"src":"","wrong":null},{"at":0,"size":[0,0],"src":"","wrong":null}],"first":{"at":12.627477,"lost":0,"muted":false,"paused":false,"shown":383,"size":[1920,1080],"src":"trailer_s.av1.mp4","wrong":null},"then":{"at":18.63483,"lost":0,"muted":false,"paused":false,"shown":563,"size":[1920,1080],"src":"trailer_s.av1.mp4","wrong":null}}
+ 123.7 no fault on the page
