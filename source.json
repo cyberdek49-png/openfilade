@@ -1,0 +1,181 @@
+{
+ "when": "2027-01-02T16:54:19.904Z",
+ "good": true,
+ "people": 2,
+ "page": "source",
+ "born": 0,
+ "connected": 2.7,
+ "seen": 0.8,
+ "talk": 0.3,
+ "listed": 0,
+ "joined": 1.5,
+ "line": 0.2,
+ "loaded": 15.2,
+ "ticks": [
+  20.2,
+  20.1
+ ],
+ "boards": [
+  {
+   "board": "wss://nos.lol",
+   "state": "on",
+   "why": "",
+   "ms": 182,
+   "calls": 1,
+   "out": 15,
+   "in": 24,
+   "bytes": 10747,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://relay.primal.net",
+   "state": "on",
+   "why": "",
+   "ms": 153,
+   "calls": 1,
+   "out": 15,
+   "in": 28,
+   "bytes": 10368,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://nostr.bitcoiner.social",
+   "state": "on",
+   "why": "",
+   "ms": 84,
+   "calls": 1,
+   "out": 38,
+   "in": 46,
+   "bytes": 30936,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://offchain.pub",
+   "state": "on",
+   "why": "",
+   "ms": 112,
+   "calls": 1,
+   "out": 38,
+   "in": 46,
+   "bytes": 30259,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://nostrelay.circum.space",
+   "state": "on",
+   "why": "",
+   "ms": 302,
+   "calls": 1,
+   "out": 16,
+   "in": 28,
+   "bytes": 11447,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://relay.nostr.net",
+   "state": "off",
+   "why": "",
+   "ms": 0,
+   "calls": 0,
+   "out": 0,
+   "in": 0,
+   "bytes": 0,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://nostr.mom",
+   "state": "off",
+   "why": "",
+   "ms": 0,
+   "calls": 0,
+   "out": 0,
+   "in": 0,
+   "bytes": 0,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://nostr.sathoarder.com",
+   "state": "off",
+   "why": "",
+   "ms": 0,
+   "calls": 0,
+   "out": 0,
+   "in": 0,
+   "bytes": 0,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://nostr.azzamo.net",
+   "state": "off",
+   "why": "",
+   "ms": 0,
+   "calls": 0,
+   "out": 0,
+   "in": 0,
+   "bytes": 0,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://relay.mostro.network",
+   "state": "off",
+   "why": "",
+   "ms": 0,
+   "calls": 0,
+   "out": 0,
+   "in": 0,
+   "bytes": 0,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://relay.damus.io",
+   "state": "off",
+   "why": "",
+   "ms": 0,
+   "calls": 0,
+   "out": 0,
+   "in": 0,
+   "bytes": 0,
+   "bad": 0,
+   "not": ""
+  },
+  {
+   "board": "wss://yabu.me",
+   "state": "off",
+   "why": "",
+   "ms": 0,
+   "calls": 0,
+   "out": 0,
+   "in": 0,
+   "bytes": 0,
+   "bad": 0,
+   "not": ""
+  }
+ ],
+ "stun": {
+  "stun:stun.l.google.com:19302": 7,
+  "stun:stun.cloudflare.com:3478": 7,
+  "stun:global.stun.twilio.com:3478": 12
+ },
+ "starts": [
+  72.2,
+  68.1,
+  70.9,
+  45.3,
+  69.5,
+  69.7,
+  62.2,
+  69,
+  45.8,
+  51.6
+ ]
+}
